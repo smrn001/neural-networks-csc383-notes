@@ -1,0 +1,9 @@
+# OS / editor
+.DS_Store
+.obsidian/workspace.json
+
+# Python & Node environments / caches
+.tools/.venv/
+.tools/node_modules/
+**/__pycache__/
+*.pyc

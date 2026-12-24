@@ -1,0 +1,2550 @@
+
+
+===== PDF PAGE 122 (book page 91) =====
+ORGANIZATION OF THE CHAPTER
+In this chapter, we describe a highly popular on-line learning algorithm known as the
+least-mean-square (LMS) algorithm, which was developed by Widrow and Hoff in 1960.
+The chapter is organized as follows:
+1. Section 3.1 is introductory,followed by Section 3.2 that sets the stage for the rest of the
+chapter by describing a linear discrete-time filter of finite-duration impulse response.
+2. Section 3.3 reviews two unconstrained optimization techniques:the method of steepest
+descent and Newton’s method.
+3. Section 3.4 formulates the Wiener filter, which is optimum in the mean-square-error
+sense.Traditionally, the average performance of the LMS algorithm is judged against
+the Wiener filter.
+4. Section 3.5 presents the derivation of the LMS algorithm. Section 3.6 portrays a modi-
+fied form of the LMS algorithm as a Markov model.Then,to prepare the way for study-
+ing the convergence behavior of the LMS algorithm,Section 3.7 introduces the Langevin
+equation, rooted in unstable thermodynamics.The other tool needed for convergence
+analysis of the algorithm is Kushner’s method of direct averaging;this method is discussed
+in Section 3.8. Section 3.9 presents a detailed statistical analysis of the algorithm; most
+importantly, it shows that the statistical behavior of the algorithm (using a small learn-
+ing-rate parameter) is, in fact, the discrete-time version of the Langevin equation.
+5. Section 3.10 presents a computer experiment validating the small learning-rate theory
+of the LMS algorithm. Section 3.11 repeats the pattern-classification experiment of
+Section 1.5 on the perceptron, this time using the LMS algorithm.
+6. Section 3.12 discusses the virtues and limitations of the LMS algorithm. Section 3.13
+discusses the related issue of learning-rate annealing schedules.
+Section 3.14 provides a summary and discussion that conclude the chapter.
+3.1
+INTRODUCTION
+Rosenblatt’s perceptron, discussed in Chapter 1, was the first learning algorithm for
+solving a linearly separable pattern-classification problem.The least-mean-square (LMS)
+algorithm, developed by Widrow and Hoff (1960), was the first linear adaptive-filtering
+91
+C H A P T E R 3
+The Least-Mean-Square
+Algorithm
+
+
+===== PDF PAGE 123 (book page 92) =====
+algorithm for solving problems such as prediction and communication-channel equal-
+ization. Development of the LMS algorithm was indeed inspired by the perceptron.
+Though different in applications, these two algorithms share a common feature: They
+both involve the use of a linear combiner, hence the designation “linear.”
+The amazing thing about the LMS algorithm is that it has established itself not
+only as the workhorse for adaptive-filtering applications, but also as the benchmark
+against which other adaptive-filtering algorithms are evaluated.The reasons behind this
+amazing track record are multifold:
+• In terms of computational complexity, the LMS algorithm’s complexity is linear
+with respect to adjustable parameters, which makes the algorithm computationally
+efficient, yet the algorithm is effective in performance.
+• The algorithm is simple to code and therefore easy to build.
+• Above all, the algorithm is robust with respect to external disturbances.
+From an engineering perspective, these qualities are all highly desirable. It is therefore
+not surprising to see that the LMS algorithm has withstood the test of time.
+In this chapter, we derive the LMS algorithm in its most basic form and discuss its
+virtues and limitations.Most importantly,the material presented herein sets the stage for
+the back-propagation algorithm to be discussed in the next chapter.
+3.2
+FILTERING STRUCTURE OF THE LMS ALGORITHM
+Figure 3.1 shows the block diagram of an unknown dynamic system that is stimulated
+by an input vector consisting of the elements x1(i), x2(i), ..., xM(i), where i denotes the
+instant of time at which the stimulus (excitation) is applied to the system.The time index
+FIGURE 3.1
+(a) Unknown dynamic 
+system. (b) Signal-flow graph of
+adaptive model for the system; the
+graph embodies a feedback loop set in
+color.
+(a)
+(b)
+Unknown
+dynamic
+system
+Output
+ d(i)
+Inputs
+x1(i)
+x2(i)
+xM(i)
+•••
+•••
+w1(i)
+wM(i)
+e(i)
+y(i)
+v(i)
+x1(i)
+x2(i)
+xM(i)
+1
+d(i)
+w2(i)
+92
+Chapter 3
+The Least-Mean-Square Algorithm
+
+
+===== PDF PAGE 124 (book page 93) =====
+i  1,2,..., n. In response to this stimulus,the system produces an output denoted by y(i).
+Thus, the external behavior of the system is described by the data set
+t:
+(3.1)
+where
+(3.2)
+The sample pairs composing t are identically distributed according to an unknown
+probability law. The dimension M pertaining to the input vector x(i) is referred to as
+the dimensionality of the input space, or simply as the input dimensionality.
+The stimulus vector x(i) can arise in one of two fundamentally different ways, one
+spatial and the other temporal:
+x(i) = [x1(i), x2(i), ..., xM(i)]T
+{x(i), d(i); i = 1, 2, ...., n, ...}
+Section 3.2
+Filtering Structure of the LMS Algorithm
+93
+• The M elements of x(i) originate at different points in space; in this case, we speak
+of x(i) as a snapshot of data.
+• The M elements of x(i) represent the set of present and (M - 1) past values of
+some excitation that are uniformly spaced in time.
+The problem we address is how to design a multiple-input–single-output model
+of the unknown dynamic system by building it around a single linear neuron. The
+neural model operates under the influence of an algorithm that controls necessary
+adjustments to the synaptic weights of the neuron, with the following points in
+mind:
+• The algorithm starts from an arbitrary setting of the neuron’s synaptic weights.
+• Adjustments to the synaptic weights in response to statistical variations in the sys-
+tem’s behavior are made on a continuous basis (i.e time is incorporated into the
+constitution of the algorithm).
+• Computations of adjustments to the synaptic weights are completed inside an
+interval that is one sampling period long.
+The neural model just described is referred to as an adaptive filter. Although the
+description is presented in the context of a task clearly recognized as one of system
+identification, the characterization of the adaptive filter is general enough to have
+wide application.
+Figure 3.1b shows a signal-flow graph of the adaptive filter. Its operation consists
+of two continuous processes:
+1. Filtering process, which involves the computation of two signals:
+• an output, denoted by y(i), that is produced in response to the M elements of
+the stimulus vector x(i), namely, x1(i), x2(i), ..., xM(i);
+• an error signal, denoted by e(i), that is obtained by comparing the output y(i)
+with the corresponding output d(i) produced by the unknown system. In effect,
+d(i) acts as a desired response, or target, signal.
+2. Adaptive process, which involves the automatic adjustment of the synaptic weights
+of the neuron in accordance with the error signal e(i).
+
+
+===== PDF PAGE 125 (book page 94) =====
+Thus, the combination of these two processes working together constitutes a feedback
+loop acting around the neuron, as shown in Fig. 3.1b.
+Since the neuron is linear, the output y(i) is exactly the same as the induced local
+field v(i); that is,
+(3.3)
+where w1(i), w2(i), ..., wM(i) are the M synaptic weights of the neuron, measured at
+time i. In matrix form, we may express y(i) as an inner product of the vectors x(i)
+and w(i) as
+(3.4)
+where
+Note that the notation for a synaptic weight has been simplified here by not including
+an additional subscript to identify the neuron, since we have only a single neuron to
+deal with. This practice is followed throughout the book, whenever a single neuron is
+involved. The neuron’s output y(i) is compared with the corresponding output d(i)
+received from the unknown system at time i. Typically, y(i) is different from d(i); hence,
+their comparison results in the error signal
+(3.5)
+The manner in which the error signal e(i) is used to control the adjustments to the neu-
+ron’s synaptic weights is determined by the cost function used to derive the adaptive-
+filtering algorithm of interest.This issue is closely related to that of optimization. It is
+therefore appropriate to present a review of unconstrained-optimization methods.
+The material is applicable not only to linear adaptive filters, but also to neural networks
+in general.
+3.3
+UNCONSTRAINED OPTIMIZATION: A REVIEW
+Consider a cost function e(w) that is a continuously differentiable function of some
+unknown weight (parameter) vector w. The function e(w) maps the elements of w into
+real numbers. It is a measure of how to choose the weight (parameter) vector w of an
+adaptive-filtering algorithm so that it behaves in an optimum manner.We want to find
+an optimal solution w* that satisfies the condition
+e
+e
+(3.6)
+That is, we need to solve an unconstrained-optimization problem, stated as follows:
+e
+.
+The necessary condition for optimality is
+e
+(3.7)
+(w*) = 0
+§
+(w) with respect to the weight vector w
+Minimize the cost function
+(w)
+(w*) 
+e(i) = d(i) - y(i)
+w(i) = [w1(i), w2(i), ..., wM(i)]T
+y(i) = xT(i)w(i)
+y(i) = v(i) = a
+M
+k=1
+wk(i)xk(i)
+94
+Chapter 3
+The Least-Mean-Square Algorithm
+
+
+===== PDF PAGE 126 (book page 95) =====
+where § is the gradient operator,
+(3.8)
+and 
+is the gradient vector of the cost function,
+(3.9)
+(Differentiation with respect to a vector is discussed in Note 1 at the end of this chapter.)
+A class of unconstrained-optimization algorithms that is particularly well suited for
+the design of adaptive filters is based on the idea of local iterative descent:
+Starting with an initial guess denoted by w(0), generate a sequence of weight vectors w(1),
+w(2), . . ., such that the cost function e(w) is reduced at each iteration of the algorithm, as
+shown by
+(3.10)
+where w(n) is the old value of the weight vector and w(n  1) is its updated value.
+We hope that the algorithm will eventually converge onto the optimal solution w*. We
+say “hope” because there is a distinct possibility that the algorithm will diverge (i.e.,
+become unstable) unless special precautions are taken.
+In this section, we describe three unconstrained-optimization methods that rely
+on the idea of iterative descent in one form or another (Bertsekas, 1995).
+Method of Steepest Descent
+In the method of steepest descent, the successive adjustments applied to the weight vec-
+tor w are in the direction of steepest descent,that is,in a direction opposite to the gradient
+vector
+. For convenience of presentation, we write
+(3.11)
+Accordingly, the steepest-descent algorithm is formally described by
+(3.12)
+where  is a positive constant called the stepsize, or learning-rate, parameter, and g(n) is
+the gradient vector evaluated at the point w(n). In going from iteration n to n  1, the
+algorithm applies the correction
+(3.13)
+Equation (3.13) is in fact a formal statement of the error-correction rule described in the
+introductory chapter.
+To show that the formulation of the steepest-descent algorithm satisfies the con-
+dition of Eq. (3.10) for iterative descent, we use a first-order Taylor series expansion
+around w(n) to approximate 
+as
+e(w(n + 1)) L e(w(n)) + gT(n)¢w(n)
+e(w(n + 1))
+= -g(n)
+¢w(n) = w(n + 1) - w(n)
+w(n + 1) = w(n) - g(n)
+g = §e(w)
+§e(w)
+e(w(n + 1)) 6 e(w(n))
+§e(w) = c 0e
+0w1
+, 0e
+0w2
+, ..., 0e
+0wM
+d
+T
+(w)
+§e
+§ = c
+0
+0w1
+,
+0
+0w2
+, ..., 
+0
+0wM
+d
+T
+Section 3.3
+Unconstrained Optimization: A Review
+95
+
+
+===== PDF PAGE 127 (book page 96) =====
+the use of which is justified for small . Substituting Eq. (3.13) into this approximate
+relation yields
+which shows that,for a positive learning-rate parameter ,the cost function is decreased
+as the algorithm progresses from one iteration to the next.The reasoning presented here
+is approximate in that this end result is true only for small enough learning rates.
+The method of steepest descent converges to the optimal solution w* slowly. More-
+over,the learning-rate parameter  has a profound influence on its convergence behavior:
+• When  is small, the transient response of the algorithm is overdamped, in that
+the trajectory traced by w(n) follows a smooth path in the w-plane, as illustrated
+in Fig. 3.2a.
+• When  is large,the transient response of the algorithm is underdamped, in that the
+trajectory of w(n) follows a zigzagging (oscillatory) path, as illustrated in Fig. 3.2b.
+• When  exceeds a certain critical value, the algorithm becomes unstable (i.e., it
+diverges).
+Newton’s Method
+For a more elaborate optimization technique,we may look to Newton’s method, the basic
+idea of which is to minimize the quadratic approximation of the cost function 
+around the current point w(n); this minimization is performed at each iteration of the
+algorithm. Specifically, using a second-order Taylor series expansion of the cost func-
+tion around the point w(n), we may write
+(3.14)
+As before, g(n) is the M-by-1 gradient vector of the cost function 
+evaluated at
+the point w(n).The matrix H(n) is the m-by-m Hessian of 
+, also evaluated at w(n).
+The Hessian of 
+is defined by
+= ≥
+02e
+0w2
+1
+02e
+0w10w2
+. . .
+02e
+0w10wM
+02e
+0w20w1
+02e
+0w2
+2
+. . .
+02e
+0w20wM
+o
+o
+o
+o
+02e
+0wM0w1
+02e
+0wM0w2
+. . .
+02e
+0w2
+M
+¥
+H = §2e(w)
+e(w)
+e(w)
+e(w)
+L gT(n)¢w(n) + 1
+2¢wT(n)H(n)¢w(n)
+¢e(w(n)) = e(w(n + 1)) - e(w(n))
+e(w)
+= e(w(n)) - 7g(n)7 2
+e(w(n + 1)) L e(w(n)) - gT(n)g(n)
+96
+Chapter 3
+The Least-Mean-Square Algorithm
+(3.15)
+
+
+===== PDF PAGE 128 (book page 97) =====
+Section 3.3
+Unconstrained Optimization: A Review
+97
+w2(n)
+w1(n)
+4.0
+4.0
+0.0
+4.0
+0.0
+4.0
+n  0
+n  1
+n  2
+(a)
+small h
+w2(n)
+w1(n)
+4.0
+4.0
+0.0
+4.0
+0.0
+4.0
+n  0
+n  1
+n  2
+(b)
+large h
+FIGURE 3.2
+Trajectory of the method of steepest descent in a two-dimensional space for
+two different values of learning-rate parameter: (a) small  (b) large .The coordinates
+w1 and w2 are elements of the weight vector w; they both lie in the w-plane.
+
+
+===== PDF PAGE 129 (book page 98) =====
+Equation (3.15) requires the cost function 
+to be twice continuously differentiable
+with respect to the elements of w. Differentiating1 Eq. (3.14) with respect to ∆w, we
+minimize the resulting change 
+when
+Solving this equation for ∆w(n) yields
+That is,
+(3.16)
+where H-1(n) is the inverse of the Hessian of 
+.
+Generally speaking, Newton’s method converges quickly asymptotically and does
+not exhibit the zigzagging behavior that sometimes characterizes the method of steep-
+est descent.However,for Newton’s method to work,the Hessian H(n) has to be a positive
+definite matrix for all n. Unfortunately, in general, there is no guarantee that H(n) is
+positive definite at every iteration of the algorithm. If the Hessian H(n) is not positive
+definite, modification of Newton’s method is necessary (Powell, 1987; Bertsekas, 1995).
+In any event, a major limitation of Newton’s method is its computational complexity.
+Gauss–Newton Method
+To deal with the computational complexity of Newton’s method without seriously
+compromising its convergence behavior, we may use the Gauss–Newton method. To
+apply this method, we adopt a cost function that is expressed as the sum of error
+squares. Let
+(3.17)
+where the scaling factor is included to simplify matters in subsequent analysis.All the
+error terms in this formula are calculated on the basis of a weight vector w that is fixed
+over the entire observation interval 1  i  n.
+The error signal e(i) is a function of the adjustable weight vector w. Given an oper-
+ating point w(n), we linearize the dependence of e(i) on w by introducing the new term
+Equivalently, by using matrix notation, we may write
+(3.18)
+where e(n) is the error vector
+e(n) = [e(1), e(2), ..., e(n)]T
+e¿(n, w) = e(n) + J(n) (w - w(n))
+e¿(i, w) = e(i) + c
+0e(i)
+0w d
+T
+w=w(n)
+* (w - w(n)),  i = 1, 2, ..., n
+1
+2
+e(w) = 1
+2 a
+n
+i=1
+e2(i)
+e(w)
+= w(n) - H-1(n)g(n)
+w(n + 1) = w(n) + ¢w(n)
+¢w(n) = -H-1(n)g(n)
+g(n) + H(n)¢w(n) = 0
+¢e(w)
+e(w)
+98
+Chapter 3
+The Least-Mean-Square Algorithm
+
+
+===== PDF PAGE 130 (book page 99) =====
+and J(n) is the n-by-m Jacobian of e(n):
+(3.19)
+The Jacobian J(n) is the transpose of the m-by-n gradient matrix 
+, where
+The updated weight vector w(n  1) is now defined by
+(3.20)
+Using Eq. (3.18) to evaluate the squared Euclidean norm of e(n, w), we get
+Hence, differentiating this expression with respect to w and setting the result equal to
+zero, we obtain
+Solving this equation for w, we may thus write, in light of Eq. 3.20,
+(3.21)
+which describes the pure form of the Gauss–Newton method.
+Unlike Newton’s method, which requires knowledge of the Hessian of the cost
+function 
+, the Gauss–Newton method requires only the Jacobian of the error
+vector e(n). However, for the Gauss–Newton iteration to be computable, the matrix
+product JT(n)J(n) must be nonsingular.
+With regard to the latter point, we recognize that JT(n)J(n) is always nonnegative
+definite. To ensure that it is nonsingular, the Jacobian J(n) must have row rank n; that
+is, the n rows of J(n) in Eq. (3.19) must be linearly independent. Unfortunately, there is
+no guarantee that this condition will always hold. To guard against the possibility that
+J(n) is rank deficient, the customary practice is to add the diagonal matrix δI to the
+matrix JT(n)J(n), where I is the identity matrix.The parameter δ is a small positive con-
+stant chosen to ensure that
+JT(n)J(n) + I is positive definite for all n
+e(n)
+w(n + 1) = w(n) - (JT(n)J(n))-1JT(n)e(n)
+JT(n)e(n) + JT(n)J(n)(w - w(n)) = 0
++ 1
+2 (w - w(n))TJT(n)J(n)(w - w(n))
+1
+2 7e¿(n, w)7 2 = 1
+2 7e(n)7 2 + eT(n)J(n)(w - w(n))
+w(n + 1) = arg min
+W e 1
+2 7e¿(n,w)7 2 f
+§e(n) = [§e(1), §e(2), ..., §e(n)]
+§e(n)
+J(n) = ≥
+0e(1)
+0w1
+0e(1)
+0w2
+. . .
+0e(1)
+0wM
+0e(2)
+0w1
+0e(2)
+0w2
+. . .
+0e(2)
+0wM
+o
+o
+o
+0e(n)
+0w1
+0e(n)
+0w2
+. . .
+0e(n)
+0wM
+¥
+w=w(n)
+Section 3.3
+Unconstrained Optimization: A Review
+99
+
+
+===== PDF PAGE 131 (book page 100) =====
+On this basis, the Gauss–Newton method is implemented in the slightly modified form
+(3.22)
+The effect of the added term δI is progressively reduced as the number of iterations, n,
+is increased. Note also that the recursive equation (3.22) is the solution of the modified
+cost function
+(3.23)
+where w(n) is the current value of the weight vector w(i).
+In the literature on signal processing, the addition of the term δI in Eq. (3.22) is
+referred to as diagonal loading. The addition of this term is accounted for by expanding
+the cost function 
+in the manner described in Eq. (3.23), where we now have two
+terms (ignoring the scaling factor ):
+• The first term,
+, is the standard sum of squared errors, which depends on
+the training data.
+• The second term contains the squared Euclidean norm,
+, which
+depends on the filter structure. In effect, this term acts as a stabilizer.
+The scaling factor δ is commonly referred to as a regularization parameter, and the result-
+ing modification of the cost function is correspondingly referred to as structural regu-
+larization. The issue of regularization is discussed in great detail in Chapter 7.
+3.4
+THE WIENER FILTER
+The ordinary least-squares estimator was discussed in Chapter 2, where the traditional
+approach to minimization was used to find the least-squares solution from an observa-
+tion model of the environment.To conform to the terminology adopted in this chapter,
+we will refer to it as the least-squares filter. Moreover, we will rederive the formula for
+this filter by using the Gauss–Newton method.
+To proceed then, we use Eqs. (3.3) and (3.4) to define the error vector as
+(3.24)
+where d(n) is the n-by-1 desired response vector,
+and X(n) is the n-by-M data matrix,
+Differentiating the error vector e(n) with respect to w(n) yields the gradient matrix
+§e(n) = -XT(n)
+X(n) = [x(n), x(2), ..., x(n)]T
+d(n) = [d(1), d(2), ..., d(n)]T
+= d(n) - X(n)w(n)
+e(n) = d(n) - [x(1), x(2), ... , x(n)]Tw(n)
+7w - w(n)7 2
+g
+n
+i=1
+e2(i)
+1
+2
+e(w)
+e(w) = 1
+2 e a
+n
+i=1
+e2(i) + 7w - w(n)7 2 f
+w(n + 1) = w(n) - (JT(n)J(n) + I)-1JT(n)e(n)
+100
+Chapter 3
+The Least-Mean-Square Algorithm
+
+
+===== PDF PAGE 132 (book page 101) =====
+Correspondingly, the Jacobian of e(n) is
+(3.25)
+Since the error equation (3.18) is already linear in the weight vector w(n), the
+Gauss–Newton method converges in a single iteration, as shown here. Substituting Eqs.
+(3.24) and (3.25) into (3.21) yields
+(3.26)
+The term (XT(n)X(n))-1XT(n) is called the pseudoinverse of the data matrix X(n); that is,2
+(3.27)
+Hence, we may rewrite Eq. (3.26) in the compact form
+(3.28)
+This formula represents a convenient way of stating the following:
+The weight vector w(n + 1) solves the linear least-squares problem, defined over an observa-
+tion interval of duration n,as the product of two terms:the pseudoinverse X(n) and the desired
+response vector d(n).
+Wiener Filter: Limiting Form of the Least-Squares 
+Filter for an Ergodic Environment
+Let wo denote the limiting form of the least-squares filter as the number of observations,n,
+is allowed to approach infinity.We may then use Eq. (3.26) to write
+(3.29)
+Suppose now the input vector x(i) and the corresponding desired response d(i)
+are drawn from a jointly ergodic environment that is also stationary.We may then sub-
+stitute time averages for ensemble averages. By definition, the ensemble-averaged form
+of the correlation matrix of the input vector x(i) is
+(3.30)
+and, correspondingly, the ensemble-averaged form of the cross-correlation vector
+between the input vector x(i) and the desired response vector d(i) is
+(3.31)
+where  is the expectation operator. Therefore, under the ergodicity assumption, we
+may now write
+Rxx = lim
+nS q
+1
+n X(n)XT(n)
+rdx = [x(i)d(i)]
+Rxx = [x(i)xT(i)]
+= lim
+nS q a 1
+n XT(n)X(n) b
+-1
+*
+lim
+nS q
+1
+n XT(n)d(n)
+= lim
+nS q(XT(n)X(n))-1XT(n)d(n)
+wo = lim
+nS q w(n + 1)
+w(n + 1) = X+(n)d(n)
+X+(n) = (XT(n)X(n))-1XT(n)
+= (XT(n)X(n))-1XT(n)d(n)
+w(n + 1) = w(n) + (XT(n)X(n))-1XT(n)(d(n) - X(n)w(n))
+J(n) = -X(n)
+Section 3.4
+The Wiener Filter
+101
+
+
+===== PDF PAGE 133 (book page 102) =====
+and
+Accordingly, we may recast Eq. (3.29) in terms of ensemble-averaged correlation
+parameters as
+(3.32)
+where R-1
+xx is the inverse of the correlation matrix Rxx. The formula of Eq. (3.32) is the
+ensemble-averaged version of the least-squares solution defined in Eq. (2.32).
+The weight vector wo is called the Wiener solution to the optimum linear filtering
+problem (Widrow and Stearns, 1985; Haykin, 2002). Accordingly, we may make the
+statement:
+For an ergodic process, the least-squares filter asymptotically approaches the Wiener filter as
+the number of observations approaches infinity.
+Designing the Wiener filter requires knowledge of the second-order statistics: the
+correlation matrix Rxx of the input vector x(n), and the cross-correlation vector rxd
+between x(n) and the desired response d(n). However, this information is not available
+when the environment in which the filter operates is unknown.We may deal with such
+an environment by using a linear adaptive filter, adaptive in the sense that the filter is
+able to adjust its free parameters in response to statistical variations in the environment.
+A highly popular algorithm for doing this kind of adjustment on a continuing-time basis
+is the least-mean-square algorithm, discussed next.
+3.5
+THE LEAST-MEAN-SQUARE ALGORITHM
+The least-mean-square (LMS) algorithm is configured to minimize the instantaneous
+value of the cost function,
+(3.33)
+where e(n) is the error signal measured at time n. Differentiating 
+with respect to
+the weight vector 
+yields
+(3.34)
+As with the least-squares filter, the LMS algorithm operates with a linear neuron, so we
+may express the error signal as
+(3.35)
+Hence,
+0e(n)
+0wˆ (n) = -x(n)
+e(n) = d(n) - xT(n)wˆ (n)
+0e(wˆ )
+0wˆ
+= e(n)
+0e(n)
+0w
+wˆ
+e(wˆ )
+e(wˆ ) = 1
+2 e2(n)
+wo = R-1
+xxrdx
+rdx = lim
+nS qXT(n)d(n)
+102
+Chapter 3
+The Least-Mean-Square Algorithm
+
+
+===== PDF PAGE 134 (book page 103) =====
+and
+Using this latter result as the instantaneous estimate of the gradient vector, we may write
+(3.36)
+Finally, using Eq. (3.36) for the gradient vector in Eq. (3.12) for the method of steepest
+descent, we may formulate the LMS algorithm as follows:
+(3.37)
+It is also noteworthy that the inverse of the learning-rate parameter  acts as a measure
+of the memory of the LMS algorithm: The smaller we make , the longer the memory
+span over which the LMS algorithm remembers past data will be. Consequently, when 
+is small, the LMS algorithm performs accurately, but the convergence rate of the algo-
+rithm is slow.
+In deriving Eq. (3.37), we have used 
+in place of w(n) to emphasize the fact
+that the LMS algorithm produces an instantaneous estimate of the weight vector that
+would result from the use of the method of steepest-descent.As a consequence, in using
+the LMS algorithm we sacrifice a distinctive feature of the steepest-descent algorithm.
+In the steepest-descent algorithm, the weight vector w(n) follows a well-defined tra-
+jectory in the weight space w for a prescribed . In contrast, in the LMS algorithm, the
+weight vector 
+traces a random trajectory. For this reason, the LMS algorithm is
+sometimes referred to as a “stochastic gradient algorithm.”As the number of iterations
+in the LMS algorithm approaches infinity,
+performs a random walk (Brownian
+motion) about the Wiener solution wo.The important point to note, however, is the fact
+that, unlike the method of steepest descent, the LMS algorithm does not require knowl-
+edge of the statistics of the environment. This feature of the LMS algorithm is impor-
+tant from a practical perspective.
+A summary of the LMS algorithm, based on Eqs. (3.35) and (3.37), is presented in
+Table 3.1, which clearly illustrates the simplicity of the algorithm. As indicated in this
+table, initialization of the algorithm is done by simply setting the value of the weight
+vector 
+.
+wˆ (0) = 0
+wˆ (n)
+wˆ (n)
+wˆ (n)
+wˆ (n + 1) = wˆ (n) + x(n)e(n)
+gˆ (n) = -x(n)e(n)
+0e(wˆ )
+0wˆ (n) = -x(n)e(n)
+Section 3.5
+The Least-mean-Square Algorithm
+103
+TABLE 3.1
+Summary of the LMS Algorithm
+Training Sample:
+Input signal vector  x(n)
+Desired response  d(n)
+User-selected parameter: 
+Initialization. Set 
+.
+wˆ (0) = 0
+Computation. For 
+1, 2, ..., compute
+n =
+e(n) = d(n) - wˆ T(n)x(n)
+wˆ (n + 1) = wˆ (n) + x(n)e(n)
+
+
+===== PDF PAGE 135 (book page 104) =====
+Signal-Flow Graph Representation of the LMS Algorithm
+By combining Eqs. (3.35) and (3.37), we may express the evolution of the weight vector
+in the LMS algorithm as
+(3.38)
+where I is the identity matrix. In using the LMS algorithm, we recognize that
+(3.39)
+where z-1 is the unit-time delay operator, implying storage. Using Eqs. (3.38) and (3.39),
+we may thus represent the LMS algorithm by the signal-flow graph depicted in Fig. 3.3.
+This signal-flow graph reveals that the LMS algorithm is an example of a stochastic feed-
+back system.The presence of feedback has a profound impact on the convergence behav-
+ior of the LMS algorithm.
+3.6
+MARKOV MODEL PORTRAYING THE DEVIATION OF THE LMS
+ALGORITHM FROM THE WIENER FILTER
+To perform a statistical analysis of the LMS algorithm, we find it more convenient to
+work with the weight-error vector, defined by
+(3.40)
+where wo is the optimum Wiener solution defined by Eq. (3.32) and 
+is the
+corresponding estimate of the weight vector computed by the LMS algorithm. Thus,
+wˆ (n)
+(n) = wo - wˆ (n)
+wˆ (n) = z-1[wˆ (n + 1)]
+= [I - x(n)xT(n)]wˆ(n) + x(n)d(n)
+wˆ(n + 1) = wˆ (n) + x(n)[d(n) - xT(n)wˆ(n)]
+104
+Chapter 3
+The Least-Mean-Square Algorithm
+hx(n) d(n)
+hx(n) xT(n)
+w(n  1)
+
+
+
+w(n)
+z1I
+ˆ
+ˆ
+Σ
+FIGURE 3.3
+Signal-flow graph
+representation of the LMS
+algorithm.The graph embodies
+feedback depicted in color.
+
+
+===== PDF PAGE 136 (book page 105) =====
+in terms of 
+, assuming the role of a state, we may rewrite Eq. (3.38) in the com-
+pact form
+(3.41)
+Here, we have
+(3.42)
+where I is the identity matrix.The additive noise term in the right-hand side of Eq.(3.41)
+is defined by
+(3.43)
+where
+(3.44)
+is the estimation error produced by the Wiener filter.
+Equation (3.41) represents a Markov model of the LMS algorithm, with the model
+being characterized as follows:
+• The updated state of the model,denoted by the vector 
+,depends on the old
+state 
+, with the dependence itself being defined by the transition matrix A(n).
+• Evolution of the state over time n is perturbed by the intrinsically generated noise
+f(n), which acts as a “driving force”.
+Figure 3.4 shows a vector-valued signal-flow graph representation of this model. The
+branch labeled z-1I represents the memory of the model, with z-1 acting as the unit-time
+delay operator, as shown by
+(3.45)
+This figure highlights the presence of feedback in the LMS algorithm in a more compact
+manner than that in Fig. 3.3.
+The signal-flow graph of Fig. 3.4 and the accompanying equations provide the
+framework for the convergence analysis of the LMS algorithm under the assumption
+of a small learning-rate parameter . However, before proceeding with this analysis, we
+will digress briefly to present two building blocks with that goal in mind: the Langevin
+equation, presented in Section 3.7, followed by Kushner’s direct-averaging method,
+presented in Section 3.8. With those two building blocks in hand, we will then go on
+to study convergence analysis of the LMS algorithm in Section 3.9.
+z-1[ (n + 1)] =  (n)
+ (n)
+ (n + 1)
+eo(n) = d(n) - wT
+ox(n)
+f(n) = - x(n)eo(n)
+A(n) = I - x(n)xT(n)
+ (n + 1) = A(n) (n) + f(n)
+ (n)
+Section 3.6
+Markov Model Portraying the Deviation of the LMS Algorithm
+105
+FIGURE 3.4
+Signal-flow graph
+representation of the Markov
+model described in Eq. (3.41); the
+graph embodies feedback depicted
+in color.
+
+ (n)
+A(n)
+(n
+f
+)
+z
+1I
+ (n
+ 1)
+d
+d
+
+
+===== PDF PAGE 137 (book page 106) =====
+3.7
+THE LANGEVIN EQUATION: CHARACTERIZATION 
+OF BROWNIAN MOTION
+Restating the remarks made towards the end of Section 3.5 in more precise terms
+insofar as stability or convergence is concerned, we may say that the LMS algorithm
+(for small enough ) never attains a perfectly stable or convergent condition. Rather,
+after a large number of iterations, n, the algorithm approaches a “pseudo-equilibrium”
+condition, which, in qualitative terms, is described by the algorithm executing Brownian
+motion around the Wiener solution.This kind of stochastic behavior is explained nicely
+by the Langevin equation of nonequilibrium thermodynamics.3 So, we will make a brief
+digression to introduce this important equation.
+Let v(t) denote the velocity of a macroscopic particle of mass m immersed in a
+viscous fluid. It is assumed that the particle is small enough for its velocity due to ther-
+mal fluctuations deemed to be significant. Then, from the equipartition law of thermo-
+dynamics, the mean energy of the particle is given by
+(3.46)
+where kB is Boltzmann’s constant and T is the absolute temperature.The total force exerted
+on the particle by the molecules in the viscous fluid is made up of two components:
+(i) a continuous damping force equal to -v(t) in accordance with Stoke’s law, where
+ is the coefficient of friction;
+(ii) a fluctuating force Ff(t), whose properties are specified on the average.
+The equation of motion of the particle in the absence of an external force is therefore
+given by
+Dividing both sides of this equation by m, we get
+(3.47)
+where
+(3.48)
+and
+(3.49)
+The term Γ(t) is the fluctuating force per unit mass; it is a stochastic force because it depends
+on the positions of the incredibly large number of atoms constituting the particle, which
+are in a state of constant and irregular motion. Equation (3.47) is called the Langevin
+equation, and Γ(t) is called the Langevin force. The Langevin equation, which describes
+the motion of the particle in the viscous fluid at all times (if its initial conditions are spec-
+ified), was the first mathematical equation describing nonequilibrium thermodynamics.
+(t) =
+Ff(t)
+m
+ = 
+m
+dv
+dt = -v(t) + (t)
+m dv
+dt = -v(t) + Ff(t)
+1
+2 [v2(t)] = 1
+2 kBT  for all continuous time t
+106
+Chapter 3
+The Least-Mean-Square Algorithm
+
+
+===== PDF PAGE 138 (book page 107) =====
+In Section 3.9, we show that a transformed version of the LMS algorithm has the
+same mathematical form as the discrete-time version of the Langevin equation. But,
+before doing that, we need to describe our next building block.
+3.8
+KUSHNER’S DIRECT-AVERAGING METHOD
+The Markov model of Eq. (3.41) is a nonlinear stochastic difference equation. This equa-
+tion is nonlinear because the transition matrix A(n) depends on the outer product
+x(n)xT(n) of the input vector x(n). Hence, the dependence of the weight-error vector
+on x(n) violates the principle of superposition, which is a requirement for lin-
+earity. Moreover, the equation is stochastic because the training sample {x(n), d(n)} is
+drawn from a stochastic environment. Given these two realities, we find that a rigorous
+statistical analysis of the LMS algorithm is indeed a very difficult task.
+However,under certain conditions,the statistical analysis of the LMS algorithm can
+be simplified significantly by applying Kushner’s direct-averaging method to the model of
+Eq.(3.41).For a formal statement of this method,we write the following (Kushner,1984):
+Consider a stochastic learning system described by the Markov model
+where, for some input vector x(n), we have
+and the additive noise f(n) is linearly scaled by the learning-rate parameter . Provided that
+• the learning-rate parameter  is sufficiently small, and
+• the additive noise f(n) is essentially independent of the state 
+, the state evolution of a
+modified Markov model described by the two equations
+(3.50)
+(3.51)
+is practically the same as that of the original Markov model for all n.
+The deterministic matrix 
+of Eq. (3.51) is the transition matrix of the modified
+Markov model. Note also that we have used the symbol 
+for the state of the mod-
+ified Markov model to emphasize the fact that the evolution of this model over time is
+identically equal to that of the original Markov model only for the limiting case of a
+vanishingly small learning-rate parameter .
+A proof of the statement embodying Eqs. (3.50) and (3.51) is addressed in Prob-
+lem 3.7, assuming ergodicity (i.e., substituting time averages for ensemble averages).
+For the discussion presented herein, it suffices to say the following:
+1. As mentioned previously, when the learning-rate parameter  is small, the LMS
+algorithm has a long memory. Hence, the evolution of the updated state
+can be traced in time, step by step, all the way back to the initial condition
+.
+2. When  is small, we are justified in ignoring all second- and higher-order
+terms in  in the series expansion of
+.
+ 0(n + 1)
+ (0)
+0(n + 1)
+ 0(n)
+A(n)
+A(n) = I - [x(n)xT(n)]
+ 0(n + 1) = A(n) 0(n) + f0(n)
+ (n)
+A(n) = I - x(n)xT(n)
+ (n + 1) = A(n)(n) + f(n)
+ (n + 1)
+Section 3.8
+Kushner’s Direct-Averaging Method
+107
+
+
+===== PDF PAGE 139 (book page 108) =====
+3. Finally, the statement embodied in Eqs. (3.50) and (3.51) is obtained by invoking
+ergodicity, whereby ensemble averages are substituted for time agerages.
+3.9
+STATISTICAL LMS LEARNING THEORY FOR SMALL 
+LEARNING-RATE PARAMETER
+Now that we are equipped with Kushner’s direct-averaging method, the stage is set for
+a principled statistical analysis of the LMS algorithm by making three justifiable
+assumptions:
+Assumption I: The learning-rate parameter  is small
+By making this assumption, we justify the application of Kushner’s direct-averaging
+method—hence the adoption of the modified Markov model of Eqs. (3.50) and (3.51)
+as the basis for the statistical analysis of the LMS algorithm.
+From a practical perspective, the choice of small  also makes sense. In particular,
+the LMS algorithm exhibits its most robust behavior with respect to external distur-
+bances when  is small; the issue of robustness is discussed in Section 3.12.
+Assumption II: The estimation error eo(n) produced 
+by the Wiener filter is white.
+This assumption is satisfied if the generation of the desired response is described by the
+linear regression model
+(3.52)
+Equation (3.52) is simply a rewrite of Eq. (3.44), which, in effect, implies that the
+weight vector of the Wiener filter is matched to the weight vector of the regression
+model describing the stochastic environment of interest.
+Assumption III: The input vector x(n) and the desired 
+response d(n) are jointly Gaussian
+Stochastic processes produced by physical phenomena are frequently mechanized
+such that a Gaussian model is appropriate—hence the justification for the third
+assumption.
+No further assumptions are needed for the statistical analysis of the LMS algorithm
+(Haykin, 2002, 2006). In what follows, we present a condensed version of that analysis.
+Natural Modes of the LMS Algorithm
+Let Rxx denote the ensemble-averaged correlation matrix of the input vector x(n),drawn
+from a stationary process; that is,
+(3.53)
+Rxx = [x(n)xT(n)]
+d(n) = wT
+ox(n) + eo(n)
+108
+Chapter 3
+The Least-Mean-Square Algorithm
+
+
+===== PDF PAGE 140 (book page 109) =====
+Correspondingly, we may express the averaged transition matrix in Eq. (3.51) pertain-
+ing to the modified Markov model as
+(3.54)
+We may therefore expand Eq. (3.50) into the form
+(3.55)
+where 
+is the addition noise.Henceforth,Eq. (3.55) is the equation on which the sta-
+tistical analysis of the LMS algorithm is based.
+Natural Modes of the LMS Algorithm
+Applying the orthogonality transformation of matrix theory4 to the correlation matrix
+Rxx, we write
+(3.56)
+where Q is an orthogonal matrix whose columns are the eigenvectors of Rxx, and  is a
+diagonal matrix whose elements are the associated eigenvalues. Extending the applica-
+tion of this transformation to the difference equation Eq. (3.55) yields the  correspond-
+ing system of decoupled first-order equations (Haykin, 2002, 2006)
+(3.57)
+where M is the dimensionality of the weight vector 
+. Moreover, vk(n) is the kth
+element of the transformed weight-error vector
+(3.58)
+and, correspondingly,
+is the kth element of the transformed noise vector
+(3.59)
+More specifically,
+is the sample function of a white-noise process of zero mean and
+k(n)
+	(n) = QTf0(n)
+k(n)
+v(n) = QT 0(n)
+wˆ (n)
+vk(n + 1) = (1 - 
+k)vk(n) + k(n),  k = 1, 2, ..., M
+QTRxxQ = 
+f0(n)
+ 0(n + 1) = (I - Rxx) 0(n) + f0(n)
+= [I - Rxx]
+A = [I - x(n)xT(n)]
+Section 3.9
+Statistical LMS Learning Theory for Small Learning-Rate Parameter
+109
+variance µ2Jmin
+k,where Jmin is the minimum mean-square error produced by the Wiener
+filter. In effect, the variance of the zero-mean driving force for the kth difference
+equation Eq. (3.57) is proportional to the kth eigenvalue of the correlation matrix Rxx,
+namely, 
+k.
+Define the difference
+(3.60)
+We may then recast Eq. (3.57) in the form
+(3.61)
+The stochastic equation Eq. (3.61) is now recognized as the discrete-time version of the
+Langevin equation Eq. (3.47). In particular, as we compare these two equations, term by
+term, we construct the analogies listed in Table 3.2. In light of this table, we may now
+make the following important statement:
+¢vk(n) = -
+kvk(n) + k(n)  for k = 1, 2, ..., M
+¢vk(n) = vk(n + 1) - vk(n)  for k = 1, 2, ..., M
+
+
+===== PDF PAGE 141 (book page 110) =====
+The convergence behavior of the LMS filter resulting from application of the orthogonality
+transformation to the difference equation Eq. (3.55) is described by a system of M decou-
+pled Langevin equations whose kth component is characterized as follows:
+• damping force is defined by 
+kvk(n);
+• Langevin force k(n) is described by a zero-mean white-noise process with the variance
+2Jmin
+k.
+Most important, the Langevin force 
+k(n) is responsible for the nonequilibrium behavior
+of the LMS algorithm, which manifests itself in the form of Brownian motion performed
+by the algorithm around the optimum Wiener solution after a large enough number of
+iterations n. It must, however, be stressed that the findings summarized in Table 3.2 and
+the foregoing statement rest on the premise that the learning-rate parameter  is small.
+Learning Curves of the LMS Algorithm
+Following through the solution of the transformed difference equation Eq. (3.57), we
+arrive at the LMS learning curve described by Haykin, (2002, 2006),
+(3.62)
+where
+is the mean-square error and vk(0) is the initial value of the kth element of the trans-
+formed vector v(n). Under the assumption that the learning-rate parameter  is small,
+Eq. (3.62) simplifies to
+(3.63)
+The practical validity of the small-learning-rate-parameter theory presented in
+this section is demonstrated in the computer experiment presented next.
+3.10
+COMPUTER EXPERIMENT I: LINEAR PREDICTION
+The objective of this experiment is to verify the statistical learning theory of the LMS
+algorithm described in Section 3.9, assuming a small learning-rate parameter .
+J(n) L Jmin + Jmin
+2
+a
+M
+k=1
+
+k + a
+M
+k=1
+
+k a vk(0)2 - Jmin
+2
+b(1 - 
+k)2n
+J(n) = [e(n)2]
+J(n) = Jmin + Jmin a
+M
+k=1
+
+k
+2 - 
+k
++ a
+M
+k=1
+
+k avk(0)2 -
+Jmin
+2 - 
+k
+b (1 - 
+k)2n
+
+110
+Chapter 3
+The Least-Mean-Square Algorithm
+TABLE 3.2
+Analogies between the Langevin equation (in continuous time)
+and the transformed LMS evolution (in discrete time)
+Langevin equation Eq. (3.47)
+LMS evolution Eq. (3.61)
+(acceleration)
+dv(t)
+dt
+∆vk(n)
+γv(t)
+(damping force)
+
+kvk(n)
+k(n)
+Γ(t)
+(stochastic driving force)
+
+
+===== PDF PAGE 142 (book page 111) =====
+For the experiment, we consider a generative model defined by
+(3.64)
+which represents an autoregressive (AR) process of order one. The model being of first
+order, a is the only parameter of the model.The explanational error 
+is drawn from
+a zero-mean white-noise process of variance σ2
+e.The generative model is parameterized
+as follows:
+To estimate the model parameter a, we use the LMS algorithm characterized by
+the learning-rate parameter   0.001. Starting with the initial condition 
+, we
+apply the scalar version of Eq. (3.35), where the estimation error
+and where 
+is the estimate of a produced by the LMS algorithm at time n.Then,per-
+forming 100 statistically independent application of the LMS algorithm, we plot the
+ensemble-averaged learning curve of the algorithm.The solid (randomly varying) curve
+plotted in Fig. 3.5 for 5,000 iterations is the result of this ensemble-averaging operation.
+In Fig. 3.5, we have also included the result of computing the ensemble-averaged
+learning curve by using the theoretically derived formula of Eq.(3.63),assuming a small .
+It is remarkable to see perfect agreement between theory and practice, as evidenced by
+aˆ (n)
+e(n) = x(n) - aˆ(n)x(n - 1)
+wˆ (0) = 0
+2
+x = 0.995
+2
+ = 0.02
+a = 0.99
+(n)
+x(n) = ax(n - 1) + (n)
+Section 3.10
+Computer Experiment I: Linear Prediction
+111
+FIGURE 3.5
+Experimental
+verification of the small-
+learning-rate-parameter
+theory of the LMS algorithm
+applied to an autoregressive
+process of order one.
+102
+0
+1,000
+2,000
+3,000
+4,000
+5,000
+101
+100
+101
+Number of iterations, n
+Learning-rate parameter h  0.001
+Mean–square error
+Theory
+Experiment
+
+
+===== PDF PAGE 143 (book page 112) =====
+the results plotted in Fig.3.6.Indeed,this remarkable agreement should be viewed as the
+confirmation of two important theoretical principles:
+1. Kushner’s method may be used to tackle the theoretical analysis of the LMS learn-
+ing behavior under the assumption of a small learning-rate parameter.
+2. The LMS algorithm’s learning behavior may be explained as an instance of
+Langevin’s equation.
+3.11
+COMPUTER EXPERIMENT II: PATTERN CLASSIFICATION
+For the second experiment on the LMS algorithm, we study the algorithm’s application
+to the double-moon configuration pictured in Fig. 1.8. To be more specific, the perfor-
+mance of the algorithm is evaluated for two settings of the double-moon configuration:
+(i) d  1, corresponding to linear separability;
+(ii) d  -4, corresponding to nonlinear separability.
+In doing so, in effect, we are repeating the experiment performed in Section 2.5 on the
+method of least squares, except this time we use the LMS algorithm.
+The results of the experiment pertaining to these two values of d are presented in
+Figs. 3.6 and 3.7, respectively. Comparing these two figures with Figs. 2.2 and 2.3, we may
+make the following observations:
+(a) Insofar as classification performance is concerned, the method of least squares
+and the LMS algorithm yield results that are identical for all practical purposes.
+112
+Chapter 3
+The Least-Mean-Square Algorithm
+x2
+x1
+10
+5
+–10
+–5
+0
+5
+10
+15
+20
+0
+–5
+–10
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+Classification using LMS with distance  1, radius  10, and width  6
+FIGURE 3.6
+LMS classification
+with distance 1, based on the
+double-moon configuration of
+Fig. 1.8.
+
+
+===== PDF PAGE 144 (book page 113) =====
+(b) In terms of convergence, the LMS algorithm is much slower than the method of
+least squares.This difference is attributed to the fact that the LMS algorithm is re-
+cursive, whereas the method of least squares operates in a batch mode that in-
+volves matrix inversion in one time-step.
+As a matter of interest, in Chapter 5, we present a recursive implementation of
+the method of least squares. On account of using second-order information, recursive
+implementation of the method of least squares remains faster in its convergence behav-
+ior than the LMS algorithm.
+3.12
+VIRTUES AND LIMITATIONS OF THE LMS ALGORITHM
+Computational Simplicity and Efficiency
+Two virtues of the LMS algorithm are computational simplicity and efficiency, both
+of which are exemplified by the following summary of the algorithm presented in
+Table 3.1:
+• Coding of the algorithm is composed of two or three lines,which is as simple as any-
+one could get.
+• Computational complexity of the algorithm is linear in the number of adjustable
+parameters.
+From a practical perspective, these are important virtues.
+Section 3.12
+Virtues and Limitations of the LMS Algorithm
+113
+x2
+8
+6
+4
+10
+5
+20
+15
+10
+5
+0
+2
+0
+2
+4
+6
+8
+10
+12
+x1
+Classification using LMS with distance  4, radius  10, and width  6
+FIGURE 3.7
+LMS classification
+with distance 4, based on the
+double-moon configuration of 
+Fig. 1.8.
+
+
+===== PDF PAGE 145 (book page 114) =====
+Robustness
+Another important virtue of the LMS algorithm is that it is model independent and
+therefore robust with respect to disturbances. To explain what we mean by robustness,
+consider the situation depicted in Fig. 3.8, where a transfer operator T maps a couple
+of disturbances at its input into a “generic” estimation error at the output. Specifically,
+at the input, we have the following:
+• An initial weight-error vector defined by
+(3.65)
+where w is an unknown parameter vector and wˆ (0) is its “proposed” initial esti-
+mate at time n  0. In the LMS algorithm, we typically set wˆ (0)  0, which, in a
+way, is the worst possible initializing condition for the algorithm.
+• An explanational error
+that traces back to the regression model of Eq. (2.3),
+reproduced here for convenience of presentation, where d is the model output
+produced in response to the regressor x:
+(3.66)
+Naturally,the operator T is a function of the strategy used to construct the estimate 
+(e.g., the LMS algorithm).We may now introduce the following definition:
+The energy gain of the estimator is defined as the ratio of the error energy at the output of the
+operator T to the total disturbance energy at the input.
+To remove this dependence and thereby make the estimator “model independent,” we
+consider the scenario where we have the largest possible energy gain over all conceivable
+disturbance sequences applied to the estimator input. In so doing, we will have defined
+the H
+norm of the transfer operator T.
+With this brief background,we may now formulate what the H
+norm of the trans-
+fer operator T is about:
+Find a causal estimator that minimizes the H
+norm of T, where T is a transfer operator
+that maps the disturbances to the estimation errors.
+The optimal estimator designed in accordance with the H
+criterion is said to be
+of a minimax kind. More specifically, we may view the H
+optimal estimation problem
+as a “game-theoretic problem” in the following sense: Nature, acting as the “opponent,”
+has access to the unknown disturbances, thereby maximizing the energy gain. On the
+other hand, the “designer” of the estimation strategy has the task of finding a causal
+algorithm for which the error energy is minimized. Note that in introducing the idea of
+the H
+criterion, we made no assumptions about the disturbances indicated at the input
+of Fig. 3.8.We may therefore say that an estimator designed in accordance with the H
+criterion is a worst-case estimator.
+q
+q
+q
+q
+q
+q
+q
+wˆ (n)
+d = wTx + 
+
+w(0) = w - ˆw(0)
+114
+Chapter 3
+The Least-Mean-Square Algorithm
+Disturbance
+e(n)
+Generic
+estimation
+error
+Initial
+weight-error
+vector w(0)
+Transfer
+operator
+T
+FIGURE 3.8
+Formulation of the
+optimal Hq estimation problem.The
+generic estimation error at the
+transfer operator’s output could be the
+weight-error vector, the explanational
+error, etc.
+
+
+===== PDF PAGE 146 (book page 115) =====
+In precise mathematical terms, the LMS algorithm is optimal in accordance with the
+H
+(or minimax) criterion.5 The basic philosophy of optimality in the H
+sense is to
+cater to the worst-case scenario:
+If you do not know what you are up against, plan for the worst scenario and optimize.
+For a long time, the LMS algorithm was regarded as an instantaneous approximation to
+the gradient-descent algorithm. However, the H
+optimality of LMS algorithm provides
+this widely used algorithm with a rigorous footing. Moreover, the H
+theory of the LMS
+algorithm shows that the most robust performance of the algorithm is attained when
+the learning-rate parameter  is assigned a small value.
+The model-independent behavior of the LMS algorithm also explains the ability
+of the algorithm to work satisfactorily in both a stationary and a nonstationary envi-
+ronment. By a “nonstationary” environment, we mean an environment in which the
+statistics vary with time. In such an environment, the optimum Wiener solution takes on
+a time-varying form, and the LMS algorithm has the additional task of tracking varia-
+tions in the minimum mean-square error of the Wiener filter.
+Factors Limiting the LMS Performance
+The primary limitations of the LMS algorithm are its slow rate of convergence and its
+sensitivity to variations in the eigenstructure of the input (Haykin, 2002).The LMS algo-
+rithm typically requires a number of iterations equal to about 10 times the dimension-
+ality of the input data space for it to reach a steady-state condition. The slow rate of
+convergence of the LMS algorithm becomes particularly serious when the dimension-
+ality of the input data space becomes high.
+As for sensitivity to changes in environmental conditions, convergence behavior
+of the LMS algorithm is particularly sensitive to variations in the condition number, or
+eigenvalue spread, of the correlation matrix Rxx of the input vector x. The condition
+number of Rxx, denoted by (R), is defined by
+(3.67)
+where 
+max and 
+min are the maximum and minimum eigenvalues of the correlation
+matrix Rxx, respectively. The sensitivity of the LMS algorithm to variations in the con-
+dition number (R) becomes particularly acute when the training sample to which the
+input vector x(n) belongs is ill conditioned—that is, when the condition number of the
+LMS algorithm is high.6
+3.13
+LEARNING-RATE ANNEALING SCHEDULES
+The slow-rate convergence encountered with the LMS algorithm may be attributed to
+the fact that the learning-rate parameter is maintained constant at some value 
+throughout the computation, as shown by
+(3.68)
+(n) = 0  for all n
+0
+(R) = 
+max
+
+min
+q
+q
+q
+q
+Section 3.13
+Learning-Rate Annealing Schedules
+115
+
+
+===== PDF PAGE 147 (book page 116) =====
+This is the simplest possible form the learning-rate parameter can assume. In contrast,
+in stochastic approximation, which goes back to the classic paper by Robbins and
+Monro (1951), the learning-rate parameter is time varying. The particular time-
+varying form most commonly used in the stochastic approximation literature is
+described by
+(3.69)
+where c is a constant. Such a choice is indeed sufficient to guarantee convergence of the
+stochastic approximation algorithm (Kushner and Clark, 1978). However, when the con-
+stant c is large, there is a danger of parameter blowup for small n.
+As an alternative to Eqs. (3.68) and (3.69), we may use the search-then-converge
+schedule, described by Darken and Moody (1992), as 
+(3.70)
+where 0 and τ are user-selected constants. In the early stages of adaptation involving a
+number of iterations n that is small compared with the search-time constant τ,the learning-
+rate parameter (n) is approximately equal to 0, and the algorithm operates essentially
+as the “conventional” LMS algorithm, as indicated in Fig. 3.9. Hence, by choosing a high
+value for 0 within the permissible range, we hope that the adjustable weights of the fil-
+ter will find and hover about a “good” set of values.Then, for a number n of iterations
+that is large compared with the search-time constant τ, the learning-rate parameter (n)
+(n) =
+0
+1 + (n)
+(n) = c
+n
+116
+Chapter 3
+The Least-Mean-Square Algorithm
+Search-then-converge
+schedule
+Slope  c
+Stochastic
+approximation
+schedule
+(log scale)
+n
+0.10
+0
+(n)
+t
+0.010
+FIGURE 3.9
+Learning-rate annealing
+schedules:The horizontal axis, printed in
+color, pertains to the standard LMS
+algorithm.
+
+
+===== PDF PAGE 148 (book page 117) =====
+approximates as c/n, where c  τ0, as illustrated in Fig. 3.9. The algorithm now oper-
+ates as a traditional stochastic approximation algorithm, and the weights may converge
+to their optimum values. Thus, the search-then-converge schedule has the potential to
+combine the desirable features of the standard LMS algorithm with traditional sto-
+chastic approximation theory.
+3.14
+SUMMARY AND DISCUSSION
+In this chapter,we studied the celebrated least-mean-square (LMS) algorithm,developed
+by Widrow and Hoff in 1960. Since its inception, this algorithm has withstood the test
+of time for a number of important practical reasons:
+1. The algorithm is simple to formulate and just as simple to implement, be it in hard-
+ware or software form.
+2. In spite of its simplicity, the algorithm is effective in performance.
+3. Computationally speaking, the algorithm is efficient in that its complexity follows
+a linear law with respect to the number of adjustable parameters.
+4. Last, but by no means least, the algorithm is model independent and therefore
+robust with respect to disturbances.
+Under the assumption that the learning-rate parameter  is a small positive quan-
+tity, the convergence behavior of the LMS algorithm—usually difficult to analyze—
+becomes mathematically tractable, thanks to Kushner’s direct-averaging method. The
+theoretical virtue of this method is that when  is small, the nonlinear “stochastic”
+difference equation, which describes the convergence behavior of the LMS algorithm,
+is replaced by a nonlinear “deterministic” version of the original equation. Moreover,
+through the clever use of eigendecomposition, the solution of the resulting nonlinear
+deterministic equation is replaced by a system of decoupled first-order difference
+equations.The important point to note here is that the first-order difference equation
+so derived is mathematically identical to the discrete-time version of the Langevin
+equation of nonequilibrium thermodynamics. This equivalence explains the Brown-
+ian motion executed by the LMS algorithm around the optimum Wiener solution after
+a large  enough number of iterations. The computer experiment presented in Section
+3.10 and other computer experiments presented in Haykin (2006) confirm the valid-
+ity of Eq. (3.63), which describes the ensemble-averaged learning curve of the LMS
+algorithm.
+It is also noteworthy that the LMS algorithm exhibits its most robust performance
+when the learning-rate parameter  is small.However,the price paid for this kind of prac-
+tically important performance is a relatively slow rate of convergence.To some extent,
+this limitation of the LMS algorithm can be alleviated through the use of learning-rate
+annealing, as described in Section 3.13.
+One last comment is in order.Throughout the chapter, we focused attention on the
+ordinary LMS algorithm. Needless to say, the algorithm has several variants, each of
+which offers a practical virtue of its own; for details, the interested reader is referred to
+(Haykin, 2002).
+Section 3.14
+Summary and Discussion
+117
+
+
+===== PDF PAGE 149 (book page 118) =====
+NOTES AND REFERENCES
+1. Differentiation with respect to a vector
+Let f(w) denote a real-valued function of parameter vector w. The derivative of f(w) with
+respect to w is defined by the vector
+where m is the dimension of vector w. The following two cases are of special interest:
+Case 1 The function f(w) is defined by the inner product:
+Hence,
+or, equivalently, in matrix form,
+(3.71)
+Case 2 The function f(w) is defined by the quadratic form:
+Here, rij is the ij-th element of the m-by-m matrix R. Hence,
+or, equivalently, in matrix form,
+(3.72)
+Equations (3.71) and (3.72) provide two useful rules for the differentiation of a real-valued
+function with respect to a vector.
+2. The pseudoinverse of a rectangular matrix is discussed in Golub and Van Loan (1996); see
+also Chapter 8 of Haykin (2002).
+3. The Langevin equation is discussed in Reif (1965). For a fascinating historical account of
+the Langevin equation, see the tutorial paper on noise by Cohen (2005).
+4. The orthogonality transformation described in Eq. (3.56) follows from the eigendecompo-
+sition of a square matrix.This topic is described in detail in Chapter 8.
+0f
+0w = 2Rw
+0f
+0wi
+= 2 a
+m
+j=1
+rijwj,  i = 1, 2, ...., m
+ = a
+m
+i=1 a
+m
+j=1
+wi rij wj
+ f(w) = wTRw
+0f
+0w = x
+0f
+0wi
+= xi,  i = 1, 2, ...., m
+ = a
+m
+i=1
+xiwi
+ f(w) = xTw
+0f
+0w = c 0f
+0w1
+, 0f
+0w2
+, p, 0f
+0wm
+d
+T
+118
+Chapter 3
+The Least-Mean-Square Algorithm
+
+
+===== PDF PAGE 150 (book page 119) =====
+5. For an early (and perhaps the first) motivational treatment of H
+control, the reader is
+referred to Zames (1981).
+The first exposition of optimality of the LMS algorithm in the H
+sense was presented
+in Hassibi et al. (1993). Hassibi et al. (1999) treat the H
+theory from an estimation or
+adaptive-filtering perspective. Hassibi also presents a condensed treatment of robustness
+of the LMS algorithm in the H
+sense in Chapter 5 of Haykin and Widrow (2005).
+For books on H
+theory from a control perspective, the reader is referred to Zhou
+and Doyle (1998) and Green and Limebeer (1995).
+6. Sensitivity of convergence behavior of the LMS algorithm to variations in the condition
+number of the correlation matrix Rxx, denoted by (R), is demonstrated experimentally in
+Section 5.7 of the book by Haykin (2002). In Chapter 9 of Haykin (2002), which deals with
+recursive implementation of the method of least squares, it is also shown that convergence
+behavior of the resulting algorithm is essentially independent of the condition number (R).
+PROBLEMS
+3.1 (a) Let m(n) denote the mean weight vector of the LMS algorithm at iteration n; that is,
+Using the small-learning-rate parameter theory of Section 3.9, show that
+where  is the learning-rate parameter, Rxx is the correlation matrix of the input vec-
+tor x(n), and m(0) and 
+are the initial and final values of m(n), respectively.
+(b) Show that for convergence of the LMS algorithm in the mean, the learning-rate
+parameter  must satisfy the condition
+where 
+is the largest eigenvalue of the correlation matrix Rxx.
+3.2 Continuing from Problem 3.1, discuss why convergence of the LMS algorithm in the mean
+is not an adequate criterion for convergence in practice.
+3.3 Consider the use of a white-noise sequence of zero mean and variance σ2 as the input to the LMS
+algorithm.Determine the condition for convergence of the algorithm in the mean-square sense.
+3.4 In a variant of the LMS algorithm called the leaky LMS algorithm, the cost function to be
+minimized is defined by
+where w(n) is the parameter vector, e(n) is the estimation error, and 
+ is a constant. As in
+the ordinary LMS algorithm, we have
+where d(n) is the desired response corresponding to the input vector x(n).
+e(n) = d(n) - wT(n)x(n)
+e(n) = 1
+2 e(n)2 + 1
+2 
+7 w(n)7 2
+
+max
+O 6  6
+2
+
+max
+m(q)
+m(n) = (I - Rxx)n[m(0) - m(q)] + m(q)
+m(n) = [wˆ (n)]
+q
+q
+q
+q
+q
+Problems
+119
+
+
+===== PDF PAGE 151 (book page 120) =====
+(a) Show that the time update for the parameter vector of the leaky LMS algorithm is
+defined by
+which includes the ordinary LMS algorithm as a special case.
+(b) Using the small learning-rate parameter theory of Section 3.9, show that
+where Rxx is the correlation matrix of x(n), I is the identity matrix, and rdx is the cross-
+correlation vector between x(n) and d(n).
+3.5 Continuing from Problem 3.4, verify that the leaky LMS algorithm can be “simulated” by
+adding white noise to the input vector x(n).
+(a) What should variance of this noise be for the condition in part (b) of Problem 3.4 to hold?
+(b) When will the simulated algorithm take a form that is practically the same as the leaky
+LMS algorithm? Justify your answer.
+3.6 An alternative to the mean-square error (MSE) formulation of the learning curve that we
+sometimes find in the literature is the mean-square deviation (MSD) learning curve. Define
+the weight-error vector
+where w is the parameter vector of the regression model supplying the desired response.This
+second learning curve is obtained by computing a plot of the MSD
+versus the number of iterations n.
+Using the small-learning-rate-parameter theory of Section 3.9, show that 
+where  is the learning-rate parameter, M is the size of the parameter vector , and Jmin is
+the minimum mean-square error of the LMS algorithm.
+3.7 In this problem, we address a proof of the direct-averaging method, assuming ergodicity.
+Start with Eq. (3.41), which defines the weight-error vector
+in terms of the transi-
+tion matrix A(n) and driving force f(n), which are themselves defined in terms of the input
+vector x(n) in Eqs. (3.42) and (3.43), respectively; then proceed as follows:
+• Set n  0, and evaluate  
+.
+ (1)
+ (n)
+wˆ
+= 1
+2 MJmin
+D(q) = lim
+nS q D(n)
+D(n) = [(n)2]
+ (n) = w - wˆ (n)
+lim
+xS q[wˆ (n)] = (Rxx + 
+I)-1rdx
+wˆ (n + 1) = (1 - 
+)wˆ (n) + x(n)e(n)
+120
+Chapter 3
+The Least-Mean-Square Algorithm
+• Set n  1, and evaluate  
+.
+• Continue in this fashion for a few more iterations.
+ (2)
+With these iterated values of 
+at hand, deduce a formula for the transition matrix A(n).
+ (n)
+Next, assume that the learning-rate parameter  is small enough to justify retaining only
+the terms that are linear in . Hence, show that
+A(n) = I -  a
+n
+i=1
+x(i)xT(i)
+
+
+===== PDF PAGE 152 (book page 121) =====
+which, assuming ergodicity, takes the form
+3.8 When the learning-rate parameter  is small, the LMS algorithm acts like a low-pass filter
+with a small cutoff frequency. Such a filter produces an output that is proportional to the
+average of the input signal.
+Using Eq.(3.41),demonstrate this property of the LMS algorithm by considering the sim-
+ple example of the algorithm using a single parameter.
+3.9 Starting with Eq.(3.55) for a small learning-rate parameter,show that under steady-state con-
+ditions, the Lyapunov equation
+holds, where we have
+and
+for i  0, 1, 2, ....The matrix P0 is defined by 
+, and eo(n) is the irreducible esti-
+mation error produced by the Wiener filter.
+Computer Experiments
+3.10 Repeat the computer experiment of Section 3.10 on linear prediction for the following val-
+ues of the learning-rate parameter:
+(i)
+  0.002;
+(ii)   0.01;
+(iii)   0.02.
+Comment on your findings in the context of applicability of the small-learning-rate-
+parameter theory of the LMS algorithm for each value of .
+3.11 Repeat the computer experiment of Section 3.11 on pattern classification for the distance
+of separation between the two moons of Fig. 1.8 set at d = 0. Compare the results of your
+experiment with those in Problem 1.6 on the perceptron and Problem 2.7 on the method of
+least squares.
+3.12 Plot the pattern-classification learning curves of the LMS algorithm applied to the double-
+moon configuration of Fig.1.8 for the following values assigned to the distance of separation:
+d  1
+d  0
+d  4
+Compare the results of the experiment with the corresponding ones obtained using Rosen-
+blatt’s perceptron in Chapter 1.
+[o(n)T
+o (n)]
+R(i) = [x(n)xT(n - i)]
+J(i)
+min = [eo(n)eo(n - i)]
+RP0(n) + P0(n)R =  a
+q
+i=0
+J(i)
+min R(i)
+A(n) = I - Rxx
+Problems
+121

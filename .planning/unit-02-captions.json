@@ -1,0 +1,12 @@
+{
+  "fig-1-1.png": "FIGURE 1.1\nSignal-flow\ngraph of the perceptron.",
+  "fig-1-2.png": "FIGURE 1.2\nIllustration of the\nhyperplane (in this example, a\nstraight line) as decision boundary\nfor a two-dimensional, two-class\npattern-classification problem.",
+  "fig-1-3.png": "FIGURE 1.3\nEquivalent signal-flow graph\nof the perceptron; dependence on time has\nbeen omitted for clarity.",
+  "fig-1-4.png": "FIGURE 1.4\n(a) A pair of linearly separable patterns. (b) A pair of non-linearly separable\npatterns.",
+  "fig-1-5.png": "FIGURE 1.5\nTwo equivalent implementations of the Bayes classifier: (a) Likelihood ratio\ntest, (b) Log-likelihood ratio test.",
+  "fig-1-6.png": "FIGURE 1.6\nSignal-flow\ngraph of Gaussian classifier.",
+  "fig-1-7.png": "FIGURE 1.7\nTwo overlapping,\none-dimensional Gaussian\ndistributions.",
+  "fig-1-8.png": "FIGURE 1.8\nThe double-moon classification problem.",
+  "fig-1-9.png": "FIGURE 1.9\nPerceptron with the double-moon set at distance d \u000f 1.",
+  "fig-1-10.png": "FIGURE 1.10\nPerceptron with the double-moon set at distance d \u000f \u00034."
+}

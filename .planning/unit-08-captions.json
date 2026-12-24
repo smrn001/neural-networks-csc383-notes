@@ -1,0 +1,20 @@
+{
+  "fig-15-1.png": "FIGURE 15.1\nNonlinear autoregressive\nwith exogenous inputs (NARX) model;\nthe feedback part of the network is shown\nin red.",
+  "fig-15-2.png": "FIGURE 15.2\nState-space model; the feedback part of the model is shown in red.",
+  "fig-15-3.png": "FIGURE 15.3\nSimple recurrent network (SRN); the feedback part of the network is shown in red.",
+  "fig-15-4.png": "FIGURE 15.4\nRecurrent multilayer perceptron; feedback paths in the network are printed in red.",
+  "fig-15-5.png": "FIGURE 15.5\nSecond-order recurrent network; bias connections to the neurons are omitted\nto simplify the presentation.The network has 2 inputs and 3 state neurons, hence the need for\n3 \u0016 2 \u000f 6 multipliers. The feedback links in the figure are printed in red to emphasize their\nglobal role.",
+  "fig-15-6.png": "FIGURE 15.6\nFully connected recurrent network with two inputs, two hidden neurons, and one\noutput neuron. The feedback connections are shown in red to emphasize their global role.",
+  "fig-15-7.png": "FIGURE 15.7\nTuring machine.",
+  "fig-15-8.png": "FIGURE 15.8\nIllustration of Theorems I and II,\nand corollary to them.",
+  "fig-15-9.png": "FIGURE 15.9\n(a) Architectural graph of a two-neuron recurrent network \n. (b) Signal-flow\ngraph of the network \nunfolded in time.\nn",
+  "fig-15-10.png": "FIGURE 15.10\nFully connected recurrent network for formulation of the RTRL algorithm; the\nfeedback connections are all shown in red.",
+  "fig-15-11.png": "FIGURE 15.11\nSensitivity graph of the fully recurrent network of Fig. 15.6. Note:The three\nnodes, labeled \nare all to be viewed as a single input.\n\u0014l,n",
+  "fig-15-12.png": "FIGURE 15.12\nIllustration of\nthe vanishing-gradient problem:\n(a) State xn resides in the basin\nof attraction, \u0013, but outside the\nreduced attration set \u001c. (b) State xn\nresides inside the reduced attraction\nset \u001c.",
+  "fig-15-13.png": "FIGURE 15.13\nNonlinear state-space model depicting the underlying dynamics of a recurrent\nnetwork undergoing supervised training.",
+  "fig-15-14.png": "FIGURE 15.14\nClosed-loop feedback system embodying the RMLP and the EKF: (a) The\nRMLP, with weight vector \n, operates on the input vector un to produce the output vector\nyn. (b) The EKF, supplied with the prediction \nn\u0003n - 1 = yn, operates on the desired response dn\nto produce the filtered weight vector \n, thereby preparing the closed-loop\nfeedback system for the next iteration.",
+  "fig-15-15.png": "FIGURE 15.15\nBlock-diagonal representation of the filtering-\nerror covariance matrix \npertaining to the decoupled\nKalman filter (DEKF).The shaded parts of the square\nrepresent nonzero values of \n, where i = 1, 2, 3, 4 for the\nexample illustrated in the figure.As we make the number of\ndisjoint weight groups, g, larger, more zeros are created in the\ncovariance matrix Pn|n; in other words, the matrix Pn|n becomes\nmore sparse.The computational burden is therefore reduced,\nbut the numerical accuracy of the state estimation becomes\ndegraded.",
+  "fig-15-16.png": "FIGURE 15.16\nEnsemble-averaged cumulative absolute error curves during the\nautonomous prediction phase of dynamic reconstruction of the Mackey-Glass attractor.",
+  "fig-15-17.png": "FIGURE 15.17\nBlock diagram illustrating the use of an adaptive critic for the control of\nrecurrent node activities vn in a recurrent neural network (assumed to have a single output);\nthe part of the figure involving the critic is shown in red.",
+  "fig-15-18.png": "FIGURE 15.18\nModel-reference adaptive control system; the feedback loop of the system is\nprinted in red."
+}

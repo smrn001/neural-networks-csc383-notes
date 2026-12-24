@@ -1,0 +1,1385 @@
+
+
+===== PDF PAGE 99 (book page 68) =====
+68
+ORGANIZATION OF THE CHAPTER
+The theme of this chapter is how to use linear regression, a special form of function
+approximation, to model a given set of random variables.
+The chapter is organized as follows:
+1. Section 2.1 is introductory, followed by Section 2.2 that sets the stage for the rest of
+the chapter by describing the mathematical framework of linear regression models.
+2. Section 2.3 derives the maximum a posteriori (MAP) estimate of the parameter vector
+of a linear regression model.
+3. Section 2.4 tackles the parameter estimation problem using the method of least
+squares and discusses this method’s relationship to the Bayesian approach.
+4. In Section 2.5, we revisit the pattern-classification experiment considered in 
+Chapter 1, this time using the method of least squares.
+5. Section 2.6 addresses the problem of model-order selection.
+6. Section 2.7 discusses consequences of finite sample size in parameter estimation,
+including the bias–variance dilemma.
+C H A P T E R 2
+Model Building 
+through Regression
+7. Section 2.8 introduces the notion of instrumental variables to deal with the “errors-
+in-variables” problem.
+Section 2.9 provides a summary and discussion that conclude the chapter.
+2.1
+INTRODUCTION
+The idea of model building shows up practically in every discipline that deals with statistical
+data analysis. Suppose, for example, we are given a set of random variables and the as-
+signed task is to find the relationships that may exist between them, if any. In regression,
+which is a special form of function approximation,we typically find the following scenario:
+• One of the random variables is considered to be of particular interest; that random
+variable is referred to as a dependent variable, or response.
+• The remaining random variables are called independent variables, or regressors;
+their role is to explain or predict the statistical behavior of the response.
+• The dependence of the response on the regressors includes an additive error term,
+to account for uncertainties in the manner in which this dependence is formulated;
+
+
+===== PDF PAGE 100 (book page 69) =====
+Section 2.2
+Linear Regression Model: Preliminary Considerations
+69
+the error term is called the expectational error,or explanational error,both of which
+are used interchangeably.
+Such a model is called the regression model.1
+There are two classes of regression models: linear and nonlinear. In linear regres-
+sion models, the dependence of the response on the regressors is defined by a linear func-
+tion, which makes their statistical analysis mathematically tractable. On the other hand,
+in nonlinear regression models, this dependence is defined by a nonlinear function,hence
+the mathematical difficulty in their analysis. In this chapter, we focus attention on linear
+regression models. Nonlinear regression models are studied in subsequent chapters.
+The mathematical tractability of linear regression models shows up in this chapter
+in two ways. First, we use Bayesian theory2 to derive the maximum a posteriori estimate
+of the vector that parameterizes a linear regression model. Next, we view the parameter
+estimation problem using another approach, namely, the method of least squares, which
+is perhaps the oldest parameter-estimation procedure; it was first derived by Gauss in
+the early part of the 19th century.We then demonstrate the equivalence between these
+two approaches for the special case of a Gaussian environment.
+2.2
+LINEAR REGRESSION MODEL: PRELIMINARY CONSIDERATIONS
+Consider the situation depicted in Fig. 2.1a, where an unknown stochastic environment
+is the focus of attention.The environment is probed by applying a set of inputs, consti-
+tuting the regressor
+(2.1)
+where the superscript T denotes matrix transposition. The resulting output of the envi-
+ronment, denoted by d, constitutes the corresponding response, which is assumed to be
+scalar merely for the convenience of presentation. Ordinarily, we do not know the func-
+tional dependence of the response d on the regressor x, so we propose a linear regres-
+sion model, parameterized as:
+(2.2)
+where w1, w2, ..., wM denote a set of fixed, but unknown, parameters, meaning that the en-
+vironment is stationary. The additive term ε, representing the expectational error of the
+model, accounts for our ignorance about the environment.A signal-flow graph depiction
+of the input–output behavior of the model described in Eq.(2.2) is presented in Fig.2.1b.
+Using matrix notation, we may rewrite Eq. (2.2) in the compact form
+(2.3)
+where the regressor x is defined in terms of its elements in Eq. (2.1). Correspondingly,
+the parameter vector w is defined by
+(2.4)
+w = [w1, w2, ..., wM]T
+d = wTx + ε
+d = a
+M
+j=1
+wjxj + ε
+x = [x1, x2, ..., xM]T
+
+
+===== PDF PAGE 101 (book page 70) =====
+whose dimensionality is the same as that of the regressor x; the common dimension
+M is called the model order. The matrix term wTx is the inner product of the vectors w
+and x.
+With the environment being stochastic, it follows that the regressor x, the response
+d, and the expectational error ε are sample values (i.e., single-shot realizations) of the
+random vector X, the random variable D, and the random variable E, respectively.With
+such a stochastic setting as the background, the problem of interest may now be stated
+as follows:
+Given the joint statistics of the regressor X and the corresponding response D, estimate the
+unknown parameter vector w.
+When we speak of the joint statistics, we mean the following set of statistical parameters:
+• the correlation matrix of the regressor X;
+• the variance of the desired response D;
+• the cross-correlation vector of the regressor X and the desired response D.
+It is assumed that the means of both X and D are zero.
+In Chapter 1, we discussed one important facet of Bayesian inference in the con-
+text of pattern classification. In this chapter, we study another facet of Bayesian infer-
+ence that addresses the parameter estimation problem just stated.
+70
+Chapter 2
+Model Building through Regression
+FIGURE 2.1
+(a) Unknown stationary stochastic environment. (b) Linear regression model
+of the environment.
+Desired response
+(Output)
+d
+Regressor
+(Input vector)
+x
+(a)
+(b)
+Unknown
+stochastic
+environment:
+w
+Expectational
+error
+Desired response
+d
+w1
+w2
+wM
+e
+xM
+x2
+x1
+Regressor
+x
+•
+•
+•
+•
+•
+•
+
+
+===== PDF PAGE 102 (book page 71) =====
+2.3
+MAXIMUM A POSTERIORI ESTIMATION OF 
+THE PARAMETER VECTOR
+The Bayesian paradigm provides a powerful approach for addressing and quantifying
+the uncertainty that surrounds the choice of the parameter vector w in the linear re-
+gression model of Eq. (2.3). Insofar as this model is concerned, the following two re-
+marks are noteworthy:
+1. The regressor X acts as the “excitation,” bearing no relation whatsoever to the
+parameter vector w.
+2. Information about the unknown parameter vector W is contained solely in the
+desired response D that acts as the “observable” of the environment.
+Accordingly,we focus attention on the joint probablity density function of W and D,con-
+ditional on X.
+Let this density function be denoted by  pW, D|X(w, d|x). From probability theory,
+we know that this density function may be expressed as
+(2.5)
+Moreover, we may also express it in the equivalent form
+(2.6)
+In light of this pair of equations, we may go on to write
+(2.7)
+provided that 
+. Equation (2.7) is a special form of Bayes’s theorem; it em-
+bodies four density functions, characterized as follows:
+1. Observation density:This stands for the conditional probability density function
+pD |W, X(d | w, x), referring to the “observation” of the environmental response d
+due to the regressor x, given the parameter vector w.
+2. Prior: This stands for the probability density function pW(w), referring to infor-
+mation about the parameter vector w, prior to any observations made on the en-
+vironment. Hereafter, the prior is simply denoted by π(w).
+3. Posterior density: This stands for the conditional probability density function
+pW|D, X(w| d, x), referring to the parameter vector w “after” observation of the
+environment has been completed. Hereafter, the posterior density is denoted by
+π(w | d, x). The conditioning response–regressor pair (x, d) is the “observation
+model,” embodying the response d of the environment due to the regressor x.
+4. Evidence: This stands for the probability density function pD(d), referring to the
+“information” contained in the response d for statistical analysis.
+pD(d) Z 0
+pW D, X(w d,  x) =
+pD W, X(dw, x)pW(w)
+pD(d)
+pW, D  X(w, dx) = p DW, X(dw, x)pW(w)
+pW, D X(w, d x) = p W D, X(wd, x)pD(d)
+Section 2.3
+Maximum A Posteriori Estimation of the Parameter Vector
+71
+The observation density pD|W, X(d | w, x) is commonly reformulated mathematically as
+the likelihood function, defined by
+(2.8)
+l(wd, x) = pDW, X(dw, x)
+
+
+===== PDF PAGE 103 (book page 72) =====
+Moreover, insofar as the estimation of the parameter vector w is concerned, the evi-
+dence pD(d) in the denominator of the right-hand side of Eq. (2.7) plays merely the role
+of a normalizing constant. Accordingly, we may express Eq. (2.7) in words by stating the
+following:
+The posterior density of the vector w parameterizing the regression model is proportional to
+the product of the likelihood function and the prior.
+That is,
+(2.9)
+where the symbol  signifies proportionality.
+The likelihood function l(w|d, x), considered on its own, provides the basis for the
+maximum-likelihood (ML) estimate of the parameter vector w, as shown by
+(2.10)
+For a more profound estimate of the parameter vector w, however, we look to
+the posterior density (w|d, x). Specifically, we define the maximum a posteriori (MAP)
+estimate of the parameter vector w by the formula
+(2.11)
+We say that the MAP estimator is more profound than the ML estimator for two
+important reasons:
+1. The Bayesian paradigm for parameter estimation, rooted in the Bayes’ theo-
+rem as shown in Eq. (2.7) and exemplified by the MAP estimator of Eq. (2.11),
+exploits all the conceivable information about the parameter vector w. In contrast,
+the ML estimator of Eq. (2.10) lies on the fringe of the Bayesian paradigm,
+ignoring the prior.
+2. The ML estimator relies solely on the observation model (d, x) and may there-
+fore lead to a nonunique solution. To enforce uniqueness and stability on the
+solution, the prior (w) has to be incorporated into the formulation of the estima-
+tor; this is precisely what is done in the MAP estimator.
+Of course,the challenge in applying the MAP estimation procedure is how to come up with
+an appropriate prior, which makes MAP more computationally demanding than ML.
+One last comment is in order. From a computational perspective, we usually find
+it more convenient to work with the logarithm of the posterior density rather than the
+posterior density itself. We are permitted to do this, since the logarithm is a monotoni-
+cally increasing function of its argument. Accordingly, we may express the MAP esti-
+mator in the desired form by writing
+(2.12)
+where “log”denotes the natural logarithm.A similar statement applies to the ML estimator.
+wMAP = arg max
+w log((wd, x))
+wMAP = arg max 
+ w (wd, x)
+wML = arg max 
+w
+l(w d, x)
+(wd, x) r l(wd, x)(w)
+72
+Chapter 2
+Model Building through Regression
+
+
+===== PDF PAGE 104 (book page 73) =====
+Parameter Estimation in a Gaussian Environment
+Let xi and di denote the regressor applied to the environment and the resulting response,
+respectively, on the ith trial of an experiment performed on the environment. Let the
+experiment be repeated a total of N times. We thus express the training sample, avail-
+able for parameter estimation, as
+(2.13)
+To proceed with the task of parameter estimation,we make the following assumptions:
+Assumption 1: Statistical Independence and Identical Distribution
+The N examples, constituting the training sample, are statistically independent and iden-
+tically distributed (iid).
+Assumption 2: Gaussianity 
+The environment, responsible for generation of the training sample t, is Gaussian
+distributed.
+More specifically,the expectational error in the linear regression model of Eq.(2.3)
+is described by a Gaussian density function of zero mean and common variance σ2, as
+shown by
+(2.14)
+Assumption 3: Stationarity 
+The environment is stationary, which means that the parameter vector w is fixed, but
+unknown, throughout the N trials of the experiment.
+More specifically, the M elements of the weight vector w are themselves assumed
+to be iid, with each element being governed by a Gaussian density function of zero mean
+and common variance σ2
+w.We may therefore express the prior for the kth element of the
+parameter vector w as
+(2.15)
+Rewriting Eq. (2.3) for the ith trial of the experiment performed on the environ-
+ment, we have
+(2.16)
+where di, xi, and εi are sample values (i.e., single-shot realizations) of the random
+variable D, the random vector X, and the random variable E, respectively.
+Let 
+denote the statistical expectation operator. Since, under Assumption 2,
+we have
+(2.17)
+[Ei] = 0,  for all i 
+
+di = wTxi + εi,  i = 1, 2, ..., N 
+(wk) =
+1
+12 w
+ exp a- w2
+k
+22
+w
+b,  k = 1, 2, ..., M 
+pE(εi) =
+1
+12  exp a- ε2
+i
+22 b,  i = 1, 2, ..., N 
+t = {xi, di}N
+i=1
+Section 2.3
+Maximum A Posteriori Estimation of the Parameter Vector
+73
+
+
+===== PDF PAGE 105 (book page 74) =====
+and
+(2.18)
+it follows from Eq. (2.16) that, for a given regressor xi,
+(2.19)
+(2.20)
+We thus complete the Gaussian implication of Assumption 2 by expressing the likelihood
+function for the ith trial, in light of Eq. (2.14), as
+(2.21)
+Next, invoking the iid characterization of the N trials of the experiment on the
+environment under Assumption 1, we express the overall likelihood function for the
+experiment as
+(2.22)
+which accounts for the total empirical knowledge about the weight vector w contained
+in the training sample t of Eq. (2.13).
+The only other source of information that remains to be accounted for is that con-
+tained in the prior (w). Invoking the zero-mean Gaussian characterization of the kth
+element of w described in Eq. (2.15), followed by the iid characterization of the M ele-
+ments of w under Assumption 3, we write
+(2.23)
+where ||w|| is the Euclidean norm of the unknown parameter vector w, defined by
+ =
+1
+(22w)M exp a- 1
+22
+w
+ 7w7 2 b 
+ =
+1
+(22w)M exp a- 1
+22
+w a
+M
+i=1
+w2
+k b
+ =
+1
+(22w)M q
+M
+k=1
+exp a- w2
+k
+22
+w
+b
+ (w) = q
+M
+k=1
+(wk)
+ =
+1
+(22)N exp a - 1
+22 a
+N
+i=1
+(di - wTxi)2 b 
+ =
+1
+(22)N q
+N
+i=1
+exp a- 1
+22 (di - wTxi)2 b
+ l(wd, x) = q
+N
+i=1
+l(wdi, xi)
+l(wdi, xi) =
+1
+12  exp a- 1
+22 (di - wTxi)2 b ,  i = 1, 2, ..., N
+ = 2
+ = [E2
+i]
+ var[Di] = [(Di - [Di])2]
+ [Di] = wTxi,  i = 1, 2, ..., N 
+var[Ei] = [E2
+i] = 2,  for all i 
+74
+Chapter 2
+Model Building through Regression
+
+
+===== PDF PAGE 106 (book page 75) =====
+(2.24)
+Hence, substituting Eqs. (2.22) and (2.23) into Eq. (2.9), and then simplifying the result,
+we get the posterior density
+(2.25)
+We are now fully equipped to apply the MAP formula of Eq. (2.12) to the esti-
+mation problem at hand. Specifically, substituting Eq. (2.25) into this formula, we get
+(2.26)
+where we have introduced the new parameter
+(2.27)
+Now we define the quadratic function
+(2.28)
+Clearly, maximization of the argument in Eq. (2.26) with respect to w is equivalent to
+minimization of the quadratic function e(w).Accordingly, the optimum estimate
+is obtained by differentiating the function e(w) with respect to w and setting the result
+equal to zero. In so doing, we obtain the desired MAP estimate of the M-by-1 parame-
+ter vector as
+(2.29)
+where we have introduced two matrices and a vector:
+1. the time-averaged M-by-M correlation matrix of the regressor x, which is defined by
+(2.30)
+where xixT
+j is the outer product of the regressors xi and xj, applied to the environ-
+ment on the ith and jth experimental trials;
+2. the M-by-M identity matrix I whose M diagonal elements are unity and the re-
+maining elements are all zero;
+3. the time-averaged M-by-1 cross-correlation vector of the regressor x and the de-
+sired response d, which is defined by
+(2.31)
+ˆrdx(N) = – a
+N
+j=1
+xidi 
+Rˆ xx(N) = – a
+N
+i=1 a
+N
+j=1
+xixT
+j 
+wˆ MAP(N) = [Rxx(N) + 
+I]-1rdx(N)
+ˆwMAP
+e(w) = 1
+2 a
+N
+i=1
+(di - wTxi)2 + 
+2 7w7 2
+
+ = 2
+2
+w
+ 
+wˆ MAP(N) = max
+w c- 1
+2 a
+N
+i=1
+(di - wTxi)2 - 
+2 7w7 2d
+(wd, x) r expc- 1
+2 2 a
+N
+i=1
+(di - wTxi)2 -
+1
+2 2
+w
+ 7w7 2d 
+7w7 = a a
+M
+k=1
+w2
+k b
+12
+ 
+Section 2.3
+Maximum A Posteriori Estimation of the Parameter Vector
+75
+
+
+===== PDF PAGE 107 (book page 76) =====
+The correlations
+(N) and
+(N) are both averaged over all the N examples of the
+training sample t—hence the use of the term “time averaged.”
+Suppose we assign a large value to the variance σ2
+w, which has the implicit effect
+of saying that the prior distribution of each element of the parameter vector w is
+essentially uniform over a wide range of possible values. Under this condition, the
+parameter 
+ is essentially zero and the formula of Eq. (2.29) reduces to the ML estimate
+(2.32)
+which supports the point we made previously: The ML estimator relies solely on the
+observation model exemplified by the training sample t. In the statistics literature on
+linear regression, the equation
+(2.33)
+is commonly referred to as the normal equation; the ML estimator 
+is, of course, the
+solution of this equation. It is also of interest that the ML estimator is an unbiased esti-
+mator, in the sense that for an infinitely large training sample t, we find that, in the
+limit,
+converges to the parameter vector w of the unknown stochastic environment,
+provided that the regressor x(n) and the response d(n) are drawn from jointly ergodic
+processes, in which case time averages may be substituted for ensemble averages. Under
+this condition, in Problem 2.4, it is shown that
+In contrast, the MAP estimator of Eq. (2.29) is a biased estimator, which therefore
+prompts us to make the following statement:
+In improving the stability of the maximum likelihood estimator through the use of regular-
+ization (i.e., the incorporation of prior knowledge), the resulting maximum a posteriori esti-
+mator becomes biased.
+In short, we have a tradeoff between stability and bias.
+2.4
+RELATIONSHIP BETWEEN REGULARIZED LEAST-SQUARES
+ESTIMATION AND MAP ESTIMATION
+We may approach the estimation of the parameter vector w in another way by focusing
+on a cost function e0(w) defined as the squared expectational errors summed over the N
+experimental trials on the environment. Specifically, we write
+where we have included w in the argument of εi to stress the fact that the uncertainty in
+the regression model is due to the vector w. Rearranging terms in Eq. (2.16), we
+obtain
+(2.34)
+εi(w) = di - wTxi,  i = 1, 2, ..., N 
+e0(w) = a
+N
+i=1
+ε2
+i(w)
+limit
+NS q ˆwML(N) = w
+ˆwML
+ˆwML
+ˆRxx(N) ˆwML(N) = ˆrdx(N)
+wˆ ML(N) = Rˆ -1
+xx(N) rˆ dx(N)
+ˆrdx
+ˆRxx
+76
+Chapter 2
+Model Building through Regression
+
+
+===== PDF PAGE 108 (book page 77) =====
+Substituting this equation into the expression for e0(w) yields
+(2.35)
+which relies solely on the training sample t. Minimizing this cost function with respect
+to w yields a formula for the ordinary least-squares estimator that is identical to the
+maximum-likelihood estimator of Eq. (2.32), and hence there is a distinct possibility of
+obtaining a solution that lacks uniqueness and stability.
+To overcome this serious problem, the customary practice is to expand the cost
+function of Eq. (2.35) by adding a new term as follows:
+(2.36)
+This expression is identical to the function defined in Eq. (2.28). The inclusion of the
+squared Euclidean norm ||w||2 is referred to as structural regularization. Correspond-
+ingly, the scalar 
+ is referred to as the regularization parameter.
+When 
+  0, the implication is that we have complete confidence in the observa-
+tion model exemplified by the training sample t. At the other extreme, when 
+ 
+,
+the implication is that we have no confidence in the observation model. In practice, the
+regularization parameter 
+ is chosen somewhere between these two limiting cases.
+In any event, for a prescribed value of the regularization parameter 
+, the solution
+of the regularized method of least squares, obtained by minimizing the regularized cost
+function of Eq. (2.36) with respect to the parameter vector w, is identical to the MAP
+estimate of Eq. (2.29). This particular solution is referred to as the regularized least-
+squares (RLS) solution.
+2.5
+COMPUTER EXPERIMENT: PATTERN CLASSIFICATION
+In this section, we repeat the computer experiment performed on the pattern-
+classification problem studied in Chapter 1, where we used the perceptron algorithm.As
+before, the double-moon structure, providing the training as well as the test data, is that
+shown in Fig. 1.8.This time, however, we use the method of least squares to perform the
+classification.
+Figure 2.2 presents the results of training the least squares algorithm for the
+separation distance between the two moons set at d  1. The figure shows the deci-
+sion boundary constructed between the two moons. The corresponding results
+obtained using the perceptron algorithm for the same setting d  1 were presented
+in Fig. 1.9. Comparing these two figures, we make the following interesting 
+observations:
+1. The decision boundaries constructed by the two algorithms are both linear, which
+is intuitively satisfying. The least-squares algorithm discovers the asymmetric
+q
+ = 1
+2 a
+N
+i=1
+(di - wTxi)2 + 
+2 7w7 2 
+ e(w) = e0(w) + 
+2 7w7 2
+e0(w) = 1
+2 a
+N
+i=1
+(di - wTxi)2
+Section 2.5
+Computer Experiment: Pattern Classification
+77
+
+
+===== PDF PAGE 109 (book page 78) =====
+manner in which the two moons are positioned relative to each other, as seen by
+the positive slope of the decision boundary in Fig.2.2.Interestingly enough,the per-
+ceptron algorithm completely ignores this asymmetry by constructing a decision
+boundary that is parallel to the x-axis.
+2. For the separation distance d  1, the two moons are linearly separable.The per-
+ceptron algorithm responds perfectly to this setting; on the other hand, in discov-
+ering the asymmetric feature of the double-moon figure, the method of least
+squares ends up misclassifying the test data,incurring a classification error of 0.8%.
+3. Unlike the perceptron algorithm, the method of least squares computes the deci-
+sion boundary in one shot.
+Figure 2.3 presents the results of the experiment performed on the double-moon
+patterns for the separation distance d  4, using the method of least squares. As
+expected, there is now a noticeable increase in the classification error, namely, 9.5%.
+Comparing this performance with the 9.3% classification error of the perceptron algo-
+rithm for the same setting, which was reported in Fig. 1.10, we see that the classification
+performance of the method of least squares has degraded slightly.
+The important conclusion to be drawn from the pattern-classification computer
+experiments of Sections 1.5 and 2.5 is as follows:
+Although the perceptron and the least-squares algorithms are both linear, they operate dif-
+ferently in performing the task of pattern classification.
+78
+Chapter 2
+Model Building through Regression
+x1
+20
+15
+10
+5
+0
+5
+10
+10
+0
+5
+10
+x2
+5
+Classification using least squares with dist  1, radius  10, and width  6
+FIGURE 2.2
+Least Squares classification of the double-moon of Fig. 1.8 with distance d  1.
+
+
+===== PDF PAGE 110 (book page 79) =====
+2.6
+THE MINIMUM-DESCRIPTION-LENGTH PRINCIPLE
+The representation of a stochastic process by a linear model may be used for synthesis
+or analysis. In synthesis, we generate a desired time series by assigning a formulated set
+of values to the parameters of the model and feeding it with white noise of zero mean
+and prescribed variance; the model so obtained is referred to as a generative model. In
+analysis, on the other hand, we estimate the parameters of the model by processing a
+given time series of finite length,using the Bayesian approach or the regularized method
+of least squares. Insofar as the estimation is statistical, we need an appropriate measure
+of the fit between the model and the observed data.We refer to this second problem as
+that of model selection. For example, we may want to estimate the number of degrees
+of freedom (i.e., adjustable parameters) of the model, or even the general structure of
+the model.
+A plethora of methods for model selection has been proposed in the statistics lit-
+erature, with each one of them having a goal of its own.With the goals being different,
+it is not surprising to find that the different methods yield wildly different results when
+they are applied to the same data set (Grünwald, 2007).
+In this section,we describe a well-proven method,called the minimum-description-
+length (MDL) principle for model selection, which was pioneered by Rissanen (1978).
+Inspiration for the development of the MDL principle is traced back to
+Kolmogorov complexity theory. In this remarkable theory, the great mathematician
+Section 2.6
+The Minimum-Description-Length Principle
+79
+FIGURE 2.3
+Least-squares classification of the double-moon of Fig. 1.8 with distance d  -4.
+x2
+8
+6
+4
+10
+5
+20
+15
+10
+5
+0
+2
+0
+2
+4
+6
+8
+10
+12
+x1
+Classification using least squares with dist  4, radius  10, and width  6
+
+
+===== PDF PAGE 111 (book page 80) =====
+Kolmogorov defined complexity as follows (Kolmogorov, 1965; Li and Vitányi, 1993;
+Cover and Thomas, 2006; Grünwald, 2007):
+The algorithmic (descriptive) complexity of a data sequence is the length of the shortest bi-
+nary computer program that prints out the sequence and then halts.
+What is truly amazing about this definition of complexity is the fact that it looks to the
+computer, the most general form of data compressor, rather than the notion of proba-
+bility distribution for its basis.
+Using the fundamental concept of Kolmogorov complexity, we may develop a
+theory of idealized inductive inference, the goal of which is to find “regularity” in a given
+data sequence. The idea of viewing learning as trying to find “regularity” provided the
+first insight that was used by Rissanen in formulating the MDL principle. The second
+insight used by Rissanen is that regularity itself may be identified with the “ability to
+compress.”
+Thus, the MDL principle combines these two insights, one on regularity and the
+other on the ability to compress, to view the process of learning as data compression,
+which, in turn, teaches us the following:
+Given a set of hypotheses,h, and a data sequence d, we should try to find the particular hypothesis
+or some combination of hypotheses in h, that compresses the data sequence d the most.
+This statement sums up what the MDL principle is all about very succinctly. The sym-
+bol d for a sequence should not be confused with the symbol d used previously for de-
+sired response.
+There are several versions of the MDL principle that have been described in the
+literature.We will focus on the oldest, but simplest and most well-known version, known
+as the simplistic two-part code MDL principle for probabilistic modeling. By the term
+“simplistic,” we mean that the codelengths under consideration are not determined in
+an optimal fashion. The terms “code” and “codelengths” used herein pertain to the
+process of encoding the data sequence in the shortest or least redundant manner.
+Suppose that we are given a candidate model or model class
+. With all the ele-
+ments of 
+being probabilistic sources, we henceforth refer to a point hypothesis as p
+rather than h. In particular,we look for the probability density function 
+that best
+explains a given data sequence d. The two-part code MDL principle then tells us to look
+for the (point) hypothesis 
+that minimizes the description length of p, which we
+denote by L1(p), and the description length of the data sequence d when it is encoded
+with the help of p, which we denote as L2(d | p).We thus form the sum
+and pick the particular point hypothesis 
+that minimizes L12(p, d).
+It is crucial that p itself be encoded as well here.Thus,in finding the hypothesis that
+compresses the data sequence d the most, we must encode (describe or compress) the
+data in such a way that a decoder can retrieve the data even without knowing the
+hypothesis in advance.This can be done by explicitly encoding a hypothesis,as in the fore-
+going two-part code principle; it can also be done in quite different ways—for example,
+by averaging over hypotheses (Grünwald, 2007).
+p  m
+L12(p, d) = L1(p) + L2(d p)
+p  m
+p  m
+m
+m
+80
+Chapter 2
+Model Building through Regression
+
+
+===== PDF PAGE 112 (book page 81) =====
+Model-Order Selection
+Let m(1),m(2),...,m(k),...,denote a family of linear regression models that are associated with
+the parameter vector 
+,where the model order k  1,2,...;that is,the weight spaces
+w(1), w(2), ..., w(k), ..., are of increasing dimensionality.The issue of interest is to identify
+the model that best explains an unknown environment that is responsible for generat-
+ing the training sample {xi, di}N
+i1, where xi is the stimulus and di is the corresponding re-
+sponse.What we have just described is the model-order selection problem.
+In working through the statistical characterization of the composite length L12(p, d),
+the two-part code MDL principle tells us to pick the kth model that is the mimimizer
+Error term
+Complexity term
+(2.37)
+where (w(k)) is the prior distribution of the parameter vector w(k), and the last term
+of the expression is of the order of model order k (Rissanen, 1989; Grünwald, 2007).
+For a large sample size N, this last term gets overwhelmed by the second term of
+the expression 
+. The expression in Eq. (2.37) is usually partitioned into two
+terms:
+• the error term, denoted by -log(p(di|w(k)) (w(k)), which relates to the model and
+the data;
+• the hypothesis complexity term, denoted by
+, which relates to the
+model alone.
+In practice, the O(k) term is often ignored to simplify matters when applying Eq. (2.37),
+with mixed results. The reason for mixed results is that the O(k) term can be rather
+large. For linear regression models, however, it can be explicitly and efficiently com-
+puted, and the resulting procedures tend to work quite well in practice.
+Note also that the expression of Eq. (2.37) without the prior distribution (w(k))
+was first formulated in Rissanen (1978).
+If it turns out that we have more than one minimizer of the expression in Eq.
+(2.37), then we pick the model with the smallest hypothesis complexity term.And if this
+move still leaves us with several candidate models, then we do not have any further
+choice but to work with one of them (Grünwald, 2007).
+Attributes of the MDL Principle
+The MDL principle for model selection offers two important attributes (Grünwald,
+2007):
+1. When we have two models that fit a given data sequence equally well, the MDL
+principle will pick the one that is the “simplest” in the sense that it allows the use
+of a shorter description of the data. In other words, the MDL principle implements
+a precise form of Occam’s razor, which states a preference for simple theories:
+Accept the simplest explanation that fits the data.
+k
+2 log(N) + O(k)
+k
+2 log(N)
+k = 1, 2, ...
+i = 1, 2, ..., N
+min
+k
+e- log p(di @ w(k))(w(k)) + k
+2 log(N) + O(k) f ,
+w k  wk
+Section 2.6
+The Minimum-Description-Length Principle
+81
+¯˚˚˚˚˘˚˚˚˚˙
+¯˚˚˚˘˚˚˚˙
+
+
+===== PDF PAGE 113 (book page 82) =====
+2. The MDL principle is a consistent model selection estimator in the sense that it con-
+verges to the true model order as the sample size increases.
+Perhaps the most significant point to note is that, in nearly all of the applications in-
+volving the MDL principle, few, if any, anomalous results or models with undesirable
+properties have been reported in the literature.
+2.7
+FINITE SAMPLE-SIZE CONSIDERATIONS
+A serious limitation of the maximum-likelihood or ordinary least-squares approach to
+parameter estimation is the nonuniqueness and instability of the solution, which is at-
+tributed to complete reliance on the observation model (i.e., the training sample t); the
+traits of nonuniqueness and instability in characterizing a solution are also referred to
+as an overfitting problem in the literature.To probe more deeply into this practical issue,
+consider the generic regressive model
+(2.38)
+where f(x, w) is a deterministic function of the regressor x for some w parameterizing
+the model and ε is the expectational error. This model, depicted in Fig. 2.4a, is a
+mathematical description of a stochastic environment; its purpose is to explain or predict
+the response d produced by the regressor x.
+Figure 2.4b is the corresponding physical model of the environment, where 
+de-
+notes an estimate of the unknown parameter vector w. The purpose of this second model
+is to encode the empirical knowledge represented by the training sample t, as shown by
+(2.39)
+In effect, the physical model provides an approximation to the regression model of
+Fig. 2.4a. Let the actual response of the physical model, produced in response to the
+input vector x, be denoted by
+wˆ
+t S 
+wˆ
+d = f(x, w) +  
+82
+Chapter 2
+Model Building through Regression
+FIGURE 2.4
+(a) Mathematical model of a stochastic environment, parameterized by the vector
+w. (b) Physical model of the environment, where 
+is an estimate of the unknown parameter
+vector w.
+wˆ
+(a)
+Response
+d
+Expectational error
+e
+Regressor
+x
+f(, w)
+(b)
+Output
+y
+Input
+x
+F(, w)
+ˆ
+Σ
+
+
+===== PDF PAGE 114 (book page 83) =====
+(2.40)
+where 
+is the input–output function realized by the physical model; the y in
+Eq. (2.40) is a sample value of random variable Y. Given the training sample t of
+Eq. (2.39), the estimator 
+is the minimizer of the cost function
+(2.41)
+where the factor has been used to be consistent with earlier notations. Except for the 
+scaling factor , the cost function 
+is the squared difference between the environ-
+mental (desired) response d and the actual response y of the physical model, computed
+over the entire training sample t.
+Let the symbol t denote the average operator taken over the entire training sam-
+ple t. The variables or their functions that come under the average operator t are
+denoted by x and d; the pair (x, d) represents an example in the training sample t. In
+contrast, the statistical expectation operator  acts on the whole ensemble of x and d,
+which includes t as a subset.The difference between the operators  and t should be
+very carefully noted in what follows.
+In light of the transformation described in Eq. (2.39), we may interchangeably use 
+and F(x, t) and therefore rewrite Eq. (2.41) in the equivalent form
+(2.42)
+By adding and then subtracting f(x, w) to the argument (d - F(x, t)) and next using
+Eq. (2.38), we may write
+By substituting this expression into Eq. (2.42) and then expanding terms, we may recast
+the cost function e( ) in the equivalent form
+(2.43)
+However, the last expectation term on the right-hand side of Eq. (2.43) is zero, for two
+reasons:
+• The expectational error is uncorrelated with the regression function f(x, w).
+• The expectational error pertains to the regression model of Fig. 2.4a, whereas the
+approximating function
+pertains to the physical model of Fig. 2.4b.
+Accordingly, Eq. (2.43) reduces to
+(2.44)
+e( ˆw) = 1
+2
+ t[2] + 1
+2
+ t[(f(x, w) - F(x, t))2]
+F(x, ˆw)
+
+
+e(wˆ ) = 1
+2 t[2] + 1
+2 t[(f(x, w) - F(x, t))2] + t[f(x, w) - F(x, t)] 
+wˆ
+ =  + [f(x, w) - F(x, t)]
+ d - f(x, t) = [d - f(x, w)] + [f(x, w) - F(x, t)]
+e(wˆ ) = 1
+2
+ t[(d - F(x, t))2] 
+F(x, wˆ )
+
+e(wˆ )
+1
+2
+1
+2
+e(wˆ ) = 1
+2 a
+N
+i=1
+(di - F(xi, wˆ ))2
+wˆ
+F(, wˆ )
+y = F(x, wˆ )
+Section 2.7
+Finite Sample-size Considerations
+83
+
+
+===== PDF PAGE 115 (book page 84) =====
+The term 
+t[
+] on the right-hand side of Eq. (2.44) is the variance of the expectational
+(regressive modeling) error , evaluated over the training sample t; here it is assumed
+that 
+has zero mean. This variance represents the intrinsic error because it is indepen-
+dent of the estimate . Hence, the estimator 
+that is the minimizer of the cost function
+e( ) will also minimize the ensemble average of the squared distance between the re-
+gression function f (x, w) and the approximating function 
+. In other words, the
+natural measure of the effectiveness of 
+as a predictor of the desired response d
+is defined as follows (ignoring the scaling factor 1⁄2):
+(2.45)
+This natural measure is fundamentally important because it provides the mathematical
+basis for the tradeoff between the bias and variance that results from the use of 
+as the approximation to f(x, w).
+Bias–Variance Dilemma
+From Eq. (2.38), we find that the function f (x, w) is equal to the conditional expectation
+(d|x).We may therefore redefine the squared distance between f (x) and 
+as
+(2.46)
+This expression may therefore be viewed as the average value of the estimation error
+between the regression function f (x, w)  [d|x] and the approximating function 
+,
+evaluated over the entire training sample t. Notice that the conditional mean
+[d|x] has a constant expectation with respect to the training sample t. Next we write
+F(x, wˆ )
+Lav(f(x, w), F(x, ˆw)) = t[( [d@x] - F(x, t))2]
+F(x, wˆ )
+F(x, wˆ )
+Lav(f(x, w), F(x, wˆ )) = t[(f(x, w) - F(x, t))2]
+F(x, ˆw)
+F(x, wˆ )
+wˆ
+wˆ
+wˆ
+
+
+2
+
+84
+Chapter 2
+Model Building through Regression
+where we have simply added and then subtracted the average t[F(x, t)]. By proceed-
+ing in a manner similar to that described for deriving Eq. (2.43) from Eq. (2.42), we
+may reformulate Eq. (2.46) as the sum of two terms (see Problem 2.5):
+(2.47)
+where 
+and 
+are themselves respectively defined by
+(2.49)
+and
+(2.49)
+We now make two important observations:
+1. The first term,
+, is the bias of the average value of the approximating function
+F(x, t), measured with respect to the regression function f(x, w) = [d | x]. Thus,
+represents the inability of the physical model defined by the function F(x, wˆ )
+B(wˆ )
+
+B(wˆ )
+V(wˆ ) = t[(F(x, t) - t[F(x, t])2]
+B(wˆ ) = t[F(x, t)] - [d @x]
+V(wˆ )
+B(wˆ )
+Lav(f(x), F(x, t)) = B2(wˆ ) + V(wˆ )
+[dx] - F(x, t) = ([dx] - t[F(x, t)]) + (t[F(x, t)] - F(x, t))
+to accurately approximate the regression function f(x, w)  [d|x].We may there-
+fore view the bias
+as an approximation error.
+2. The second term,
+, is the variance of the approximating function F(x, t),
+measured over the entire training sample t. Thus,
+represents the inadequacy
+V(wˆ )
+V(wˆ )
+B(wˆ )
+
+
+===== PDF PAGE 116 (book page 85) =====
+of the empirical knowledge contained in the training sample tabout the regres-
+sion function f(x, w).We may therefore view the variance
+as the manifesta-
+tion of an estimation error.
+Figure 2.5 illustrates the relations between the target (desired) and approximat-
+ing functions; it shows how the estimation errors, namely, the bias and variance, accu-
+mulate. To achieve good overall performance, the bias 
+and the variance 
+of
+the approximating function 
+would both have to be small.
+Unfortunately, we find that in a complex physical model that learns by example and
+does so with a training sample of limited size, the price for achieving a small bias is a large
+variance. For any physical model, it is only when the size of the training sample becomes
+infinitely large that we can hope to eliminate both bias and variance at the same time.Ac-
+cordingly,we have a bias–variance dilemma, the consequence of which is prohibitively slow
+convergence (Geman et al., 1992).The bias–variance dilemma may be circumvented if we
+are willing to purposely introduce bias, which then makes it possible to eliminate the vari-
+ance or to reduce it significantly.Needless to say,we must be sure that the bias built into the
+design of the physical model is harmless. In the context of pattern classification, for exam-
+ple, the bias is said to be harmless in the sense that it will contribute significantly to the
+mean-square error only if we try to infer regressions that are not in the anticipated class.
+Explanatory notes on what Fig. 2.5 is depicting:
+1. The shaded inner space of the figure is a subset of the outer space:
+The outer space represents the ensemble of regression functions 
+.
+The inner space represents the ensemble of approximating functions 
+.
+2. The figure shows three points, two fixed and one random:
+fixed-point, is averaged over the outer space
+second fixed-point, is averaged over the inner space
+is randomly distributed inside the inner space
+3. Statistical parameters, embodied in the figure:
+B(w)  bias, denoting the distance between 
+and 
+.
+t[F(x, t)]
+[dx]
+F(x, t)
+t[F(x, t)],
+[dx],
+F(, wˆ )
+f(, w)
+F(x, wˆ ) = F(x, t)
+V(wˆ )
+B(wˆ )
+V(wˆ )
+Section 2.7
+Finite Sample-size Considerations
+85
+F(x, )
+f(x, w)  [d|x]
+[F(x, )]
+FIGURE 2.5
+Decomposition of the natural measure 
+defined in
+Eq. (2.46), into bias and variance terms for linear regression models.
+Lav(f(x, w), F(x, wˆ )),
+V(w)  variance, denoting the squared distance between 
+and
+averaged over the training sample t.
+t[F(x, t)],
+F(x, t)
+B2(w)  V(w)  squared distance between 
+and 
+averaged over the
+training sample t.
+[dx]
+F(x, t)
+
+
+===== PDF PAGE 117 (book page 86) =====
+86
+Chapter 2
+Model Building through Regression
+In general, the bias must be designed for each specific application of interest. A
+practical way of achieving such an objective is to use a constrained network architecture,
+which usually performs better than a general-purpose architecture.
+2.8
+THE INSTRUMENTAL-VARIABLES METHOD
+In studying the linear regression model, first from the perspective of Bayesian theory in
+Section 2.3 and then from the perspective of the method of least squares in Section 2.4,
+we pointed out that both approaches yield the same solution for the parameter vector
+w of the unknown stochastic environment depicted in Fig. 2.1, namely, Eq. (2.29) for the
+regularized linear regression model and Eq. (2.32) for the unregularized version. Both
+of these formulas were derived for a Gaussian environment, on the premise that the re-
+gressor (i.e., the input signal) x and the desired response d are both noiseless. What if,
+however, we find that the regressor x can be observed only in the presence of additive
+noise, as could happen in practice? That is, the noisy regressor is now defined by
+(2.50)
+where 
+is the measurement noise associated with the observation of xi in the ith real-
+ization of the training sample t. If we were to apply the unregularized formula of
+Eq. (2.32), we would obtain a modified solution for the parameter vector w of the un-
+known stochastic environment:
+(2.51)
+where
+zz is the time-averaged correlation function of the noisy regressor z and
+dz is
+the corresponding time-averaged cross-correlation function between the desired response
+d and z. To simplify matters, we have ignored the dependence of these two correlation
+functions on the size of the training sample.Assuming that the measurement noise vec-
+tor v is white noise with zero mean and correlation matrix 
+,where I is the identity ma-
+trix, we obtain the following correlation functions:
+and
+Correspondingly, the maximum-likelihood estimator assumes the new form
+(2.52)
+which, in mathematical terms, is identical to the MAP formula of Eq. (2.29) with the
+regularization parameter 
+ set equal to the noise variance σ2
+v.This observation leads us
+to make the following statement:
+The presence of additive noise in the regressor z (with the right noise variance) has the ben-
+eficial effect of stabilizing the maximum-likelihood estimator, but at the expense of intro-
+ducing a bias into the solution.
+This is quite an ironic statement:The addition of noise acts as a regularizer (stabilizer)!
+wˆ ML = (Rˆ xx + 
+2I)-1rˆdx
+rˆ dz = rˆ dx
+Rˆ zz = Rˆ xx + 
+2I
+
+2I
+rˆ
+ˆR
+wˆ ML = ˆR-1
+zz rˆ dz
+i
+zi = xi + i
+
+
+===== PDF PAGE 118 (book page 87) =====
+Suppose, however, the requirement is to produce a solution for the unknown
+parameter vector w that is desirably asymptotically unbiased. In such a situation, we
+may resort to the method of instrumental variables (Young, 1984).This method relies
+on the introduction of a set of instrumental variables, denoted by the vector that has
+the same dimensionality as the noisy regressor z and satisfies the following two 
+properties:
+Property 1.
+The instrumental vector is highly correlated with the noiseless
+regressor x, as shown by
+(2.53)
+where xj is the jth element of the noiseless regressor x and 
+is the kth element of the
+instrumental vector .
+Property 2.
+The instrumental vector and the measurement noise vector v are
+statistically independent, as shown by
+(2.54)
+Equipped with the instrumental vector that satisfies these two properties, we compute
+the following correlation functions:
+1. The noisy regressor z is correlated with the instrumental vector , obtaining the
+cross-correlation matrix
+(2.55)
+where zi is the ith regressor of the noisy training sample {zi, di}N
+i1, and 
+is the
+corresponding instrumental vector.
+2. The desired response d is correlated with the instrumental vector , obtaining the
+cross-correlation vector
+(2.56)
+Given these two correlation measurements, we then use the modified formula
+(2.57)
+for computing an estimate of the unknown parameter vector w (Young, 1984). Un-
+like the ML solution of Eq. (2.51), the modified formula of Eq. (2.57), based on the
+method of instrumental variables, provides an asymptotically unbiased estimate of
+the unknown parameter vector w; see Problem 2.7.
+ = a a
+N
+i=1
+xˆizT
+i b
+-1
+a a
+N
+i=1
+xˆid i b
+ wˆ (N) = R-1
+zxˆ rdxˆ 
+rˆdˆx = a
+N
+i=1
+xˆ idi
+xˆ
+xˆi
+ˆRzxˆ = a
+N
+i=1
+xˆ izT
+i
+xˆ
+xˆ
+[j ˆxk] = 0  for all j and k
+xˆ
+xˆ
+xˆ k
+[xj ˆxk] Z 0  for all j and k
+xˆ
+xˆ
+Section 2.8
+The Instrumental-Variables Method
+87
+
+
+===== PDF PAGE 119 (book page 88) =====
+In applying the method of instrumental variables, however, the key issue is
+how to obtain or generate variables that satisfy Properties 1 and 2. It turns out
+that in time-series analysis, the resolution of this issue is surprisingly straight-
+forward (Young, 1984).
+2.9
+SUMMARY AND DISCUSSION
+In this chapter,we studied the method of least squares for linear regression,which is well
+established in the statistics literature. The study was presented from two different, yet
+complementary, viewpoints:
+• Bayesian theory, where the maximum a posteriori estimate of a set of unknown
+parameters is the objective of interest. This approach to parameter estimation
+requires knowledge of the prior distribution of the unknown parameters.The pre-
+sentation was demonstrated for a Gaussian environment.
+• Regularization theory, where the cost function to be minimized with respect to the
+unknown parameters consists of two components:the squared explanational errors
+summed over the training data, and a regularizing term defined in terms of the
+squared Euclidean norm of the parameter vector.
+For the special case of an environment in which the prior distribution of the unknown
+parameters is Gaussian with zero mean and variance σ2
+w, it turns out that the regular-
+ization parameter 
+ is inversely proportional to σ2
+w.The implication of this statement is
+that when σ2
+w is very large (i.e., the unknown parameters are uniformly distributed over
+a wide range), the formula for finding the estimate of the parameter vector w is defined
+by the normal equation
+where 
+xx is the time-averaged correlation matrix of the input vector x and 
+is the cor-
+responding time-averaged cross-correlation vector between the input vector x and the
+desired response d. Both correlation parameters are computed using the training sam-
+ple {xi, di}N
+i1 and are therefore dependent on its sample size N. Furthermore, this for-
+mula is identical to the solution obtained using the maximum-likelihood method that
+assumes a uniform distribution for the prior.
+We also discussed three other important issues:
+• The minimum-description-length (MDL) criterion for model-order selection (i.e.,
+the size of the unknown parameter vector in a linear regression model).
+• The bias–variance dilemma, which means that in parameter estimation (involv-
+ing the use of a finite sample size) we have the inevitable task of trading off the
+variance of the estimate with the bias; the bias is defined as the difference be-
+tween the expected value of the parameter estimate and the true value, and the
+variance is a measure of the “volatility” of the estimate around the expected value.
+• The method of instrumental variables, the need for which arises when the ob-
+servables in the training sample are noisy; such a situation is known to arise in
+practice.
+rˆ dx
+Rˆ
+wˆ = Rˆ -1
+xx rˆdx
+88
+Chapter 2
+Model Building through Regression
+
+
+===== PDF PAGE 120 (book page 89) =====
+Problems
+89
+NOTES AND REFERENCES
+1. Regression models can be linear or nonlinear. Linear regression models are dis-
+cussed in depth in the classic book by Rao (1973). Nonlinear regression models are
+discussed in Seber and Wild (1989).
+2. For a highly readable account of Bayesian theory, see Robert (2001).
+3. For a detailed discussion of the method of least squares, see Chapter 8 of Haykin
+(2002).
+PROBLEMS
+2.1. Discuss the basic differences between the maximum a posteriori and maximum-
+likelihood estimates of the parameter vector in a linear regression model.
+2.2. Starting with the cost function of Eq. (2.36), e(w), derive the formula of 
+Eq. (2.29) by minimizing the cost function with respect to the unknown para-
+meter vector w.
+2.3. In this problem, we address properties of the least-squares estimator based on the
+linear regression model of Fig. 2.1:
+Property 1.
+The least-squares estimate
+is unbiased, provided that the expectational error ε in the linear regression
+model of Fig. 2.1 has zero mean.
+Property 2.
+When the expectational error ε is drawn from a zero-mean white-
+noise process with variance σ2, the covariance matrix of the least-squares estimate 
+equals
+Property 3.
+The estimation error
+produced by the optimized method of least squares is orthogonal to the estimate
+of the desired response, denoted by ; this property is a corollary to the principle
+of orthogonality. If we were to use geometric representations of d,
+, and eo, then
+we would find that the “vector” representing eo, is perpendicular (i.e., normal) to
+that representing ; indeed it is in light of this geometric representation that the
+formula
+is called the normal equation.
+Starting with the normal equation, prove each of these three properties under the
+premise that 
+and 
+are time-averaged correlation functions.
+rˆ dx
+Rˆ
+xx
+Rˆ
+xxwˆ = rˆ dx
+dˆ
+dˆ
+dˆ
+eo = d - wˆ Tx
+2Rˆ -1
+xx.
+wˆ
+wˆ = R-1
+xxrdx
+
+
+===== PDF PAGE 121 (book page 90) =====
+90
+Chapter 2
+Model Building through Regression
+2.4. Let 
+denote the ensemble-averaged correlation function of the regressor x, and let rdx de-
+note the corresponding ensemble-averaged cross-correlation vector between the regressor
+x and response d; that is,
+Referring to the linear regression model of Eq. (2.3), show that minimization of the mean-
+square error 
+leads to the Wiener–Hopf equation
+where w is the parameter vector of the regression model. Compare this equation with the
+normal equation of Eq. (2.33).
+2.5. Equation (2.47) expresses the natural measure of the effectiveness of the approximating
+function 
+as a predictor of the desired response d. This expression is made up of two
+components, one defining the squared bias and the other defining the variance. Derive this
+expression, starting from Eq. (2.46)
+2.6. Elaborate on the following statement:
+A network architecture, constrained through the incorporation of prior knowledge, ad-
+dresses the bias–variance dilemma by reducing variance at the expense of increased bias.
+2.7. The method of instrumental variables described in Eq. (2.57) provides an asymptotically
+unbiased estimate of the unknown parameter vector 
+; that is,
+Prove the validity of this statement, assuming joint ergodicity of the regressor x and
+response d.
+COMPUTER EXPERIMENT
+2.8. Repeat the pattern-classification experiment described in Section 2.5, this time setting the
+two moons at the very edge of linear separability, that is, d  0. Comment on your results,
+and compare them with those obtained in Problem 1.6, involving the perceptron.
+2.9. In performing the experiments in Section 2.5 and Problem 2.8, there was no regularization
+included in the method of least squares. Would the use of regularization have made a dif-
+ference in the performance of the method of least squares?
+To substantiate your response to this question,repeat the experiment of Problem 2.7,this
+time using the regularized least-squares algorithm.
+lim
+NS qwˆ (N) = w
+wˆ (N)
+F(x, wˆ )
+Rxxw = rdx
+J(w) = [2]
+rdx = [dx]
+Rxx = [xxT]
+Rxx

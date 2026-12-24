@@ -1,0 +1,2998 @@
+===== PDF PAGE 821 (book page 790) =====
+    C H A P T E R   1 5
+
+   Dynamically Driven Recurrent
+   Networks
+
+
+
+
+ORGANIZATION OF THE CHAPTER
+
+        This chapter studies the many facets of a dynamically driven recurrent network as an
+        input–output mapper.
+           The subject matter of the chapter is organized as follows:
+
+          1. By linking up with Chapters 13 and 14, the introductory section, Section 15.1, moti-
+           vates the study of dynamically driven recurrent networks.
+          2. Section 15.2 deals with different recurrent network architectures.
+          3. Sections 15.3 and 15.4 discuss theoretical aspects of recurrent networks,with an empha-
+              sis on the universal approximation theorem and on controllability and observability.
+          4. Section 15.5 addresses the computational power of recurrent networks.
+          5. Sections 15.6 to 15.8 are devoted to learning algorithms, with introductory remarks
+            in Section 15.6, followed by a treatment of two gradient-based algorithms: the back-
+           propagation-through-time algorithm in Section 15.7 and the real-time recurrent learn-
+           ing algorithm in Section 15.8.
+          6. Section 15.9 discusses the vanishing-gradient problem, which limits the practical
+            applicability of gradient-based recurrent learning algorithms; also discussed is how
+           to mitigate the problem through the use of second-order methods.
+          7. Section 15.10 describes the framework for solving the supervised training of a recur-
+           rent neural network (i.e.,estimating its synaptic weights) through the use of a sequen-
+              tial state estimator.A computer experiment follows in Section 15.11.
+          8. Section 15.12 addresses a limited form of adaptive behavior that is observed only in
+           recurrent neural networks after fixing the weights on the completion of supervised
+            training. To enhance this adaptive behavior, the structure of the network is corre-
+          spondingly expanded by including an adaptive critic.
+          9. Section 15.13 highlights a case study involving the use of a model-reference
+           neurocontroller.
+      The chapter concludes with a summary and discussion in Section 15.14.
+
+15.1  INTRODUCTION
+
+     We begin the last chapter of the book with the following statement:
+
+                   Global feedback is a facilitator of computational intelligence.
+
+       790
+===== PDF PAGE 822 (book page 791) =====
+                                         Section 15.2  Recurrent Network Architectures   791
+
+
+        This statement is well illustrated by the study of recurrent networks as associative mem-
+        ories,which was presented in Chapter 13.Therein,we demonstrated how the use of global
+       feedback in a recurrent network makes it possible to achieve some useful tasks:
+
+          • content-addressable memory, exemplified by the Hopfield network;
+          • autoassociation, exemplified by Anderson’s brain-state-in-a-box model;
+          • dynamic reconstruction of a chaotic process, using feedback built around a regu-
+              larized one-step predictor.
+
+        In this chapter, we study the other important application of recurrent networks:
+        input–output mapping, the study of which naturally benefits from Chapter 14 on sequen-
+          tial state estimation. Consider, for example, a multilayer perceptron with a single hid-
+       den layer as the basic building block of a recurrent network. The application of global
+       feedback around the multilayer perceptron can take a variety of forms. We may apply
+       feedback from the outputs of the hidden layer of the multilayer perceptron to the input
+         layer.Alternatively, we may apply the feedback from the output layer to the input of the
+       hidden layer.We may even go one step further and combine all these possible feedback
+        loops in a single recurrent network structure. We may also, of course, consider other
+        neural network configurations as the building blocks for the construction of recurrent
+       networks.The important point is that recurrent networks have a very rich repertoire of
+         architectural layouts, which makes them all the more powerful in computational terms.
+          By definition, the input space of a mapping network is mapped onto an output
+        space. For this kind of application, a recurrent network responds temporally to an exter-
+         nally applied input signal.We may therefore speak of the recurrent networks considered
+         in this chapter as dynamically driven recurrent networks—hence the title of the chapter.
+       Moreover, the application of feedback enables recurrent networks to acquire state rep-
+         resentations, which makes them desirable tools for such diverse applications as nonlin-
+        ear prediction and modeling, adaptive equalization of communication channels, speech
+        processing, and plant control, to name just a few.
+
+
+15.2  RECURRENT NETWORK ARCHITECTURES
+
+      As mentioned in the introduction, the architectural layout of a recurrent network takes
+      many different forms.In this section,we describe four specific network architectures,each
+        of which highlights a specific form of global feedback.1 They share the following com-
+      mon features:
+
+          • They all incorporate a static multilayer perceptron or parts thereof.
+          • They all exploit the nonlinear mapping capability of the multilayer perceptron.
+
+
+Input–Output Recurrent Model
+
+        Figure 15.1 shows the architecture of a generic recurrent network that follows naturally
+       from a multilayer perceptron. The model has a single input that is applied to a tapped-
+         delay-line memory of q units.It has a single output that is fed back to the input via another
+        tapped-delay-line memory, also of q units. The contents of these two tapped-delay-line
+       memories are used to feed the input layer of the multilayer perceptron.The present value
+===== PDF PAGE 823 (book page 792) =====
+792   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+FIGURE 15.1  Nonlinear autoregressive       Input
+with exogenous inputs (NARX) model;         un
+the feedback part of the network is shown
+in red.
+
+                                                 z  1
+
+
+                                               un  1
+
+
+                                                 z  1
+
+
+                                               un  2
+
+
+
+
+
+                                            un q  2
+
+                                                 z  1               Multilayer           Output
+                                                                     perceptron              yn  1
+                                            un q  1
+
+                                               yn q  1
+
+                                                 z  1
+
+
+                                               yn q  2
+
+
+
+
+
+                                                  yn  1
+
+
+                                                 z  1
+
+
+                                                    yn
+
+
+                                                 z  1
+
+
+
+
+of the model input is denoted by un, and the corresponding value of the model output is
+denoted by yn+1; that is, the output is ahead of the input by one time unit. Thus, the sig-
+nal vector applied to the input layer of the multilayer perceptron consists of a data win-
+dow made up of the following components:
+
+   • present and past values of the input, namely, un, un-1, ..., un-q+1, which represent
+     exogenous inputs originating from outside the network;
+===== PDF PAGE 824 (book page 793) =====
+                                         Section 15.2  Recurrent Network Architectures   793
+
+          • delayed values of the output, namely, yn, yn  1, ..., yn q  1, on which the model out-
+            put yn  1 is regressed.
+
+      The recurrent network of Fig. 15.1 is referred to as a nonlinear autoregressive with
+       exogenous inputs (NARX) model.2 The dynamic behavior of the NARX model is
+        described by
+                              yn+1 = F(yn, ...., yn-q+1; un, ...., un-q+1)                  (15.1)
+
+       where F is a nonlinear function of its arguments. Note that in Fig. 15.1 we have assumed
+        that the two delay-line memories in the model are both of size q; they are generally dif-
+         ferent, however.
+
+State-Space Model
+
+        Figure 15.2 shows the block diagram of another generic recurrent network,called a state-
+        space model, the basic idea of which was discussed in Chapter 14. The hidden neurons
+        define the state of the network. The output of the hidden layer is fed back to the input
+        layer via a bank of unit-time delays.The input layer consists of a concatenation of feed-
+       back nodes and source nodes.The network is connected to the external environment via
+        the source nodes.The number of unit-time delays used to feed the output of the hidden
+        layer back to the input layer determines the order of the model. Let the m-by-1 vector
+        un denote the input vector and the q-by-1 vector xn denote the output of the hidden
+        layer at time n.We may then describe the dynamic behavior of the model in Fig. 15.2 by
+        the following pair of equations:
+                                          xn+1 = a(xn, un)                             (15.2)
+                                                yn = Bxn                                   (15.3)
+
+       where a(  , ) is a nonlinear function characterizing the hidden layer and B is the matrix
+        of synaptic weights characterizing the output layer.The hidden layer is nonlinear,but the
+       output layer is linear.
+           The recurrent network of Fig. 15.2 includes several recurrent architectures as spe-
+          cial cases. For example, the simple recurrent network (SRN) described in Elman (1990,
+        1996), and depicted in Fig. 15.3, has an architecture similar to that of Fig. 15.2, except for
+
+
+
+                             Bank of
+                                 q
+                                      unit-time
+                                      delays
+
+                                                          Linear      yn  1     Bank of        yn                        xn          Multilayer                                  p             Output
+          Input  un               perceptron              output                 unit-time            vector
+                                                                 layer
+          vector                                xn  1                                delays
+
+                                       Multilayer perceptron with
+                                              single hidden layer
+
+                 FIGURE 15.2  State-space model; the feedback part of the model is shown in red.
+===== PDF PAGE 825 (book page 794) =====
+       794   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+                                          Context
+                                                   units
+
+                                    Bank of
+                                               unit-time
+                                               delays
+
+
+
+                                       Hidden              Output             Output
+                       Input                    layer                    layer                vector
+                        vector
+
+                                                Multilayer perceptron with
+                                                        single hidden layer
+
+           FIGURE 15.3  Simple recurrent network (SRN); the feedback part of the network is shown in red.
+
+
+        the fact that the output layer may be nonlinear and the bank of unit-time delays at the
+       output is omitted. It is commonly referred to in the literature as a simple recurrent net-
+      work in the sense that the error derivatives computed by the recurrent network are
+        “simply” delayed by one time-step back into the past; however, this simplification does
+       not prevent the network from storing information from the distant past.
+            Elman’s network contains recurrent connections from the hidden neurons to a
+        layer of context units consisting of unit-time delays.These context units store the outputs
+        of the hidden neurons for one time-step and then feed them back to the input layer.
+      The hidden neurons thus have some record of their prior activations, which enables the
+       network to perform learning tasks that extend over time.The hidden neurons also feed
+        the output neurons that report the response of the network to the externally applied stim-
+         ulus. Due to the nature of the feedback around the hidden neurons, these neurons may
+       continue to recycle information through the network over multiple time-steps and
+        thereby discover abstract representations of time, hence the power of feedback.
+
+
+Recurrent Multilayer Perceptrons
+
+       The third recurrent architecture considered here is known as a recurrent multilayer per-
+        ceptron (RMLP) (Puskorius et al.,1996).It has one or more hidden layers,basically for the
+       same reasons that static multilayer perceptrons are often more effective and parsimonious
+        than those using a single hidden layer. Each computation layer of an RMLP has feedback
+       around it, as illustrated in Fig. 15.4 for the case of an RMLP with two hidden layers.3
+            Let the vector xI,n denote the output of the first hidden layer, xII,n denote the out-
+       put of the second hidden layer, and so on. Let the vector xo,n denote the ultimate out-
+       put of the output layer. Then the general dynamic behavior of the RMLP in response
+        to an input vector un is described by a system of coupled equations given as
+                                                xI,n+1 =    I(xI,n, un)
+                                                  xII,n+1 =    II(xII,n, xI,n+1)
+                                                                                           (15.4)                                                                                                                                                                                                o
+                                              xo,n+1 =    o(xo,n, xK,n+1)
+===== PDF PAGE 826 (book page 795) =====
+                                         Section 15.2  Recurrent Network Architectures   795
+
+
+                                                              Bank of
+                                                                             unit-time delays
+
+                                 z  1I                z  1I                z  1I
+
+
+
+                                                                                                                    xo, n  1                                xI, n           First              Second
+                                                                                     Output                                                                                       xo, n    Output                                                                     xII, n     hidden                        un       hidden                                                                                    layer                                                                                                    vector                Input                                      layer                                                             layer
+                vector
+                                                               xI, n  1                       xII, n  1
+
+                                              Multilayer perceptron with
+                                                 multiple hidden layers
+
+            FIGURE 15.4  Recurrent multilayer perceptron; feedback paths in the network are printed in red.
+
+       where   I(  ,  ),   II(  , ), ...,   o(  , ) denote the activation functions characterizing the
+          first hidden layer, second hidden layer, ..., and output layer of the RMLP, respectively,
+       and K denotes the number of hidden layers in the network; in Fig. 15.4, K    2.
+           The RMLP described herein subsumes the Elman network of Fig. 15.3 and the
+        state-space model of Fig. 15.2, since neither the output layer of the RMLP nor any of its
+       hidden layers is constrained to have a particular form of activation function.
+
+Second-Order Network
+
+        In describing the state-space model of Fig. 15.2, we used the term “order” to refer to
+        the number of hidden neurons whose outputs are fed back to the input layer via a bank
+        of time-unit delays.
+             In yet another context, the term “order” is sometimes used to refer to the way in
+       which the induced local field of a neuron is defined. Consider, for example, a multilayer
+        perceptron where the induced local field vk of neuron k is defined by
+
+                                  vk = a wa, kjxj + a wb, kiui                       (15.5)
+                                                                                 j                               i
+
+       where xj is the feedback signal derived from hidden neuron j and ui is the source signal
+        applied to node i in the input layer; the w’s represent the pertinent synaptic weights in
+        the network.We refer to a neuron described in Eq. (15.5) as a first-order neuron.When,
+       however, the induced local field vk is combined using multiplications, as shown by
+
+                                       vk = a a wkijxiuj                           (15.6)
+                                                                                                              i      j
+
+      we refer to the neuron as a second-order neuron.The second-order neuron k uses a sin-
+        gle weight wkji that connects it to the input nodes i and j.
+             Second-order neurons constitute the basis of second-order recurrent networks (Giles
+         et al.,1990),an example of which is shown in Fig.15.5.The network accepts a time-ordered
+       sequence of inputs and evolves with dynamics defined by the pair of equations:
+
+                                           vk, n = bk + a a wkijxi, nuj,n                      (15.7)
+                                                                                                                    i      j
+===== PDF PAGE 827 (book page 796) =====
+796   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+                                         Unit-time delays
+
+                                             z  1
+
+
+                                             z  1
+
+
+                                             z  1
+
+
+                                         Multipliers           Neurons
+
+
+                                                                                           x3, n  1
+
+
+
+
+                                                                                           x2, n  1
+
+
+
+                                                                                 Output
+                                                                                                                          x1, n  1
+
+
+
+               u1, n
+
+
+  Inputs
+                                                    Second-order
+               u2, n                                        weights wkji
+
+
+
+
+
+     FIGURE 15.5  Second-order recurrent network; bias connections to the neurons are omitted
+       to simplify the presentation.The network has 2 inputs and 3 state neurons, hence the need for
+      3   2   6 multipliers. The feedback links in the figure are printed in red to emphasize their
+       global role.
+
+                                         xk, n + 1 =   (vk, n)
+                                                                                  (15.8)                                                 1                             =
+                                          1 + exp(-vk, n)
+
+where vk,n is the induced local field of hidden neuron k, bk is the associated bias, xk,n is
+the state (output) of neuron k, uj,n is the input applied to source node j, and wkij is a
+weight of second-order neuron k.
+    Unique features of the second-order recurrent network in Fig. 15.5 are that the
+product xj,nuj,n represents the pair {state, input} and that a positive weight wkij repre-
+sents the presence of the state transition, {state, input} S {next state}, while a negative
+weight represents the absence of the transition.The state transition is described by
+                                             (xi, uj) = xk                               (15.9)
+===== PDF PAGE 828 (book page 797) =====
+                                        Section 15.3  Universal Approximation Theorem   797
+
+
+        In light of this relationship, second-order networks are readily used for representing
+       and learning deterministic finite-state automated (DFA)4; a DFA is an information-
+        processing system with a finite number of states. More information on the relationship
+       between neural networks and automata is given in Section 15.5.
+
+
+
+15.3  UNIVERSAL APPROXIMATION THEOREM
+
+      The notion of state plays a vital role in the mathematical formulation of a dynamic sys-
+       tem, as explained in detail in Chapter 14. To recap, the state of a dynamic system is
+        defined as a set of quantities that summarizes all the information about the past behav-
+         ior of the system that is needed to uniquely describe its future behavior, except for the
+        purely external effects arising from the applied input (excitation). Let the q-by-1 vector
+        xn denote the state of a nonlinear discrete-time system, the m-by-1 vector un denote the
+        input applied to the system, and the p-by-1 vector yn denote the corresponding output
+        of the system. Consider a recurrent network whose dynamic behavior, assumed to be
+        noise free, is described by the pair of nonlinear equations
+                                    xn+1 =  (Waxn + Wbun)                       (15.10)
+                                           yn = Wcxn                                    (15.11)
+
+       where Wa is a q-by-q matrix, Wb is a q-by-m matrix, Wc is a p-by-q matrix, and
+                  :   q S   q is a diagonal map described by
+
+                                            x1         (x1)
+                                            x2         (x2)                                                                        :   S                                   (15.12)                                   ≥     o ¥    ≥           o  ¥
+                                           xq         (xq)
+        for some memoryless, componentwise nonlinearity    : S     . The spaces   m,   q, and
+            p are called the input space, state space, and output space, espectively.The dimension-
+         ality of the state space—namely, q—is the order of the system. Thus, the state-space
+       model of Fig. 15.2 is an m-input, p-output recurrent model of order q. Equation (15.10)
+           is the system (state) equation of the model, and Eq. (15.11) is the measurement equation.
+      The system (state) equation of Eq. (15.10) is a special form of Eq. (15.2).
+           The recurrent network of Fig. 15.2, based on the use of a static multilayer per-
+       ceptron and two delay-line memories, provides a method for implementing the non-
+        linear feedback system described by Eqs. (15.10) to (15.12). Note that in Fig. 15.2,
+        only those neurons in the multilayer perceptron that feed back their outputs to the input
+        layer via delays are responsible for defining the state of the recurrent network. This
+       statement therefore excludes the neurons in the output layer from the definition of
+        the state.
+            For the interpretation of matrices Wa, Wb, and Wc and nonlinear vectorial function
+              (·), we may say the following:
+
+          • The matrix Wa represents the synaptic weights of the q neurons in the hidden layer
+              that are connected to the feedback nodes in the input layer. The matrix Wb rep-
+              resents the synaptic weights of these hidden neurons that are connected to the
+===== PDF PAGE 829 (book page 798) =====
+798   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+     source nodes in the input layer.To simplify the composition of Eq. (15.10), the use
+     of bias has been excluded from the state model.
+   • The matrix Wc represents the synaptic weights of the p linear neurons in the out-
+     put layer that are connected to the hidden neurons. Here again, the use of bias in
+     the output layer has been ignored to simplify the presentation.
+   • The nonlinear function   (·) represents the sigmoidal activation function of a hid-
+    den neuron.This activation function typically takes the form of a hyperbolic tan-
+     gent function,
+                                          1 - e-2x
+                           (x) = tanh(x) =                                (15.13)
+                                          1 + e-2x
+
+     or a logistic function,
+
+                                        1
+                                (x) =                                     (15.14)
+                                     1 + e-x
+
+   An important property of a recurrent neural network described by the state-space
+model of Eqs. (15.10) and (15.11) is that it is a universal approximator of all nonlinear
+dynamic systems. Specifically, we may make the following statement (Lo, 1993):
+
+    Any nonlinear dynamic system may be approximated by a recurrent neural network to
+     any desired degree of accuracy and with no restrictions imposed on the compactness of the
+       state space, provided that the network is equipped with an adequate number of hidden
+      neurons.
+
+     Indeed, this profound statement on universal approximation is testimony to the
+computing power of recurrent neural networks for signal-processing and control
+applications.
+
+
+EXAMPLE 1   Fully Connected Recurrent Network
+
+To illustrate the compositions of matrices Wa, Wb and Wc, consider the fully connected recurrent
+network shown in Fig. 15.6, where the feedback paths originate from the hidden neurons In this
+example, we have m    2, q    3, and p   1.The matrices Wa and Wb are defined as
+
+                                       w11  w12  w13
+                       Wa =  w21  w22  w23                                        £                §
+                                       w31  w32  w33
+
+and
+
+                                              b1  w14  w15
+                       Wb =   b2  w24  w25                                         £              §
+                                              b3  w34  w35
+
+where the first column of Wb, consisting of b1, b2, and b3, represents the bias terms applied to neu-
+rons 1, 2, and 3, respectively.The matrix Wc is a row vector defined by
+                          Wc = [1,   0,  0]                     ■
+===== PDF PAGE 830 (book page 799) =====
+                                          Section 15.4   Controllability and Observability   799
+
+
+                                        Unit-time delays
+
+                                           z  1
+
+
+                                           z  1
+
+
+                                           z  1
+
+
+                                             x1, n
+
+
+
+
+                                             x2, n
+
+                                                     1
+                                                                                                      x1, n  1                                                                                        Output
+                                                                                  z  1
+                                                                                                        yn
+                                             x3, n
+
+                                                     2
+
+
+                                                                                   x2, n  1
+
+                     Bias
+                                                     3
+                                                                                   x3, n  1
+
+
+                            u1, n
+
+
+            Inputs
+
+                            u2, n
+                                  Input          Computation
+                                     layer                 layer
+
+              FIGURE 15.6  Fully connected recurrent network with two inputs, two hidden neurons, and one
+                output neuron. The feedback connections are shown in red to emphasize their global role.
+
+
+15.4  CONTROLLABILITY AND OBSERVABILITY
+
+      As mentioned earlier, many recurrent networks can be represented by the state-space
+       model shown in Fig. 15.2, where the state is defined by the output of the hidden layer
+        fed back to the input layer via a set of unit-time delays. In this context, it is insightful to
+      know whether the recurrent network is controllable and observable or not. Controlla-
+          bility is concerned with whether we can control the dynamic behavior of the recurrent
+       network. Observability is concerned with whether we can observe the result of the con-
+         trol applied to the recurrent network.
+             Formally,a dynamic system is said to be controllable if any initial state of the system
+           is steerable to any desired state within a finite number of time-steps;the output of the sys-
+       tem is irrelevant to this definition. Correspondingly, the system is said to be observable if
+        the state of the system can be determined from a finite set of input–output measurements.
+===== PDF PAGE 831 (book page 800) =====
+800   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+The concepts of controllability and observability have been thoroughly studied in linear
+system theory.5 Accordingly, in the study of recurrent neural networks presented herein,
+we confine our attention to local controllability and local observability—local in the sense
+that both properties apply in the neighborhood of an equilibrium state of the network;the
+equilibrium state was discussed in detail in Chapter 13.
+   A state x is said to be an equilibrium state of Eq. (15.10) if, for an input u, and a
+matrix A1 to be defined, it satisfies the following condition:
+                                 x = A1x                                (15.15)
+
+To simplify the exposition, the equilibrium state is described by the condition
+
+                            0 =   (0)  for x    0,
+
+In other words, the equilibrium point is represented by the origin, (0, 0).
+     Also without loss of generality, we may simplify the exposition by limiting our
+selves to a single-input–single-output (SISO) system.We may then rewrite Eqs. (15.10)
+and (15.11) as, respectively,
+
+                             xn+1 =  (Waxn + wbun)                       (15.16)
+and
+                               yn = wcTxn                                    (15.17)
+
+where both wb and wc are q-by-1 vectors, un is the scalar input, and yn is the scalar out-
+put. Since   is continuously differentiable for the sigmoid function of Eq. (15.13) or that
+of Eq. (15.14), we may linearize Eq. (15.16) by expanding it as a Taylor series around the
+equilibrium point x = 0 and u = 0 and retaining first-order terms, as shown by
+
+                         xn+1 =  (0)Wa xn +   (0)wb un                  (15.18)
+
+where  xn and  un are small displcements applied to the state and input,respectively,and
+the q-by-q matrix  (0) is the Jacobian of  (v) with respect to its argument v, evaluated
+at v = 0.We may thus describe the linearized system by writing
+
+                                xn+1 = A1 xn + a2 un                        (15.19)
+
+and
+
+                                           yn = wcT xn                              (15.20)
+
+where the q-by-q matrix A1, and the q-by-1 vector a2 are respectively defined by
+                           A1 =  (0)Wa                             (15.21)
+
+and
+
+                                      a2 =   (0)wb                             (15.22)
+
+The state equations of Eqs. (15.19) and (15.20) are in the standard linear form.We may
+therefore make use of well-known results on the controllability and observability of lin-
+ear dynamic systems that are a standard part of mathematical control theory.
+===== PDF PAGE 832 (book page 801) =====
+                                          Section 15.4   Controllability and Observability   801
+
+Local Controllability
+
+     We readily find that repeated use of the linearized equation of Eq.(15.19) yields the following
+        equations
+                   xn+1 = A1 xn + a2 un
+                   xn+2 = A12 xn + A1a2 un + a2 un+1
+                                                                                    o
+                =   q   +        + p +         +                   xn+q   A1 xn   A1q-1a2 un        A1a2 un+q-2    a2 un+q-1
+
+       where q is the dimensionality of the state space.Accordingly, we may make the follow-
+        ing statement (Levin and Narendra, 1993):
+
+            The linearized system represented by Eq. (15.19) is controllable if the matrix
+                              Mc = [A1q-1a2, ..., A1 a2, a2]                           (15.23)
+
+                    is of rank q—that is, full rank—because then the linearized system of Eqs. (15.23) has a
+              unique representation of  xn q in terms of un, un  1 , ..., un q  1, given A1, a2, and  xn.
+
+      The matrix Mc is called the controllability matrix of the linearized system.
+            Let the recurrent network described by Eqs. (15.16) and (15.17) be driven by a
+       sequence of inputs uq,n defined by
+                                             uq,n = [un, un+1, ..., un+q-1]T                      (15.24)
+
+       Hence, we may consider the mapping
+                                     G(xn, uq,n) = (xn, xn+q)                        (15.25)
+       where G:   2q S   2q. In Problem 15.4, it is shown that:
+
+          • the state xn+q is a nested nonlinear function of its past value xn and the inputs un,
+               un+1, ..., un+q-1, and
+          • the Jacobian of xn+q with respect to uq,n, evaluated at the origin, is equal to the con-
+                trollability matrix Mc of Eq. (15.23).
+
+     We may express the Jacobian of the mapping G, defined in Eq. (15.25), with respect to
+        xn and uq,n, evaluated at the origin (0, 0), as
+                                                a  xnxn b (0, 0)    a  xn+qxn  b (0, 0)
+                                                                                       (15.26)                            J (c)(0, 0) =                                 ≥    xn          xn+q    ¥
+                                               a  uq,n b (0, 0)    a  uq,n b (0, 0)
+
+                                               I  X                       =                                                      c 0  Mc d
+
+       where I is the identity matrix, 0 is the null matrix, and the entry X is of no interest.
+       Because of its special form, the determinant of the Jacobian J(c)(0,0) is equal to the prod-
+        uct of the determinant of the identity matrix I (which equals 1) and the determinant of
+        the controllability matrix Mc. If Mc is of full rank, then so is J(c)(0, 0).
+===== PDF PAGE 833 (book page 802) =====
+       802   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+           To proceed further, we need to invoke the inverse function theorem, which may be
+        stated as follows (Vidyasagar, 1993):
+              Consider the mapping f:   q S   q. Suppose that each component of the mapping f is differ-
+                entiable with respect to its argument at the equilibrium point x0       q, and let y0 = f(x0).Then
+                there exist open sets u 8   q containing x0 and v 8   q containing y0 such that f is a diffeo-
+            morphism of u onto v . If, in addition, f is smooth, then the inverse mapping f -1:   q S   q is
+               also smooth—that is, f is a smooth diffeomorphism.
+      The mapping f: u S v is said to be a diffeomorphism of u onto v if it satisfies the
+        following three conditions (see Chapter 7):
+            1. f(u) = v .
+            2. The mapping f: u S v is one to one (i.e., invertible).
+            3. Each component of the inverse mapping f-1: v S u is continuously differen-
+               tiable with respect to its argument.
+            Returning to the issue of controllability, we may identify f(u) = v in the inverse
+        function theorem with the mapping defined in Eq. (15.25). By using the inverse function
+       theorem, we may say that if the controllability matrix Mc is of rank q, then locally there
+         exists an inverse mapping defined by
+                                          (xn, xn+q) = G-1(xn, uq,n)                       (15.27)
+
+       Equation (15.27),in effect,states that there exists an input sequence (uq,n) that can locally
+        drive the network from state xn to state xn + q in q time-steps.Accordingly,we may formally
+         state the local controllability theorem as follows (Levin and Narendra, 1993):
+
+              Let a recurrent network be defined by Eqs. (15.16) and (15.17), and let its linearized version
+             around the origin (i.e., equilibrium point) be defined by Eqs.(15.19) and (15.20).If the linearized
+               system is controllable, then the recurrent network is locally controllable around the origin.
+
+Local Observability
+
+       Using the linearized equations of Eqs. (15.19) and (15.20) repeatedly, we may write
+                        yn = wcT xn
+                     yn+1 = wcT xn+1
+                  = wcTA1 xn + wcTa2 un
+                                                                                                                  o
+                  =      q-1   +         + p +                   yn+q-1   wcTA1   xn   wcTA1q-2a2 un        wcTA1a2 un+q-3
+                   + wcTa2 un+q-2
+
+       where q is the dimensionality of the state space.Accordingly, we may make the follow-
+        ing statement (Levin and Narendra, 1993):
+
+            The linearized system described by Eqs. (15.19) and (15.20) is observable if the matrix
+
+                            Mo = [wc, wcA1T, ...., wc(A1T)q-1]                         (15.28)
+
+                    is of rank q—that is, full rank.
+===== PDF PAGE 834 (book page 803) =====
+                                 Section 15.4   Controllability and Observability   803
+
+The matrix Mo is called the observability matrix of the linearized system.
+     Let the recurrent network described by Eqs. (15.16) and (15.17) be driven by a
+sequence of inputs defined by
+                             uq-1, n = [un, un+1, ...., un+ q-2]T                     (15.29)
+
+Correspondingly, let
+                                     yq, n = [yn, yn+1, ...., yn+q-1]T                      (15.30)
+
+denote the vector of outputs produced by the initial state xn and the sequence of inputs
+uq-1, n.We may then consider the mapping
+                             H(uq-1,n, xn) = (uq-1,n, yq,n)                      (15.31)
+where H:  2q-1 S   2q-1.In Problem 15.5,it is shown that the Jacobian of yq,n with respect to
+xn,evaluated at the origin,is equal to the observability matrix Mo of Eq.(15.28).We may thus
+express the Jacobian of H with respect to uq-1,n and xn,evaluated at the origin,(0, 0),as
+                                     0uq-1,n             0yq,n
+                                    a 0uq-1,n b (0, 0)    a 0uq-1,n b (0, 0)
+                           J(o)(0,0) =                                                 (15.32)                         ≥  0uq-1,n           0yq,n      ¥
+                                    a   xn  b (0, 0)   a  xn b (0, 0)
+
+                                    I  X                 =                                         c 0  Mo d
+
+where again the entry X is of no interest.The determinant of the Jacobian J(o)(0,0) is equal
+to the product of the determinant of the identity matrix I (which equals 1) and the deter-
+minant of Mo. If Mo is of full rank, then so is J(o)(0,0). Invoking the inverse function theo-
+rem one more time, we may therefore say that if the observability matrix Mo of the
+linearized system is of full rank, then locally there exists an inverse mapping defined by
+                             (uq-1, n, xn) = H-1(uq-1, n, yq, n)                     (15.33)
+
+In effect, this equation states that in the local neighborhood of the origin, xn is some
+nonlinear function of both uq-1,n and yq,n, and that nonlinear function is an observer of
+the recurrent network.We may therefore formally state the local observability theorem
+as follows (Levin and Narendra, 1993):
+
+      Let a recurrent network be defined by Eqs. (15.16) and (15.17), and let its linearized version
+     around the origin (i.e., equilibrium point) be defined by Eqs.(15.19) and (15.20).If the linearized
+      system is observable, then the recurrent network is locally observable around the origin.
+
+EXAMPLE 2  Controllability and Observability of a Simple State-Space Model
+Consider a state-space model with matrix A1 = aI, where a is a scalar and I is the identity matrix.
+Then the controllability matrix Mc of Eq. (15.23) reduces to
+                          Mc = a[a2, ...., a2, a2]
+
+The rank of this matrix is 1. Hence, the linearized system with this value of matrix A1 is not
+controllable.
+===== PDF PAGE 835 (book page 804) =====
+       804   Chapter 15  Dynamically Driven Recurrent Networks
+
+               Putting A1 = aI in Eq. (15.28), we obtain the observability matrix
+                               Mo = a[wc, wc, ..., wc]
+
+       whose rank is also 1.The linearized system is also not observable.                ■
+
+
+15.5  COMPUTATIONAL POWER OF RECURRENT NETWORKS
+
+       Recurrent networks, exemplified by the state-space model of Fig. 15.2 and the NARX
+       model of Fig.15.1,have an inherent ability to simulate finite-state automata.Automata rep-
+        resent abstractions of information-processing systems such as computers.Indeed,automata
+       and neural networks share a long history.6 On p.55 of his 1967 book,entitled Computation:
+         Finite and Infinite Machines, Minsky makes the following consequential statement:
+
+             “Every finite-state machine is equivalent to, and can be ‘simulated’ by, some neural net.That
+                       is, given any finite-state machine m , we can build a certain neural net nm which, regarded as
+             a black-box machine, will behave precisely like m !”
+
+      The early work on recurrent networks used hard threshold logic for the activation func-
+        tion of a neuron rather than soft sigmoid functions.
+            Perhaps the first experimental demonstration of whether a recurrent network could
+        learn the contingencies implied by a small finite-state grammar was reported in Cleere-
+      mans et al. (1989). Specifically, the simple recurrent network (see Fig. 15.3) was presented
+        with strings derived from the grammar and required to predict the next letter at every step.
+       The predictions were context-dependent,since each letter appeared twice in the grammar
+       and was followed in each case by different successors. It was shown that the network is
+        able to develop internal representations in its hidden neurons that correspond to the states
+        of the automaton (finite-state machine).In Kremer (1995),it is formally proved that the sim-
+        ple recurrent network has a computational power as great as that of any finite-state machine.
+             In a generic sense, the computational power of a recurrent network is embodied
+         in two main theorems:
+
+
+      Theorem I  (Siegelmann and Sontag, 1991)
+
+               All Turing machines may be simulated by fully connected recurrent networks built on neu-
+              rons with sigmoidal activation functions.
+
+           The Turing machine is an abstract computing device invented by Turing in 1936; its
+        mathematical model is more general than that of finite-state automata. Hence, simulation
+        of the Turing machine by a recurrent network is a more challenging proposition.The machine
+         consists of three functional blocks, as depicted in Fig. 15.7 (Fischler and Firschein, 1987):
+
+                  1.  a control unit, which can assume any one of a finite number of possible states;
+                  2.  linear tape, assumed to be infinitely long in both directions, which is marked off into
+                     discrete squares, where each square is available to store a single symbol taken from a
+                       finite set of symbols;
+                  3.  a read–write head, which moves along the tape and transmits information to and from
+                    the control unit.
+
+    A function f(x) is said to be computable if there exists a Turing machine that,given a tape
+        representing the argument x, eventually comes to a stop when the tape represents the
+===== PDF PAGE 836 (book page 805) =====
+                     Section 15.5  Computational Power of Recurrent Networks   805
+
+
+                      Control                             FIGURE 15.7  Turing machine.
+                          unit
+                                                 Linear tape
+
+
+
+            Read-write
+              head
+
+                               Square for
+                                     storing a
+                                symbol
+           Movement
+                 of head
+
+
+value f(x). However, this idea is rather problematic, because the idea of computation
+lacks a formal definition. Nevertheless, the Church–Turing thesis, which states that the
+Turing machine is capable of computing any computable function, is generally accepted
+as a sufficient condition (Russell and Norvig, 1995).
+
+Theorem II  (Siegelmann et al., 1997)
+
+    NARX networks with one layer of hidden neurons with bounded, one-sided saturated activa-
+      tion functions and a linear output neuron can simulate fully connected recurrent networks
+      with bounded, one-sided saturated activation functions, except for a linear slowdown.
+
+A “linear slowdown” means that if the fully connected recurrent network with N neu-
+rons computes a task of interest in time T, then the total time taken by the equivalent
+NARX network is (N  1)T.A function  ( ) is said to be a bounded, one-sided saturated
+(BOSS) function if it satisfies the following three conditions:
+   1. The function  ( ) has a bounded range; that is, a     (x)   b, a Z b, for all x         .
+   2. The function  ( ) is saturated on the left side; that is, there exist values s and S such that
+        (x)  S for all x    s.
+   3. The function  ( ) is nonconstant; that is,  (x1) Z  (x2) for some x1 and x2.
+
+The threshold (Heaviside) and piecewise-linear functions satisfy the BOSS conditions.
+However, in a strict sense, a sigmoid function is not a BOSS function because it does not
+satisfy condition 2. Nevertheless, with a minor modification, it can be made into a BOSS
+function by writing (in the case of a logistic function)
+
+                                1
+                                                 for x 7 s
+                    (x) =  1 + exp (-x)                             •
+                           0                for x   s
+
+where x         . In effect, the logistic function is truncated for x     s.
+    As a corollary to Theorems I and II, we may state the following (Giles, 1996):
+
+    NARX networks with one hidden layer of neurons with BOSS activations functions and a
+       linear output neuron are Turing equivalent.
+
+     Figure 15.8 presents a portrayal of Theorems I and II and this corollary. It should,
+however, be noted that when the network architecture is constrained, the computational
+===== PDF PAGE 837 (book page 806) =====
+       806   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+        FIGURE 15.8  Illustration of Theorems I and II,
+                                                                                                 Fully connected
+        and corollary to them.                                   Turing
+                                                                                                   recurrent
+                                                          machine
+                                                                                       network
+
+
+
+
+
+                                                          NARX
+                                                                                       network
+
+
+       power of a recurrent network may no longer hold, as described in Sperduti (1997). Ref-
+        erences to examples of constrained network architectures are presented in Note 7 under
+       Notes and References.
+
+15.6  LEARNING ALGORITHMS
+
+     We now turn to the issue of training recurrent networks. From Chapter 4, we recall that
+        there are two modes of training an ordinary (static) multilayer perceptron: batch mode
+       and stochastic (sequential) mode. In the batch mode, the sensitivity of the network is
+       computed for the entire training sample before adjusting the free parameters of the net-
+       work. In the stochastic mode, on the other hand, parameter adjustments are made after
+        the presentation of each pattern in the training sample. Likewise, we have two modes
+        of training a recurrent network, described as follows (Williams and Zipser, 1995):
+
+                1. Epochwise training. For a given epoch, the recurrent network uses a temporal
+       sequence of input–target response pairs and starts running from some initial state until it
+        reaches a new state, at which point the training is stopped and the network is reset to an
+          initial state for the next epoch.The initial state doesn’t have to be the same for each epoch
+        of training. Rather, what is important is for the initial state for the new epoch to be differ-
+        ent from the state reached by the network at the end of the previous epoch. Consider, for
+        example,the use of a recurrent network to emulate the operation of a finite-state machine.
+        In such a situation, it is reasonable to use epochwise training, since there is a good possi-
+          bility that a number of distinct initial states and a set of distinct final states in the machine
+          will be emulated by the recurrent network. In epochwise training for recurrent networks,
+        the term “epoch” is used in a sense different from that for an ordinary multilayer percep-
+        tron.Although an epoch in the training of a multilayer perceptron involves the entire train-
+        ing sample of input–target response pairs, an epoch in the training of a recurrent neural
+       network involves a single string of temporally consecutive input–target response pairs.
+                2. Continuous training. This second method of training is suitable for situations
+       where there are no reset states available or on-line learning is required.The distinguishing
+        feature of continuous training is that the network learns while performing signal process-
+        ing.Simply put,the learning process never stops.Consider,for example,the use of a recur-
+        rent network to model a nonstationary process such as a speech signal. In this kind of
+        situation,continuous operation of the network offers no convenient times at which to stop
+        the training and begin anew with different values for the free parameters of the network.
+===== PDF PAGE 838 (book page 807) =====
+                                                     Section 15.6  Learning Algorithms   807
+
+
+           Keeping these two modes of training in mind, in the next two sections we will
+        describe two different learning algorithms for recurrent networks,summarized as follows:
+
+          • The back-propagation-through-time (BPTT) algorithm, discussed in Section 15.7,
+             operates on the premise that the temporal operation of a recurrent network may
+           be unfolded into a multilayer perceptron.This condition would then pave the way
+              for application of the standard back-propagation algorithm.The back-propagation-
+             through-time algorithm can be implemented in the epochwise mode, continuous
+              (real-time) mode, or a combination thereof.
+          • The real-time recurrent learning (RTRL) algorithm, discussed in Section 15.8, is
+             derived from the state-space model described by Eqs. (15.10) and (15.11).
+
+         Basically, BPTT and RTRL involve the propagation of derivatives, one in the backward
+         direction and the other in the forward direction.They can be used in any training process that
+        requires the use of derivatives. BPTT requires less computation than RTRL does, but the
+      memory space required by BPTT increases fast as the length of a sequence of consecutive
+         input–target response pairs increases.Generally speaking,we therefore find that BPTT is bet-
+         ter for off-line training, and RTRL is more suitable for on-line continuous training.
+             In any event, these two algorithms share many common features. First, they are
+       both based on the method of gradient descent,whereby the instantaneous value of a cost
+        function (based on a squared-error criterion) is minimized with respect to the synaptic
+        weights of the network. Second, they are both relatively simple to implement, but can
+       be slow to converge.Third, they are related in that the signal-flow graph representation
+        of the back-propagation-through-time algorithm can be obtained from transposition of
+        the signal-flow graph representation of a certain form of the real-time recurrent learn-
+        ing algorithm (Lefebvre, 1991; Beaufays and Wan, 1994).
+
+Some Heuristics
+
+       Before proceeding to describe these two learning algorithms, we list some heuristics for
+        the improved training of recurrent networks that involve the use of gradient-descent
+       methods (Giles, 1996):
+
+          • Lexigraphic order of training samples should be followed, with the shortest strings
+             of symbols being presented to the network first.
+          • The training should begin with a small training sample. The size of the training
+            sample should be incrementally increased as the training proceeds.
+          • The synaptic weights of the network should be updated only if the absolute error
+           on the training sample currently being processed by the network is greater than
+           some prescribed criterion.
+          • The use of weight decay during training is recommended; weight decay, a crude
+           form of complexity regularization, was discussed in Chapter 4.
+
+           The first heuristic is of particular interest. If implementable, it may provide a pro-
+       cedure for alleviating the vanishing-gradients problem that arises in recurrent networks
+        trained by means of gradient-descent methods. Detailed discussion of this problem is
+        deferred to Section 15.9.
+===== PDF PAGE 839 (book page 808) =====
+       808   Chapter 15  Dynamically Driven Recurrent Networks
+
+15.7  BACK PROPAGATION THROUGH TIME
+
+      The back-propagation-through-time (BPTT) algorithm for training a recurrent network
+           is an extension of the standard back-propagation algorithm.8 It may be derived by
+        unfolding the temporal operation of the network into a layered feedforward network,
+        the topology of which grows by one layer at every time-step.
+           To be specific, let n denote a recurrent network required to learn a temporal task,
+         starting from time n0 all the way up to time n. Let n* denote the feedforward network
+        that results from unfolding the temporal operation of the recurrent network n . The
+       unfolded network n* is related to the original network n as follows:
+            1. For each time-step in the interval (n0, n], the network n* has a layer containing K
+             neurons, where K is the number of neurons contained in the network n .
+            2. In every layer of the network n*, there is a copy of each neuron in the network n.
+            3. For each time-step l    [n0, n], the synaptic connection from neuron i in layer l to
+            neuron j in layer l + 1 of the network n* is a copy of the synaptic connection from
+            neuron i to neuron j in the network n .
+
+       These points are illustrated in the following example.
+
+
+      EXAMPLE 3  Unfolding of two-neuron recurrent network
+        Consider the two-neuron recurrent network n shown in Fig. 15.9a.To simplify the presentation,
+       we have omitted the unit-time delay operators z-1 that should be inserted in each of the synaptic
+         connections (including the self-loops) in Fig. 15.9a. By unfolding the temporal operation of this
+        network in a step-by-step manner, we get the signal-flow graph shown in Fig. 15.9b, where the
+          starting time n0 = 0.The graph in Fig.15.9b represents the layered feedforward network n*, where
+        a new layer is added at each step of the temporal operation.                   ■
+
+                                                            w21
+
+
+                                                x1                                             x2
+
+                                 w11                                                 w22                                                            w12
+
+                                                                         (a)
+
+
+                             w11     x1, 1    w11     x1, 2                         x1, n     w11
+                             x1, 0                                                                                               x1, n  1
+
+                                   w12           w12                                w12
+
+                                   w21           w21                                w21
+
+                             x2, 0                                                                                               x2, n  1
+                             w22     x2, 1    w22     x2, 2                         x2, n     w22
+
+              Time-step  0             1             2                  n          n   1
+                                                                     (b)
+            FIGURE 15.9  (a) Architectural graph of a two-neuron recurrent network n . (b) Signal-flow
+              graph of the network n unfolded in time.
+===== PDF PAGE 840 (book page 809) =====
+                                          Section 15.7  Back Propagation Through Time   809
+
+
+             Application of the unfolding procedure leads to two basically different imple-
+       mentations of back propagation through time, depending on whether epochwise train-
+        ing or continuous (real-time) training is used.These two methods of recurrent learning
+        are now described in that order.
+
+Epochwise Back Propagation Through Time
+
+       Let the data set used to train a recurrent network be partitioned into independent
+        epochs, with each epoch representing a temporal pattern of interest. Let n0 denote the
+         start time of an epoch and n1 denote its end time. Given this epoch, we may define the
+        cost function
+
+                                                                              n1                                           1
+                                                       etotal =                     a                       a ej,n2                           (15.34)
+                                           2 n=n0 jHa
+
+       where a is the set of indices j pertaining to those neurons in the network for which
+        desired responses are specified, and ej,n is the error signal at the output of such a neu-
+       ron measured with respect to some desired (target) response.We wish to compute sen-
+          sitivity of the network—that is, the partial derivatives of the cost function etotal(n0, n1)
+        with respect to synaptic weights of the network. To do so, we may use the epochwise
+        back-propagation-through-time (BPTT) algorithm, which builds on the batch mode of
+        standard back-propagation learning that was described in Chapter 4. The epochwise
+     BPTT algorithm proceeds as follows (Williams and Peng, 1990):
+
+          •  First, a single forward pass of the data through the network for the interval
+               (n0, n1) is performed. The complete record of input data, network state (i.e.,
+             synaptic weights of the network), and desired responses over this interval is
+             saved.
+          • A single backward pass over this past record is performed to compute the values
+             of the local gradients
+                                                                       0etotal
+                               = -                                (15.35)                                                                                 j,n
+                                                                       0vj,n
+
+              for all j  a and n0 6 n   n1.This computation is performed by using the formula
+
+                                                 ¿(vj,n) ej,n             for n = n1
+               =
+                                  j,n                           •        +                  a wjk           for n0 6 n 6 n1                                    ¿(vj,n)cej,n    k a     k,n+1d                             (15.36)
+           where    ¿ (·) is the derivative of an activation function with respect to its argu-
+           ment and v j,n is the induced local field of neuron j. It is assumed that all neurons
+              in the network have the same activation function   (·). The use of Eq. (15.36) is
+             repeated, starting from time n1 and working back, step by step, to time n0; the
+          number of steps involved here is equal to the number of time-steps contained in
+             the epoch.
+          • Once the computation of back propagation has been performed back to time n0 + 1,
+           an adjustment is applied to the synaptic weight wji of neuron j, given by
+===== PDF PAGE 841 (book page 810) =====
+       810   Chapter 15  Dynamically Driven Recurrent Networks
+
+                                                                     0etotal
+                                     ¢wji = -                                    (15.37)
+                                                         0wji
+                                                                                 n1
+                             =                      a    j,nxi,n-1
+                                                             n = n0+1
+
+           where    is the learning-rate parameter and xi,n-1 is the input applied to the ith
+            synapse of neuron j at time n - 1.
+
+       Comparing the procedure just described for epochwise BPTT with the batch mode of
+        standard back-propagation learning,we see that the basic difference between them is that
+         in the former case, the desired responses are specified for neurons in many layers of the
+       network because the actual output layer is replicated many times when the temporal
+        behavior of the network is unfolded.
+
+
+Truncated Back Propagation Through Time
+
+      To use back propagation through time in a real-time fashion, we use the instantaneous
+        value of the sum of squared errors, namely,
+
+                                            1      2                              =                                      en  a ej,n                                            2 j a
+
+        as the cost function to be minimized. As with the stochastic mode of standard back-
+       propagation learning, we use the negative gradient of the cost function en to com-
+       pute the appropriate adjustments to the synaptic weights of the network at each time
+         instant n. The adjustments are made on a continuous basis while the network is run-
+        ning. However, in order to do this in a computationally feasible manner, we save the
+        relevant history of input data and network state only for a fixed number of time-steps,
+         called the truncation depth. Henceforth, the truncation depth is denoted by h.Any infor-
+       mation older than h time-steps into the past is considered irrelevant and may therefore
+       be ignored. If we were not to truncate the computation, thereby permitting it to go back
+        to the starting time, the computation time and storage requirement would grow linearly
+        with time as the network runs, eventually reaching a point where the whole learning
+        process becomes impractical.
+             This second form of the algorithm is called the truncated back-propagation-through-
+        time (BPTT(h)) algorithm (Williams and Peng, 1990).The local gradient for neuron j is
+      now defined by
+
+                                           0el    for all j  a
+                      = -                                               (15.38)                                                                         j, l
+                                                         0vj,l   and n - h 6  l   n
+
+        which, in turn, leads to the formula
+
+                                                         ¿(vj,l)ej,l         for l = n
+                  =                                                                                       (15.39)                                                           j, l                                                          for n - h 6 l 6 n                                •  ¿(vj,l) a wjk,l  k, l+1
+                                              k a
+===== PDF PAGE 842 (book page 811) =====
+                                          Section 15.7  Back Propagation Through Time   811
+
+      Once the computation of back propagation has been performed back to time n - h + 1,
+        the following adjustment is applied to the synaptic weight wji of neuron j, where  and
+              xi,l - 1 are as defined previously:
+
+                                                               n
+                                         ¢wji,n =  a        j, l xi,l-1                     (15.40)
+                                                j=n-h+1
+
+       Note that the use of wjk,l in Eq. (15.39) requires that a history of weight values be main-
+        tained. The use of w jk,l in this equation may be justified only if the learning-rate
+       parameter   is small enough to ensure that the weight values do not change significantly
+       from one time-step to the next.
+             In comparing Eq. (15.39) with (15.36), we see that, unlike the epochwise BPTT algo-
+        rithm, the error signal is injected into the computation only at the current time n. This
+         explains the reason for not keeping a record of past values of the desired responses.In effect,
+        the truncated back-propagation-through-time algorithm treats the computation for all ear-
+          lier time-steps similar to the way in which the stochastic back-propagation algorithm (dis-
+        cussed in Chapter 4) treats the computations for hidden neurons in a multilayer perceptron.
+
+Some Practical Considerations
+
+        In real-life applications of BPTT(h), the use of truncation is not as artificial as it may
+        sound. Unless the recurrent network is unstable, there should be a convergence of the
+        derivatives 0el  0vj,l because computations farther back in time correspond to higher
+       powers of feedback strengths (roughly equal to sigmoid slopes multiplied by weights).
+        In any event, the truncation depth h must be large enough to produce derivatives that
+         closely approximate the actual values. This requirement places a lower bound on the
+        value of h. For example, in the application of dynamically driven recurrent networks to
+       engine idle-speed control, the value h = 30 is considered to be a reasonably conserva-
+         tive choice for that learning task to be accomplished (Puskorius et al., 1996).
+
+The Ordered Derivative Approach
+
+      One other practical matter needs to be discussed.The unfolding procedure described in this
+         section for back propagation through time provides a useful tool for picturing the algorithm
+         in terms of a cascade of similar layers progressing forward in time, thereby helping us to
+       develop an understanding of how the procedure functions. This strong point is, unfortu-
+         nately, also the cause of its weakness. The procedure works perfectly fine for relatively
+        simple recurrent networks consisting of a few neurons.However,the underlying formulas,
+         particularly Eq.(15.39),become unwieldy when the unfolding procedure is applied to more
+        general architectures that are typical of those encountered in practice.In situations of this
+        kind, the preferred procedure is to use the more general approach described in Werbos
+         (1990), in which each expression in the forward propagation of a layer gives rise to a cor-
+        responding set of back-propagation expressions.An advantage of this approach is its homo-
+       geneous treatment of forward and recurrent (feedback) connections.
+          To describe the mechanics of this latter form of BPTT(h), let F -xl  denote an
+        ordered derivative of the network output at node l with respect to x.To derive the back-
+       propagation equations, the forward-propagation equations are considered in reverse
+===== PDF PAGE 843 (book page 812) =====
+       812   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+        order. From each equation, we derive one or more back-propagation expressions
+        according to the following principle:
+
+                                                         0                         0
+                           If a =   (b, c), then F-bl  =    F-al   and  F-cl =    F-al        (15.41)                                              0b                    0c
+
+
+      Example 4   Illustration of Eq. (15.41)
+
+       To clarify the notion of ordered derivatives, consider a nonlinear system described by the fol-
+        lowing pair of equations:
+
+                                                x1 = log u + x23
+                                       y = x12 + 3x2
+
+       The variable x2 influences the output y in two ways:directly via the second equation,and indirectly
+         via the first equation.The ordered derivative of y with respect to x2 is defined by the total causal
+        impact that includes the direct and indirect effects of x2 on y, as shown by
+                                                  0y    0y    0x1
+                                               F-x2 =   +   *                                                    0x2    0x1    0x2
+                              = 3 + (2x1)(3x22)
+                              = 3 + 6x1x22                       ■
+
+Other Desirable Features of the Ordered Derivative Approach
+
+        In programming the ordered derivatives for BPTT(h),the quantity on the right-hand side
+        of each ordered derivative in Eq. (15.41) is added to the previous value of the left-hand
+         side. In this way, the appropriate derivatives are distributed from a given node in the net-
+      work to all the nodes and synaptic weights that feed it in the forward direction, with
+       due allowance being made for any delays that may be present in each connection.
+           The simplicity of the ordered-derivative formulation described in Eq. (15.41) also
+        reduces the need for visualizations such as unfolding in time or signal-flow graphs. In
+       Feldkamp and Puskorius (1998) and Puskorius et al. (1996), this procedure is used to
+       develop a pseudocode for implementing the BPTT(h) algorithm.
+
+
+15.8  REAL-TIME RECURRENT LEARNING
+
+        In this section, we describe the second learning algorithm, real-time recurrent learning
+       (RTRL),9 which was briefly described in Section 15.6. The algorithm derives its name
+       from the fact that adjustments are made to the synaptic weights of a fully connected
+        recurrent network in real time—that is, while the network continues to perform its
+        signal-processing function (Williams and Zipser, 1989). Figure 15.10 shows the layout of
+       such a recurrent network. It consists of q neurons with m external inputs.The network
+       has two distinct layers: a concatenated input-feedback layer and a processing layer of
+       computation nodes. Correspondingly, the synaptic connections of the network are made
+      up of feedforward and feedback connections; the feedback connections are shown in
+       red in Fig. 15.10.
+===== PDF PAGE 844 (book page 813) =====
+                                        Section 15.8  Real-Time Recurrent Learning   813
+
+
+
+                                           z  1
+
+
+
+
+                                           z  1
+
+
+                                           z  1
+
+
+
+
+                                           z  1
+
+
+
+
+
+ State vector
+     xn
+of dimension
+     q
+
+
+
+
+
+                 Bias
+
+                                                                                Output vector
+      Input vector                                                                               yn  1
+          un                                                                                  of dimension
+      of dimension                                                                  p
+      m
+
+
+         FIGURE 15.10  Fully connected recurrent network for formulation of the RTRL algorithm; the
+          feedback connections are all shown in red.
+
+
+
+
+       The state-space description of the network is defined by Eqs. (15.10) and (15.11).
+   The system (state) equation of Eq. (15.10) is reproduced here in the expanded form
+
+                                      (wT1  n)
+                                                                                                                                                                                                       o
+                                   xn+1 =   (wTj  n)                            (15.42)                                           £                  o    §
+                                      (wTq  n)
+
+   where it is assumed that all the neurons have a common activation function   (·). The
+   (q + m + 1)-by-1 vector wj is the synaptic-weight vector of neuron j in the recurrent
+===== PDF PAGE 845 (book page 814) =====
+814   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+network—that is,
+
+                                     wa, j
+                         wj =               j = 1, 2, ..., q                     (15.43)                                            c wb, j d,
+
+where w a, j and w b, j are the jth columns of the transposed weight matrices WaT and WbT,
+respectively.The (q + m + 1)-by-1 vector  n is defined by
+
+                                             xn                         =                                     (15.44)                                              n                                                         c un d
+
+where xn is the q-by-1 state vector and un is the (m + 1)-by-1 input vector.The first ele-
+ment of un is + 1, and, in a corresponding way, the first element of wb,j is equal to the bias
+bj applied to neuron j.
+    To simplify the presentation, we introduce three new matrices    j,n, Uj,n, and    n,
+described as follows:
+
+   1.      i,n is a q-by-(q + m + 1) matrix defined as the partial derivative of the state vec-
+      tor xn with respect to the weight vector wj:
+                                    0xn
+                    =        ,      j = 1, 2, ..., q                     (15.45)                                                                  j, n
+                                  0wj
+
+   2.  Uj, n is a q-by-(q + m + 1) matrix whose rows are all zero, except for the jth row,
+     which is equal to the transpose of vector  n:
+
+                           0
+                         Uj, n =    Tn d jth row,      j = 1, 2, ..., q              (15.46)                            £   §
+                           0
+
+   3.    n is a q-by-q diagonal matrix whose jth diagonal element is the partial deriva-
+      tive of the associated activation function with respect to its argument; we thus
+      write:
+
+
+                         n               = diag(  ¿(w1T n), ...,  ¿(wjT n), ...,  ¿(wqT n))             (15.47)
+
+With these definitions, we may now differentiate Eq. (15.42) with respect to wj. Then,
+using the chain rule of calculus, we obtain the following recursive equation:
+
+
+                                            j, n+1                =   n(Wa, n    j, n + Uj, n),      j = 1, 2, ..., q            (15.48)
+
+This recursive equation describes the nonlinear state dynamics (i.e., evolution of the
+state) of the real-time recurrent learning process.
+    To complete the description of this learning process, we need to relate the matrix
+     j, n to the gradient of the error surface with respect to wj.To do this,we first use the mea-
+surement equation of Eq. (15.11) to define the p-by-1 error vector:
+
+                                  en = dn - yn
+                                                                               (15.49)
+                       = dn - Wcxn
+===== PDF PAGE 846 (book page 815) =====
+                                    Section 15.8  Real-Time Recurrent Learning   815
+
+where p is the dimension of the output vector yn. The instantaneous sum of squared
+errors at time-step n is defined in terms of en by
+                                     1
+                                en =   eTnen                              (15.50)
+                                     2
+
+The objective of the learning process is to minimize a cost function obtained by summing
+en over all time-steps n; that is,
+                                                etotal = a en
+                                                     n
+To accomplish this objective, we may use the method of steepest descent, which requires
+knowledge of the gradient matrix, written as
+                                                         0etotal
+                                   §Wetotal =                            0W
+                                            0en                          =
+                  a                                                     n 0W
+                          =                  a §Wen
+                                                     n
+where §Wen is the gradient of en with respect to the weight matrix W = {wk}. We may,
+if desired,continue with this process and derive update equations for the synaptic weights
+of the recurrent network without invoking approximations.However,in order to develop
+a learning algorithm that can be used to train the recurrent network in real time, we
+must use an instantaneous estimate of the gradient—namely, §W —which results in an
+approximation to the method of steepest descent. In a sense, we follow an approach
+similar to that we used for the least-mean-square (LMS) algorithm in Chapter 3.
+     Returning to Eq. (15.50) as the cost function to be minimized, we differentiate it
+with respect to the weight vector wj, obtaining
+                       0en      0en                  =                       0wj     a 0wj ben
+                                       0xn
+                  = - Wc                                          (15.51)                                         a 0wj ben
+                  = - Wc    j, nen,      j = 1, 2, ..., q
+
+The adjustment applied to the synaptic-weight vector wj, n of neuron j is therefore deter-
+mined by
+                                  0en
+                       ¢wj,n = -
+                                   0wj                                       (15.52)
+                   =  Wc    j, nen,      j = 1, 2, ..., q
+where   is the learning-rate parameter and      j, n is the matrix governed by Eq. (15.48).
+    The only remaining task is that of specifying the initial conditions to start the learn-
+ing process. For this purpose, we set
+                       = 0     for all j                          (15.53)                                                              j,0
+the implication of which is that the recurrent network initially resides in a constant state.
+===== PDF PAGE 847 (book page 816) =====
+       816   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+
+         TABLE 15.1 Summary of the Real-Time Recurrent Learning Algorithm
+
+           Parameters:
+      m = dimensionality of the input space
+          q = dimensionality of the state space
+          p = dimensionality of the output space
+            wj = synaptic-weight vector of neuron j, j = 1, 2, ..., q
+
+              Initialization:
+                 1. Set the synaptic weights of the algorithm to small values selected from a uniform distribution.
+                 2. Set the initial value of the state vector x(0) = 0.
+                 3. Set     j, 0 = 0 for j = 1, 2, ..., q.
+
+           Computations: Compute the following for n = 0, 1, 2, ...;
+                                         en = dn - Wcxn
+                                     ¢wj,n =  Wc  j,nen
+                                                 j,n+1 =   n(Wa,n   j,n + Uj,n),   j = 1, 2, ..., q
+
+         The definitions of xn,   n, Uj,n and   n are given in Eqs. (15.42). (15.45), (15.46), and (15.47), respectively.
+
+
+
+
+            Table 15.1 presents a summary of the real-time recurrent learning algorithm. The
+        formulation of the algorithm as described here applies to an arbitrary activation func-
+        tion  (·) that is differentiable with respect to its argument. For the special case of a sig-
+       moidal nonlinearity in the form of a hyperbolic tangent function, for example, we have
+                                              xj,n+1 =   (vj,n)
+                              = tanh (vj,n)
+
+       and
+                                                           0  (vj,n)
+                                                     ¿(vj,n) =
+                                                                   0vj,n
+                              = sech2(vj,n)                          (15.54)
+                              = 1 - xj,n+12
+
+       where vj,n is the induced local field of neuron j and xj,n+1 is its state at n + 1.
+
+Deviation From the True Gradient Behavior
+      The use of the instantaneous gradient §Wen means that the real-time recurrent-learning
+      (RTRL) algorithm deviates from a non-real-time one based on the true gradient
+         §Wetotal . However, this deviation is exactly analogous to that encountered in the stan-
+       dard back-propagation algorithm used in Chapter 4 to train an ordinary multilayer
+        perceptron, where weight changes are made after each pattern presentation.While the
+        real-time recurrent-learning algorithm is not guaranteed to follow the precise nega-
+         tive gradient of the total errror function etotal(W) with respect to the weight matrix W,
+        the practical differences between the real-time and non-real-time versions are often
+===== PDF PAGE 848 (book page 817) =====
+                                            Section 15.8  Real-Time Recurrent Learning   817
+
+          slight; these two versions become nearly identical as the learning-rate parameter    is
+       reduced.The most severe potential consequence of this deviation from the true gradient-
+        following behavior is that the observed trajectory (obtained by plotting en versus the
+       elements of the weight matrix W) may itself depend on the weight changes produced by
+        the algorithm,which may be viewed as another source of feedback and therefore become
+       a cause of instability in the system. We can avoid this effect by using a learning-rate
+       parameter   that is small enough to make the time scale of the weight changes much
+        smaller than the time scale of the network operation. Basically, this is the same recipe
+        for algorithmic stability that was proposed for the LMS algorithm in Chapter 3.
+
+
+      Example 5   Illustration of the RTRL Algoithm
+
+         In this example,we formulate the RTRL algorithm for the fully recurrent network shown in Fig.15.6
+         with two inputs and a single output.The network has three neurons,with the composition of matrices
+        Wa, Wb, and Wc as described in Example 1.
+             With m = 2, q = 3, and p    1, we find from Eq. (15.44) that
+
+                                                                              x1, n
+                                                                              x2, n
+                                                                              x3, n                                    =
+                                                                           n      1                                                 ≥   ¥
+                                                                               u1, n
+                                                                               u2, n
+
+        Let     j, kl, n denote the kl-th element of matrix      j, n at time-step n.The use of Eqs. (15.48) and (15.52)
+        then yields, respectively,
+                                    ¢wkl,n =   (d1,n - x1,n)  1,kl,n
+                                                                           3
+                           =              +                                                    j,kl,n+1      ¿(vj,n)                       a wa,ji  i,kl,n       kj  l,n b                                                           a i=1
+       where   kj is the Kronecker delta, which is equal to 1 for k = j and zero otherwise; j, k = 1, 2, 3,
+       and l = 1, 2, ..., 6. Figure 15.11 presents a sensitivity graph determining the evolution of the
+        weight adjustment ¢w kl,n. Note that Wa = { w ji} for (j, i) = 1, 2, 3, and Wb = { w jl} for j = 1, 2, 3 and
+              l = 4, 5, 6. Also, the Kronecker delta is not to be confused with the local gradient in Section 15.7
+       on the BPTT.                                              ■
+
+
+Teacher Forcing
+
+    A strategy that is frequently used in the training of recurrent networks is teacher forc-
+        ing (Williams and Zipser, 1989, 1995); in adaptive filtering, teacher forcing is known as
+        the equation-error method (Mendel, 1995). Basically, teacher forcing involves replacing
+        the actual output of a neuron, during training of the network, with the corresponding
+        desired response (i.e., target signal) in subsequent computation of the dynamic behav-
+         ior of the network,whenever that desired response is available.Although we are describ-
+        ing teacher forcing in a section on the RTRL algorithm, its use applies to any other
+        learning algorithm. For it to be applicable, however, the neuron in question must feed
+           its output back to the network input.
+===== PDF PAGE 849 (book page 818) =====
+       818   Chapter 15  Dynamically Driven Recurrent Networks
+
+                                                                                       jl, n
+
+                                    Ò1,kl,n    wa,11,n              dk1   w (v1,n)        z                                                                                                1     Ò1,kl,n        !wkl,n
+
+                                          wa,12,n                                     Ò1,kl,n  1                Óe1, n
+                                                                                       jl, n
+                                                       wa,13,n
+                                                          dk2   w                                                                           (v2,n)      z  1                                Ò2,kl,n
+
+                                                                                   Ò2, kl, n  1
+
+                                                                                       jl, n
+
+
+                                                                                            1                                                         dk3   w (v3,n)     z                                Ò3,kl,n
+
+                                                                                               Ò3,kl, n  1
+
+
+
+
+
+             FIGURE 15.11  Sensitivity graph of the fully recurrent network of Fig. 15.6. Note:The three
+                nodes, labeled   l,n are all to be viewed as a single input.
+
+
+
+              Beneficial effects of teacher forcing include the following (Williams and Zipser,
+        1995):
+
+          • Teacher forcing may lead to faster training. The reason for this improvement is that
+             the use of teacher forcing amounts to the assumption that the network has correctly
+             learned all the earlier parts of the task that pertain to the neurons where teacher
+              forcing has been applied.
+          • Teacher forcing may serve as a corrective mechanism during training. For exam-
+                ple, the synaptic weights of the network may have the correct values, but somehow
+             the network is currently operating in the wrong region of the state space. Clearly,
+              adjusting the synaptic weights is the wrong strategy in such a situation.
+
+       A gradient-based learning algorithm that uses teacher forcing is, in fact, optimiz-
+        ing a cost function different from its unforced counterpart. The teacher-forced and
+        -unforced versions of the algorithm may therefore yield different solutions, unless the
+        pertinent error signals are zero, in which case learning is unnecessary.
+
+
+
+15.9  VANISHING GRADIENTS IN RECURRENT NETWORKS
+
+    A problem that requires attention in practical applications of a recurrent network is the
+        vanishing-gradients problem, which arises in the training of the network to produce a
+        desired response at the current time that depends on input data in the distant past.Because
+        of the combined nonlinearities, an infinitesimal change of a temporally distant input may
+       have almost no effect on network training.The problem may arise even if a large change
+===== PDF PAGE 850 (book page 819) =====
+                       Section 15.9  Vanishing Gradients in Recurrent Networks   819
+
+
+in the temporally distant input has an effect, but the effect is not measurable by the gra-
+dient.This vanishing-gradients problem makes the learning of long-term dependencies in
+gradient-based training algorithms difficult, if not virtually impossible, in certain cases.
+     In Bengio et al. (1994), it is argued that for many practical applications, it is nec-
+essary that a recurrent network be able to store state information for an arbitrary dura-
+tion and to do so in the presence of noise. The long-term storage of definite bits of
+information in the state variables of the recurrent network is referred to as information
+latching.The information latching must be robust so that the stored state information can-
+not be easily deleted by events that are unrelated to the learning task at hand. In spe-
+cific terms, we may state the following (Bengio et al., 1994):
+
+     Robust information latching in a recurrent network is accomplished if the states of the net-
+     work are contained in the reduced attracting set of a hyperbolic attractor.
+
+The notion of a hyperbolic attractor was discussed in Chapter 13. The reduced attract-
+ing set of a hyperbolic attractor is the set of points in the basin of attraction for which
+all the eigenvalues of the associated Jacobian have an absolute value less than 1. The
+implication here is that if a state xn of the recurrent network is in the basin of attraction
+of a hyperbolic attractor, but not in the reduced attracting set, then the size of a ball
+of uncertainty around xn will grow exponentially with increasing time n, as illustrated in
+Fig. 15.12a.Therefore, small perturbations (noise) in the input applied to the recurrent
+
+
+                                                      FIGURE 15.12  Illustration of
+                                                                  the vanishing-gradient problem:
+                                                                        (a) State xn resides in the basin
+                                                                     of attraction,   , but outside the
+                    P                                 reduced attration set   . (b) State xn
+                  ˝                                               resides inside the reduced attraction
+         ı                                                            set   .
+
+
+
+                                                   P: hyperbolic
+                                                          attractor
+            Domain of state xn                   ı: basin of
+                        (a)                              attraction
+                                                       of P
+
+                                                         ˝: reduced
+                                                          attraction
+                                                            set of P
+
+
+                    P
+                  ˝
+         ı
+
+
+
+
+            Domain of state xn
+
+                       (b)
+===== PDF PAGE 851 (book page 820) =====
+       820   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+       network could push the trajectory toward another (possibly wrong) basin of attraction.
+            If, however, the state xn remains in the reduced attracting set of the hyperbolic attrac-
+          tor, a bound on the input can be found that guarantees xn to remain within a certain
+        distance of the attractor, as illustrated in Fig. 15.12b.
+
+
+Long-Term Dependencies
+
+      To appreciate the impact of robust information latching on gradient-based learning, we
+       note that the adjustment applied to the weight vector w of a recurrent network at time-
+        step n is defined by
+                                                                      0etotal
+                               ¢wn = -                                          0w
+       where   is the learning-rate parameter and 0etotal 0w is the gradient of the cost function
+           etotal with respect to w.The cost function etotal is typically defined by
+
+                                         1                           =                                                    etotal  a  di, n -  yi, n 2                                         2    i
+
+       where the vector di,n is the desired response and the corresponding vector yi,n is the
+        actual response of the network at time-step n for the ith pattern. Hence, using these two
+        equations, we may go on to write
+                                                               0yi, n
+                       ¢wn = a          (di, n -  yi, n)                                                                                                 i  a 0w b                                                                                       (15.55)
+                                                             0yi,n     0xi,n                       =        *       -                 a                      n      yi, n)                                                                                                 i  a 0xi,n    0w b(di,
+
+        where, in the second line, we have used the chain rule of calculus; the state vector xi,n
+        pertains to the ith pattern (example) in the training sample. In applying algorithms such
+        as back propagation through time, the partial derivatives of the cost function are com-
+       puted with respect to independent weights at different time indices.We may expand on
+        the result in Eq. (15.55) by writing
+                                                              0yi, n  n   0xi, n
+                      ¢wn = a   a            n -  yi, n)                                                                                                i  a 0xi, n k=1 0wk b(di,
+
+       Applying the chain rule of calculus a second time yields
+                                                       0yi, n  n     0xi,n     0xi,k
+                   ¢wn = a   a     *             n -  yi, n)          (15.56)                                                                                    i  a 0xi, n k=1 a 0xi,k    0wk bb(di,
+
+     We now recognize that in light of the state equation of Eq. (15.2), we have
+                                                     xi, n =    (xi, k, un),    1  k 6 n
+       Hence, we may interpret 0xi, n  0xi, k as the Jacobian of the nonlinear function   (  , )
+       expanded over n - k time-steps, as shown by
+===== PDF PAGE 852 (book page 821) =====
+                               Section 15.9  Vanishing Gradients in Recurrent Networks   821
+
+                                                       0xi,n     0   (xi,k, un)                             =
+                                                      0xi,k          0xi,k
+                             = Jx,n,k                                 (15.57)
+        In Bengio et al. (1994), it is shown that if the input un is such that the recurrent network
+       remains robustly latched to a hyperbolic attractor after time n = 0, then the Jacobian
+           Jx,n,k is an exponentially decreasing function of k so that
+                                  det(Jx,n,k) S 0  as  k S q     for all n               (15.58)
+      The implication of Eq. (15.58) is that a small change in the weight vector w of the net-
+      work is experienced mostly in the near past (i.e., values of k close to the current time-
+        step n).There may exist an adjustment !w to the weight vector w at time n that would
+       permit the current state xn to move to another, possibly better, basin of attraction, but
+        the gradient of the cost function etotal with respect to w does not carry that information.
+           To conclude, assuming that hyperbolic attractors are used to store state informa-
+        tion in a recurrent network by means of gradient-based learning, we find that either
+
+             • the network is not robust to the presence of noise in the input signal, or else
+             • the network is unable to discover long-term dependencies (i.e., relationships between target
+                 outputs and inputs that occur in the distant past).
+
+Second-Order Methods for Mitigating the Vanishing-Gradients Problem
+
+       Gradient-based learning algorithms rely entirely on first-order information—namely,
+        the Jacobian—for their operation. They are therefore inefficient in using the informa-
+        tion content of the training data.To improve the utilization of information contained in
+        the training data and thereby provide a remedy for the vanishing-gradients problem, we
+       need to look to second-order methods. In this context, we have two options:
+
+            1. We can use second-order optimization techniques, such as the quasi-Newton,
+            Levenberg–Marquardt, and conjugate gradient algorithms, which were discussed
+               in Chapters 2 and 4. Although these nonlinear optimization techniques have shown
+             promise, they are frequently plagued by convergence to poor local minima.10
+            2. We can use nonlinear sequential state-estimation procedures, which were discussed
+               in Chapter 14.During the training of a neural network,two functions are performed:
+            • The evolution of the weights in the neural network is tracked in a sequential
+              manner.
+            • Second-order information about the training data is provided in the form of a
+                prediction-error covariance matrix, which is also maintained and evolved
+                 sequentially.
+
+      The extensive works reported in Puskorius and Feldkamp (2001),Feldkamp et al.(2001),
+       and Prokhorov (2006, 2007) have demonstrated that nonlinear sequential state-estima-
+        tion procedures form the basis of a second-order neural network training method that
+           is practical and effective as an alternative method to the batch-oriented nonlinear opti-
+       mization techniques mentioned previously. Accordingly, hereafter we will focus our
+        attention on the use of nonlinear sequential state-estimate procedures for the training
+        of recurrent multilayer perceptrons.
+===== PDF PAGE 853 (book page 822) =====
+       822   Chapter 15  Dynamically Driven Recurrent Networks
+
+15.10  SUPERVISED TRAINING FRAMEWORK FOR RECURRENT NETWORKS
+      USING NONLINEAR SEQUENTIAL STATE ESTIMATORS
+
+      To describe how a nonlinear sequential state estimator can be used to train a recurrent
+       network in a supervised manner, consider such a recurrent network built around a multi-
+         layer perceptron with s synaptic weights and p output nodes.With n denoting a time-step
+         in the supervised training of the network,let the vector wn denote the entire set of synap-
+          tic weights in the network computed at time-step n. For example, we may construct the
+        vector wn by stacking the weights associated with neuron 1 in the first hidden layer on
+        top of each other,followed by those of neuron 2,carrying on in this manner until we have
+       accounted for all the neurons in the first hidden layer; then we do the same for the sec-
+      ond and any other hidden layer in the network, until all the weights in the network have
+       been accounted for in the vector wn in the orderly fashion just described.
+           With sequential state estimation in mind, the state-space model of the network
+       under training is defined by the following pair of models (see Fig. 15.13):
+
+            1. System (state) model, which is described by the random-walk equation
+                                    wn+1 = wn +   n                           (15.59)
+
+           The dynamic noise   n is a white Gaussian noise of zero mean and covariance matrix
+         Q#,which is purposely included in the system model to anneal the supervised train-
+             ing of the network over time. In the early stages of the training, the covariance
+             matrix Q# is large in order to encourage the supervised-learning algorithm to escape
+               local minima, and then it is gradually reduced to some finite, but small, value.
+            2. Measurement model, which is described by the equation
+                                     dn = b(wn, vn, un) +   n                        (15.60)
+
+           where the new entities are defined as follows:
+            •  dn is the observable.
+            •  vn is the vector representing the recurrent node activities inside the network,
+               with its elements listed in an order consistent with those of the weight vector wn;
+                 hereafter, vn is referred to as the internal state.
+
+
+                                                   Input vector
+                                                    un
+
+
+                                Weight
+Dynamic                                         (state)
+  noise                    z  1I       vector          Network                           Observable
+     n        wn  1              wn             nonlinearity        b(wn, vn, un)            dn
+                                                                    b(., ., .)
+
+
+
+
+                                                  Recurrent                        Measurement
+                                             network activities                             noise
+                                                          vn                                          n
+
+     FIGURE 15.13  Nonlinear state-space model depicting the underlying dynamics of a recurrent
+      network undergoing supervised training.
+===== PDF PAGE 854 (book page 823) =====
+                  Section 15.10  Supervised Training Framework for Recurrent Networks   823
+
+            •  un is the vector denoting the input signal applied to the network; that is, un is a
+                driving force applied to the network.
+            •    n is the vector denoting measurement noise corrupting the vector dn; it is
+             assumed to be a multivariate white-noise process of zero mean and diagonal
+                covariance matrix Rn.The source of this noise is attributed to the way in which
+                dn is actually obtained.
+      The vector-valued measurement function b( ,  , ) in Eq. (15.60) accounts for the overall
+        nonlinearity of the multilayer perceptron from the input to the output layer; it is the
+        only source of nonlinearity in the state-space model of the recurrent network.
+              Insofar as the notion of state is concerned,there are two different contexts in which
+         this notion naturally features in the supervised training of the network:
+
+            1. An externally adjustable state, which manifests itself in adjustments applied to the
+             network’s weights through supervised training—hence the inclusion of the weight
+             vector wn in the state-space model described by both Eq. (15.59) and Eq. (15.60).
+            2. An internally adjustable state, which is represented by the vector of recurrent node
+                activities, vn; these activities are outside the scope of the presently configured
+              supervised-training process, and it is for this reason that the vector vn is included
+             only in the measurement model of Eq. (15.60).The externally applied driving force
+             (input vector) un, the dynamic noise   n, and the global feedback around the mul-
+               tilayer perceptron account for the evolution of vn over time n.
+
+Description of the Supervised-Training Framework using the Extended
+Kalman Filter
+
+       Given the training sample {un, dn}Nn=1,the issue of interest is how to undertake the super-
+        vised training of the recurrent multilayer perceptron (RMLP) by means of a sequential
+         state estimator. Since the RMLP is nonlinear by virtue of the nonlinear measurement
+       model of Eq. (15.60), the sequential state estimator would have to be correspondingly
+        nonlinear. With this requirement in mind, we begin the discussion by considering how
+        the extended Kalman filter (EKF), studied in Chapter 14, can be used to fulfill this role.11
+            For the purpose of our present discussion, the relevant equations in the EKF algo-
+       rithm summarized in Table 15.2 are the following two, using the terminology of the
+        state-space model of Eqs. (15.59) and (15.60):
+
+            1. the innovations process, defined by
+
+
+                                              n                         = dn - b(wˆ n n-1, vn, un)                      (15.61)
+
+           where the desired (target) response dn plays the role of the “observable” for the
+          EKF;
+            2. the weight (state) update, defined by
+                                                wˆ n n = wˆ n n-1 + Gn  n                         (15.62)
+           where wˆ n n-1 is the predicted (old) estimate of the RMLP’s weight vector w at time
+               n, given the desired response up to and including time n - 1, and wˆ n n is the filtered
+             (updated) estimate of w on receipt of the observable dn.The matrix Gn is the Kalman
+               gain, which is an integral part of the EKF algorithm.
+===== PDF PAGE 855 (book page 824) =====
+824   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+
+ TABLE 15.2  Summary of the EKF algorithm for Supervised Training of the RMLP
+
+  Training sample:
+   t = {un, dn}Nn=1
+     where un is the input vector applied to the RMLP and dn is the corresponding desired response.
+ RMLP and Kalman filter: parameters and variables
+  b( ,  , )    :  vector-valued measurement function
+ B              :  linearized measurement matrix
+ wn            :  weight vector at time-step n
+  wˆn|n  1       :  predicted estimate of the weight vector
+  wˆn|n           :  filtered estimate of the weight vector
+  vn             :  vector of recurrent node activities in the RMLP
+  yn             :  output vector of the RMLP produced in response to the input vector un
+ Q#            :  covariance matrix of the dynamic noise   n
+ Q              :  covariance matrix of the measurement noise  n
+ Gn            :  Kalman gain
+  Pn|n-1        :  prediction-error covariance matrix
+  Pn|n           :  filtering-error covariance matrix
+  Computation:
+     For n = 1, 2, ..., compute the following:
+    Gn = Pn n-1BnT[BnPn n-1BnT + Q ,n]-1
+         n = dn - bn(wˆ n n-1, vn, un)
+       wˆ n n = wˆ n n-1 + Gn  n
+       wˆ n+1 n = wˆ n n
+     Pn n = Pn n-1 - GnBnPn n-1
+     Pn+1 n = Pn n + Q#,n
+
+  Initilization:
+       wˆ 1 0 =  [w1]
+       P1|0 = ! -1I, where ! is a small positive constant and I is the identity matrix
+
+
+     Examining the underlying operation of the RMLP, we find that the term
+b(wˆ n n-1, vn, un) is the actual output vector yn produced by the RMLP with its “old”weight
+vector wˆ n n-1 and internal state vn in response to the input vector un. We may therefore
+rewrite the combination of Eqs. (15.61) and (15.62) as a single equation:
+                                  wˆ n n = wˆ n n-1 + Gn(dn - yn)                     (15.63)
+
+On the basis of this insightful equation, we may now depict the supervised training of
+the RMLP as the combination of two mutually coupled components forming a closed-
+loop feedback system, such as that shown in Fig. 15.14:
+
+   1. The top part of the figure depicts the supervised-learning process as viewed partly
+     from the network’s perspective. With the weight vector set at its old (predicted)
+     value wˆ n n-1 , the RMLP computes the actual output vector yn in response to the
+     input vector un.Thus,the RMLP supplies the EKF with yn as the predicted estimate
+     of the observable—namely, dˆ n n-1 .
+   2. The bottom part of the figure depicts the EKF in its role as the facilitator of the
+      training process.Supplied with dˆn n-1 = yn,the EKF updates the old estimate of the
+===== PDF PAGE 856 (book page 825) =====
+         Section 15.10  Supervised Training Framework for Recurrent Networks   825
+
+
+                                                                                Actual
+                                                                               output vector
+                      Input                                                             yn                                     Recurrent multilayer perceptron (RMLP):
+                      vector
+                                              weight vector    wn|nˆ     1                       un
+
+
+                          (a)
+                                                 wnˆ    1|n  1   wn|nˆ     1
+
+
+       Training
+       sample:                          Bank of unit-time delays
+   t   {un, dn}
+
+
+                                                                 wn|nˆ
+
+                   Desired
+                                       Extended Kalman filter (EKF):
+                   response
+                                         Predicted desired response dn|nˆ    1   yn                     dn
+
+
+                        (b)
+
+     FIGURE 15.14  Closed-loop feedback system embodying the RMLP and the EKF: (a) The
+     RMLP, with weight vector wˆ n n-1, operates on the input vector un to produce the output vector
+        yn. (b) The EKF, supplied with the prediction dˆ n n - 1 = yn, operates on the desired response dn
+       to produce the filtered weight vector wˆ n n = wˆ n+1 n, thereby preparing the closed-loop
+      feedback system for the next iteration.
+
+
+
+     weight vector by operating on the current desired response dn. The filtered esti-
+    mate of the weight vector—namely, wˆ n n —is thus computed in accordance with
+     Eq. (15.63).The wˆ n n so computed is supplied by the EKF to the RMLP via a bank
+     of unit-time delays.
+
+     With the transition matrix being equal to the identity matrix, as evidenced by Eq.
+(15.59), we may set wˆ n+1 n equal to wˆ n n for the next iteration.This equality permits the
+supervised-training cycle to be repeated until the training is terminated.
+    Note that in the supervised-training framework of Fig. 15.14, the training sample
+t = {un, dn} is split between the RMLP and EKF:The input vector un is applied to the
+RMLP as the excitation,and the desired response dn is applied to the EKF as the observ-
+able, which is dependent on the hidden weight (state) vector wn.
+     In Chapter 14,we emphasized the predictor–corrector property as an intrinsic prop-
+erty of the Kalman filter, its variants, and extensions. In light of this property, examina-
+tion of the block diagram of Fig.15.14 leads us to make the following insightful statement:
+
+     The recurrent neural network, undergoing training, performs the role of the predictor; and the
+      extended Kalman filter, providing the supervision, performs the role of the corrector.
+
+Thus, whereas in traditional applications of the Kalman filter for sequential state esti-
+mation, the roles of predictor and corrector are embodied in the Kalman filter itself, in
+supervised-training applications these two roles are split between the recurrent neural
+===== PDF PAGE 857 (book page 826) =====
+       826   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+       network and the extended Kalman filter. Such a split of responsibilities in supervised
+        learning is in perfect accord with the way in which the input and desired response ele-
+       ments of the training sample t are split in Fig. 15.14.
+
+
+The EKF Algorithm
+
+       For us to be able to apply the EKF algorithm as the facilitator of the supervised-
+        learning task, we have to linearize the measurement equation of Eq. (15.60) by retain-
+        ing first-order terms in the Taylor-series expansion of the nonlinear part of the
+        equation. With b(wn, vn, un) as the only source of nonlinearity, we may approximate
+       Eq. (15.60) as
+                                        dn = Bnwn +   n                            (15.64)
+
+       where Bn is the p-by-s measurement matrix of the linearized model. The linearization
+        process involves computing the partial derivatives of the p outputs of the RMLP with
+        respect to its s weights, obtaining the matrix
+
+                                            0b1    0b1  p   0b1
+                                    0w1   0w2       0ws
+                                            0b2    0b2  p   0b2
+                                    0w1   0w2       0ws                     B =                                               (15.65)                                 ≥                  ¥
+                                          0bp   0bp        0bp                             p
+                                    0w1   0w2       0ws
+
+        the dimensions of which are p-by-s. Recognizing that dimensionality of the weight vec-
+        tor w is s, it follows that the matrix product Bw is a p-by-1 vector, which is in perfect
+       agreement with the dimensionality of the observable d.
+           The vector vn in b(w, vn, un) is maintained constant at some value; reference to
+        the time-step n has been omitted in Eq. (15.65) to simplify the presentation. The
+           bi, i = 1, 2, p, p, in this equation denotes the ith element of the vectorial function
+        b(wn,vn,un).In accordance with Eq.(14.70) of Chapter 14,partial derivatives on the right-
+       hand side of the equation are evaluated at wn = wˆ n n-1, where wˆ n n-1 is the prediction of
+        the weight vector wn at time n, given the desired response up to and including time n - 1.
+             In practice, the partial derivatives in Eq. (15.65) are computed by using the back-
+        propagation-through-time (BPTT) or the real-time recurrent learning (RTRL) algo-
+        rithm. In effect, the EKF builds on one or the other of these two algorithms, which are
+        described in Sections 15.7 and 15.8, respectively.The implication here is that b must be
+       a function of the recurrent node activities, which it is, as shown in the measurement
+       model of Eq. (15.60).
+           The state-evolution equation of Eq. (15.59) is linear to begin with; it is therefore
+        unaffected by the linearization of the measurement equation.Thus, the linearized state-
+        space model of the recurrent network, permitting the application of the EKF, is defined
+       by Eqs. (15.59) and (15.64).
+===== PDF PAGE 858 (book page 827) =====
+                  Section 15.10  Supervised Training Framework for Recurrent Networks   827
+
+Decoupled Extended Kalman Filter
+
+      The computational requirements of the extended Kalman filter (EKF), summarized in
+        Table 15.2, are dominated by the need to store and update the filtering-error covariance
+       matrix Pn|n at each time-step n. For a recurrent neural network containing p output
+       nodes and s weights, the computational complexity of the EKF is O(ps2) and its stor-
+       age requirement is O(s 2). For large s, these requirements may be highly demanding. In
+       such situations, we may look to the decoupled extended Kalman filter (DEKF) as a prac-
+          tical remedy for the proper management of computational resources (Puskorius and
+       Feldkamp, 2001).
+           The basic idea behind the DEKF is to ignore the interactions between the esti-
+       mates of certain weights in the recurrent neural network. In so doing, a controllable
+      number of zeros is introduced into the covariance matrix Pn|n. More specifically, if the
+        weights in the network are decoupled in such a way that we create mutually exclusive
+        weight groups, then the covariance matrix Pn|n is structured into a block-diagonal form,
+        as illustrated in Fig. 15.15.
+            Let g denote the designated number of disjoint weight groups created in the man-
+       ner just described.Also, for i = 1, 2, ..., g, let
+                 wˆ (i)n n = filtered weight vector for group i,
+            Pn(i)n = subset of the filtering-error covariance matrix for group i,
+               G(i)n = Kalman gain matrix for group i,
+
+       and so on for the other entries in the DEKF. The concatenation of the filtered weight
+        vectors wˆ (i)n n forms the overall filtered weight vector wˆ n n ; similar remarks apply to
+       Pn(i),n Gn(i), and the other entries in the DEKF algorithm. In light of these new notations,
+      we may now rewrite the DEKF algorithm for the ith weight group as follows:
+
+                                                         g                           -1
+                   Gn(i) = Pn(i)n-1 (Bn  a Bn(j)Pn(j)n-1 (B(j)n )T + Q(i), n                                                   (i))Tc j=1                                d
+                                                (i)
+                                 n                   = dn(i) - bn(i)(wˆ n(i)n-1 , vn(i), un(i))
+                               wˆ (i)n n = wˆ (i)n n-1 + Gn(i)   (i)n
+
+
+
+                                          FIGURE 15.15  Block-diagonal representation of the filtering-
+                                                     error covariance matrix Pn(i)n pertaining to the decoupled
+                                         Kalman filter (DEKF).The shaded parts of the square
+                                                   represent nonzero values of Pn(i)n , where i = 1, 2, 3, 4 for the
+                                             example illustrated in the figure.As we make the number of
+                                                          disjoint weight groups, g, larger, more zeros are created in the
+                                                  covariance matrix Pn|n; in other words, the matrix Pn|n becomes
+                                         more sparse.The computational burden is therefore reduced,
+                                                 but the numerical accuracy of the state estimation becomes
+                                                 degraded.
+===== PDF PAGE 859 (book page 828) =====
+       828   Chapter 15  Dynamically Driven Recurrent Networks
+
+                                          wˆ n+1(i)  n = wˆ n(i)n
+                                Pn(i)n = Pn(i)n-1 - Gn(i)Bn(i)Pn(i)n-1
+                               Pn+1(i)  n = Pn(i)n + Q#,n(i)
+
+         Initialization of the DEKF algorithm proceeds in the manner described previously in
+       Table 15.2 for the EKF algorithm.
+           The computational requirements of the DEKF assume the following orders:
+
+                                                                g
+            Computational complexity: O    + p a si2                                        ap2s      i=1   b
+                                               g
+             Storage requirement: O a si2                                          a i=1   b
+
+       where si is the size of the state in group i and s in the total state size; p is the number of
+        output nodes. Depending on the number of disjoint groups,g,the computational require-
+       ments of the DEKF can be made significantly smaller than those of the EKF.
+
+Summarizing Remarks on the EKF
+
+     An attractive feature of using the EKF as the sequential state estimator for the super-
+        vised training of a recurrent neural network is that its basic algorithmic structure (and
+        therefore its implementation) is relatively simple, as evidenced by the summary pre-
+        sented in Table 15.2. However, it suffers from two practical limitations:
+
+            1. The EKF requires linearization of the recurrent neural network’s vectorial meas-
+           urement function b(wn, vn, un).
+            2. Depending on the size of the weight vector w (i.e., the dimensionality of the state
+              space), we may have to resort to the use of the DEKF to reduce computational
+             complexity and storage requirements.The practical issue,however,is that we there-
+           by sacrifice computational accuracy.
+
+     We may bypass the first limitation by using a derivative-free nonlinear sequential state
+        estimator, as discussed next.
+
+
+Supervised Training of Neural Networks with the Use of a Derivative-free
+Sequential State Estimator
+
+        In Chapter 14, we discussed the cubature Kalman filter (Arasaratnam and Haykin,
+        2009), the formulation of which rests on applying a numerical method known as the
+        cubature rule (Stroud, 1971; Cools, 1997). Like the EKF, the cubature Kalman filter
+      (CKF) is an approximate realization of the Bayesian filter; however, in a theoretical
+        context the CKF is the optimum nonlinear filter for sequential state estimation. The
+     CKF has some unique properties:
+
+            1. The CKF is a more numerically accurate approximator of the Bayesian filter than
+             the EKF, in that it completely preserves second-order information about the state
+              that is contained in the observations.
+===== PDF PAGE 860 (book page 829) =====
+                          Section 15.11  Computer Experiment: Dynamic Reconstruction   829
+
+
+            2. The CKF is derivative free; hence, there is no need for linearizing the measure-
+           ment matrix of the recurrent neural network.
+            3. Last,but by no means least,the cubature rule is used to approximate the time-update
+               integral that embodies the posterior distribution and all the other integral formulas
+             involved in the formulation of the Bayesian  filter operating in a Gaussian
+             environment; as a rule, integration is preferred over differentiation because of its
+            “smoothing” property.
+
+             In light of these properties, it can be argued that the CKF is a highly attractive
+        choice for the supervised training of a recurrent neural network.The experiment to be
+        described in Section 15.11, involving the dynamic reconstruction of a chaotic attrac-
+         tor, demonstrates the superior performance of the CKF over the EKF and of another
+         derivative-free sequential state estimator known as the central-difference Kalman filter
+       (CDKF).12 The CDKF, due to Nörgaard et al. (2000), is derived by replacing a Taylor
+         series expansion of the nonlinear measurement equation in the vicinity of the current
+        estimate of the weight vector with a corresponding expansion based on Stirling’s formula
+         for interpolating an analytic function over a specified interval. In a one-dimensional set-
+         ting,Stirling’s formula may be obtained from the Taylor expansion by respectively replac-
+        ing first- and second-order partial derivatives with first- and second-order central
+         differences, commonly used in numerical analysis.13 Then, once the approximate lin-
+        earization of the measurement equation has been derived in the multidimensional set-
+         ting of interest,the formulation of the CDKF algorithm follows Kalman filter theory.The
+         original CDKF algorithm described in Nørgaard et al. (2000) employs square-root fil-
+        tering for improved numerical accuracy; such a procedure was described in Chapter 14
+         in the context of Kalman filtering.
+
+
+15.11  COMPUTER EXPERIMENT: DYNAMIC RECONSTRUCTION
+      OF MACKEY–GLASS ATTRACTOR
+
+      The Mackey–Glass attractor was originally formulated by Mackey and Glass (1977) for
+       modeling the dynamic formation of blood cells in the body. It is described by a single
+        continuous-time differential equation, namely,
+
+                             d                   axt-¢t
+                                                                                       (15.66)                                              xt = - bxt +
+                                    dt                                                1 + xt-10 ¢t
+       where t denotes continuous time, the coefficients a = 0.2 and b = 0.1, and the time
+        delay !t = 30. In a formal sense, the Mackey–Glass attractor has an infinite number
+        of degrees of freedom, because we require knowledge of the initial value of the func-
+        tion x(t) across a continuous-time interval.Yet, it behaves like a strange attractor with
+       a finite dimension.
+           To solve Eq. (15.66) numerically, we used the fourth-order Runge-Kutta method
+        (Press et al., 1988) with a sampling period of 6s and an initial condition xn = 0.9 for
+       0   n   !t, where, as usual, n denotes discrete time. We thus obtained a time series of
+        length 1000, of which the first half was used for training and the rest for testing. Given
+       a chaotic attractor, we recall from Chapter 13 that the next data sample xn+ can be
+===== PDF PAGE 861 (book page 830) =====
+830   Chapter 15  Dynamically Driven Recurrent Networks
+
+predicted from a properly chosen time series {xn, xn-  , ..., xn-[dE-2] , xn-[dE-1] }, where
+dE and  are called the embedding dimension and embedding delay, respectively. For the
+chaotic Mackey–Glass system, dE and  were chosen to be 7 and 1, respectively.
+     Recurrent multilayer perceptrons (RMLPs) have proven to be numerically robust
+in learning time-correlated signals. For this experiment, we implemented an RMLP hav-
+ing seven inputs, representing an embedding of the observed time series, one output,
+and one self-recurrent hidden layer with five neurons. Hence, the RMLP has a total of
+71 synaptic weights (with bias parameters included).The output neuron uses a linear acti-
+vation function, whereas all the hidden neurons use the hyperbolic tangent function
+
+                                 (v) = tanh(v)
+
+    The square-root versions of three algorithms were used to train the RMLP: The
+extended Kalman filter, the central-difference Kalman filter, and the cubature Kalman
+filter. To unfold the recurrent loop of the neural network, we used a truncation depth
+h = 1, which was found to be adequate for the experiment. Moreover, for the EKF algo-
+rithm, we used the back-propagation algorithm to compute the partial derivatives of
+the nonlinear measurement function bn, in accordance with the procedure described in
+Section 15.7.
+     For all three algorithms, 10 epochs per run were used to train the RMLP. Each
+epoch was obtained from a long subsequence involving 107 time-steps, starting from a
+randomly selected point.To be more precise, each epoch was made up of 100 examples
+gleaned by a sliding window of length 8 over the subsequence. The weights of the RMLP
+were initialized to zero-mean Gaussian with a diagonal covariance matrix of 10-2 * Is
+where Is is an s-by-s identity matrix.
+    To compare the performance of CKF-trained RMLPs against the CDKF and
+against EKF-trained RMLPs in a fair-minded way, we made 50 independent training
+runs. To measure the performance in predicting 100 time-steps ahead starting from
+a time index of 500, we used the ensemble-averaged cumulative absolute error,
+defined by
+
+                      1  50   n                (r)
+                en =  a a d(r)i  -  dˆi    ;    n = 1, 2, ..., 100                     50 r=1 i=1
+
+where di(r) is the desired response at time i for the rth run and dˆi(r) is the estimate computed
+at the output of the RMLP.The long-term accumulative prediction error is an increas-
+ing function of time n.
+    As has already been pointed out, three different approximations of the Bayesian
+filter were used in the experiment:
+
+   • Extended Kalman filter (EKF)
+   • Central-difference Kalman filter (CDKF)
+   • Cubature Kalman filter (CKF)
+
+Results of the experiment are presented in Fig. 15.16, where the ensemble-averaged
+cumulative absolute error in dynamic reconstruction is plotted against the number of
+===== PDF PAGE 862 (book page 831) =====
+                                               Section 15.12  Adaptivity Considerations   831
+
+
+                            25
+                              EKF
+                            CDKF
+                              CKF
+                            20
+                                                              error
+
+                            15
+                                                                                                   absolute
+
+                            10
+                                                                                                                            Cumulative
+                             5
+
+
+
+                             0
+                              0         20         40         60         80        100
+                                                      Prediction time-step
+
+             FIGURE 15.16  Ensemble-averaged cumulative absolute error curves during the
+              autonomous prediction phase of dynamic reconstruction of the Mackey-Glass attractor.
+
+
+
+
+        predictive time-steps that were used in the dynamic reconstruction. As expected, the
+         results of the experiment provide clear evidence for the superior performance, and
+        therefore improved computational accuracy, of the CKF over the CDKF and the EKF
+         in that order.
+
+
+
+15.12  ADAPTIVITY CONSIDERATIONS
+
+     An interesting property of a recurrent neural network (e.g., RMLP), observed after the
+       network has been trained in a supervised manner, is the emergence of an adaptive behav-
+          ior.14 This phenomenon occurs despite the fact that the synaptic weights in the network
+       have been fixed.The root of this adaptive behavior may be traced to a fundamental the-
+       orem, which is stated as follows (Lo and Yu, 1995b):
+
+              Consider a recurrent neural network embedded in a stochastic environment with relatively
+               small variability in its statistical behavior. Provided that that the underlying probability dis-
+                tribution of the environment is fully represented in the supervised-training sample supplied
+                to the network, it is possible for the network to adapt to the relatively small statistical varia-
+                tions in the environment without any further on-line adjustments being made to the synaptic
+               weights of the network.
+
+        This fundamental theorem is valid only for recurrent networks. We say so because the
+       dynamic state of a recurrent network actually acts as a “short-term memory” that
+         carries an estimate or statistic of the uncertain environment for adaptation, in which
+        the network is embodied.
+===== PDF PAGE 863 (book page 832) =====
+       832   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+             This adaptive behavior has been referred to differently in the literature. In Lo
+        (2001), it is referred to as accommodative learning. In another paper published in the
+      same year (Younger et al., 2001), it is referred to as meta-learning, meaning “learn-
+        ing how to learn.” Hereafter, we will refer to this adaptive behavior as meta-learning
+        as well.
+             Regardless of how this adaptive behavior is termed, it is not expected that it will
+       work as effectively as a truly adaptive neural network, where provision is made for auto-
+        matic on-line weight adjustments if the environment exhibits large statistical variabil-
+         ity.This observation has been confirmed experimentally in Lo (2001),where comparative
+       performance evaluations were made between a recurrent neural network with meta-
+        learning and an adaptive neural network with long-term as well as short-term memories;
+        the comparative evaluations were performed in the context of system identification.
+              Nevertheless, the meta-learning capability of recurrent neural networks should be
+       viewed as a desirable property in control and signal-processing applications, particu-
+         larly where on-line adjustments of synaptic weights are not practically feasible or they
+        are too costly to perform.
+
+Adaptive Critic
+
+          If a desired response is not available for the supervised training of a recurrent neural
+       network and existing unsupervised training methodology does not converge fast enough
+        for the application of interest, then reinforcement learning (i.e., approximate dynamic
+       programming) may be the only viable option. From Chapter 12, we recall that in approx-
+       imate dynamic programming, an agent (i.e., learning system) requires, from the envi-
+       ronment in which it is embedded, merely a response to the action taken by the agent.
+         Basically, the interaction between the agent and its environment in real time is all
+        that we need for the construction of a short-term memory that could permit the
+        internal states of the recurrent neural network to adapt to statistical variations of the
+       environment.
+           With the synaptic weights of the recurrent neural network fixed, the only way in
+       which its internal states can be adapted is through adjustments applied to the network’s
+         internal recurrent node activities, denoted by the vector vn in the measurement equation
+        of Eq. (15.60).Thus, unlike the supervised adjustment applied to the hidden weight vec-
+        tor wn, the adjustments to the vector vn are applied directly to the measurement equa-
+        tion of Eq. (15.60).
+           The block diagram of Fig. 15.17 depicts a scheme built around a recurrent neural
+       network with fixed weights whereby the recurrent node activities can be adapted in real
+        time. Specifically, we have an adaptive critic that receives two inputs, one from the net-
+      work and the other from the environment in response to some relevant action taken by
+        the network (acting as the agent).In response to these two inputs,the adaptive critic com-
+        putes the appropriate adjustments to the network’s internal recurrent node activities.
+           To summarize, we may say that through the use of an adaptive critic, a recurrent
+        neural network becomes equipped with two forms of memory:
+
+            1. long-term memory, which is acquired by the network itself through supervised
+              training that results in a set of fixed weights;
+===== PDF PAGE 864 (book page 833) =====
+                    Section 15.13  Case Study: Model Reference Applied to Neurocontrol   833
+
+
+                     Input signal              Recurrent neural network
+                         vector                            with
+                         un                       fixed weight vector wn                  Output
+                                                  and                                  signal
+                                                  adjustable recurrent node
+                                                                  activities vn
+                       Control of
+                       recurrent node
+                              activities
+                             vn
+
+                                              Unit-time       Adaptive
+                                                 delay               critic
+
+
+
+                                                    Response from the
+                                                         environment
+
+             FIGURE 15.17  Block diagram illustrating the use of an adaptive critic for the control of
+                 recurrent node activities vn in a recurrent neural network (assumed to have a single output);
+                the part of the figure involving the critic is shown in red.
+
+            2. short-term memory, which enables the network to adapt its internal state (i.e.,
+             recurrent node activities) to statistical variations in the environment without
+              disturbing the fixed weights.
+
+          It is also noteworthy that through continuing interactions with the environment,
+        the short-term memory can be developed in a model-free setting, as described in
+       Prokhorov (2007).
+
+
+
+15.13  CASE STUDY: MODEL REFERENCE APPLIED TO NEUROCONTROL
+
+        In this last topic covered in this chapter, we discuss a case study that not only fits quite
+        nicely into the chapter, but also brings together several topics discussed in previous
+        chapters of the book.
+           To be specific, we discuss an important application of recurrent neural networks
+         in the design of feedback control systems, where the states of a plant are coupled non-
+         linearly with imposed controls.The design of the system is further complicated by other
+         factors such as the presence of unmeasured and random disturbances, the possibility of
+       a nonunique plant inverse, and the presence of plant states that are unobservable.
+       A control strategy well suited for the use of recurrent neural networks is the model-
+        reference control (Narendra and Annaswamy, 1989; Puskorius and Feldkamp, 2001;
+       Prokhorov, 2006).As depicted in Fig. 15.18, the model-reference control system consists
+        of five functional components:
+
+            1. The plant, which is to be controlled so as to compensate for changes in the plant
+            dynamics.The plant’s output evolves over time n as a function of a control signal
+           and its own parameter vector   k, where the time index k in  k changes far less fre-
+             quently than the time index n. For example,  k could be piecewise constant, where
+                    it switches from one constant level to another with varying k.
+===== PDF PAGE 865 (book page 834) =====
+834   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+                                           Control
+Reference                                                   signal
+  signal                   Neurocontroller                  Plant        Plant output yp
+                      w                              k
+
+
+
+
+                                                                                          Error
+                                           z  1I               Σ             signal
+                 Feedback
+                        signal
+
+
+                                     Model                                                                               Desired
+                                            reference                                                                                 response
+                                                                                                      yr
+     FIGURE 15.18  Model-reference adaptive control system; the feedback loop of the system is
+       printed in red.
+
+   2. The neurocontroller, which consists of a recurrent network exemplified by a recur-
+     rent multilayer perceptron. It supplies the control signal, applied to the plant input.
+     This signal varies as a function of the reference signal, feedback signal, and the
+      controller’s weight vector denoted by w.
+   3. The model reference, which is assumed to be stable.The model reference supplies
+     a desired signal in response to the reference signal as input.
+   4. The comparator,represented by the summing unit,which compares the plant output
+      against the desired response from the model reference to produce an error signal.
+   5. The bank of unit-time delays, represented by z-1I , which closes the feedback loop
+     around the plant by aligning the elements of the plant output vector with those of
+     the reference signal; in effect, an external recurrent network is realized by the feed-
+     back loop.
+
+    From this description, it is apparent that the plant output is an indirect function
+of the neurocontroller’s weight vector w through the control signal and a direct func-
+tion of the plant’s own parameter vector k.We may therefore express the plant output
+as yi,p(n, w,  k), where the subscript i refers to a particular instance of the plant’s oper-
+ation. The explicit dependence of the plant output on time n is included to emphasize
+the nonstationary behavior of the plant. Correspondingly, let yi,r(n) denote the output
+of the model reference for the same instance i.The reference signal is common to both
+forward paths of the model-reference adaptive-control system; we have simplified mat-
+ters by not including the dependence on the reference signal in the plant output or in
+the model-reference output.
+    The error signal is defined by the difference between the model-reference output
+and the plant output for each instance i.We may therefore formulate the mean-square error
+
+                                  T                            1
+                                                                                       2             (15.66)                 J(w,  k) =                              - yi,p(n, w,              a                a                                                                         k)7                    T                                                                                          i  7yi,r(n)                                 n=1
+where the inner summation is taken over the entire set of instances used in training the
+neurocontroller, and the outer summation is taken over the entire duration of training
+===== PDF PAGE 866 (book page 835) =====
+                                                Section 15.14  Summary and Discussion   835
+
+
+       1   n   T.To provide for a design of the neurocontroller that is robust with respect to
+       parameter changes and external disturbances (the latter are not shown in Fig. 15.18),
+        adjustments to the neurocontroller’s weight vector w are made in such a way that the
+        root mean-square error J(w,  k) and its maximum value are both reduced over all pos-
+         sible values of the plant’s parameter vector  k (Prokhorov, 2006). This optimization
+      makes the plant output track the model-reference output.
+           The block labeled “Plant” in the model-reference control system of Fig. 15.18 has a
+       double meaning, depending on how it is seen from the perspective of the neurocontroller:
+
+          • One meaning refers to the actual system being controlled as the plant.
+          • The other meaning refers to a model of that actual system.
+
+        Accordingly, we may compensate for uncertainties in the plant dynamics by using direct
+        control in which the actual plant is used in the control system,or indirect control in which
+        the plant model is used in the control system (Adetona et al., 2000).
+             In many cases, we find that a physics-based model of the plant (i.e., the actual sys-
+      tem being controlled) is already in place; the availability of such a model is common in
+         industry, resulting from the investment of a great amount of both time and effort.Alter-
+         natively, we may use the principle of system identification, discussed in the introductory
+        chapter to build a neural-network-based model of the plant.Typically, however, we find
+        the following situation (Prokhorov, 2006):
+
+            1. The physics-based model is more accurate than the neural-network-based model.
+            2. The physics-based model does not include exclusively differentiable elements.
+
+      The method used to train the neurocontroller in the study reported by Prokhorov (2006)
+           is a modified version of a square-root state-estimation algorithm originally derived by
+       Nørgaard et al.(2000).As pointed out previously,this algorithm is appropriately referred
+        to as the central-difference Kalman filter (CDKF).
+             In Prokhorov (2006), experimental results are presented that not only validate the
+        training of a neurocontroller via the nonlinear sequential state-estimation framework,
+       but also demonstrate the superior accuracy obtained with the derivative-free CDKF
+        algorithm versus the derivative-dependent EKF algorithm.
+
+
+15.14  SUMMARY AND DISCUSSION
+
+       Recurrent Network Models
+
+        In this chapter, we discussed recurrent neural networks that involve the use of global
+       feedback applied to a static (memoryless) multilayer perceptron. The application of
+       feedback enables neural networks to acquire state representations, making them suit-
+        able systems for diverse applications in signal processing and control.We identified four
+       main network models belonging to the class of recurrent networks with global feedback:
+
+          • nonlinear autoregressive networks with exogenous inputs (NARX networks),
+            which use feedback from the output layer to the input layer;
+          •  fully connected recurrent networks, which use feedback from the hidden layer to
+             the input layer;
+===== PDF PAGE 867 (book page 836) =====
+836   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+   • recurrent multilayer perceptrons with more than one hidden layer, which use feed-
+     back from the output of each computation layer to its own input, and possibly all
+     the way from the output to the input;
+   • second-order recurrent networks, which use second-order neurons.
+
+In all of these recurrent networks,the feedback is applied via tapped-delay-line memories.
+    The first three recurrent networks permit the use of a state-space framework for study-
+ing their dynamic behavior. This approach, rooted in modern control theory, provides a
+powerful method for studying the nonlinear dynamics of recurrent neural networks.
+
+Properties of Recurrent Neural Networks
+
+The following are some important properties of recurrent neural networks:
+
+   1. They are universal approximators of nonlinear dynamic systems, provided that
+     they are equipped with an adequate number of hidden neurons.
+   2. They are locally controllable and locally observable, provided that their linearized
+     versions satisfy certain conditions around the equilibrium point.
+   3. Given any finite-state machine, we can build a recurrent neural network which,
+     regarded as a black-box machine, will behave like that finite-state machine.
+   4. Recurrent neural networks exhibit a meta-learning (i.e., learning to learn) capability.
+
+Indeed, it is precisely these properties that befit recurrent neural networks for applica-
+tions in computing, control, and signal-processing.
+
+Gradient-based Learning Algorithms
+
+In this chapter, we also discussed two basic supervised-learning algorithms for the train-
+ing of recurrent neural networks: back propagation through time (BPTT) and real-time
+recurrent learning (RTRL). Both of these algorithms are gradient based, which makes
+them computationally simple to implement.The BPTT is most suitable for off-line learn-
+ing, whereas, by definition, the RTRL is designed for on-line learning. However, a prac-
+tical limitation of both algorithms is the vanishing-gradients problem, which arises due
+to their inability to use second-order information contained in the training data.
+
+Supervised-learning Algorithms Based on Nonlinear Sequential State Estimation
+
+An effective method for overcoming the vanishing-gradients problem is to use a non-
+linear sequential state estimator to provide for the supervised training of a recurrent
+multilayer perceptron. Here we have two choices available to us:
+
+   1. We can use the extended Kalman filter (EKF) on account of its computational sim-
+     plicity.However,we then have to provide for linearization of the measurement model
+      pertaining to the recurrent neural network by using the BPTT or RTRL algorithm.
+   2. We can use a derivative-free nonlinear sequential state estimator, exemplified by
+     the cubature Kalman filter (CKF) described in Chapter 14 or the central-difference
+    Kalman filter (CDKF) described briefly in this chapter. In so doing, we not only
+     broaden the applicability of this novel approach to supervised learning, but also
+     improve numerical accuracy. However, the price to be paid for these benefits is
+     increased computational requirements.
+===== PDF PAGE 868 (book page 837) =====
+                                        Section 15.14  Summary and Discussion   837
+
+
+Among these three nonlinear filters, the CKF stands out not only as the closest approx-
+imation to the Bayesian filter (that is optimal, at least, in a conceptual sense) but also
+the most powerful of them all. Assuming Gaussianity, formulation of the CKF is influ-
+enced by Kalman filter theory (e.g.,the innovations process),as discussed in Chapter 14.
+     In any event, this new approach to supervised learning is elegant, as evidenced by
+the block diagram of Fig. 15.14 for EKF. Most importantly, the procedure is applicable
+to recurrent neural networks as well as other neural networks (e.g., multilayer percep-
+trons). Indeed, it is because of this universal applicability that we may look to the class
+of nonlinear sequential state-estimation algorithms (embodying the EKF, CDKF, and
+CKF) for supervised learning as an enabling technology, which makes them capable of
+solving difficult signal-processing and control problems, particularly large-scale learn-
+ing problems where the use of second-order information may very well be a “must.”
+     In theory, a recurrent network with global feedback (e.g., a recurrent multilayer
+perceptron trained with the EKF algorithm) can learn the underlying dynamics of a
+nonstationary environment by storing the knowledge gained from the training sample
+in a fixed set of weights. Most importantly, the network can track the statistical variations
+of the environment, provided that two conditions are satisfied:
+
+   • The recurrent network does not suffer from underfitting or overfitting.
+   • The training sample is representative of an environment that exhibits small
+       statistical variations.
+
+Multistream Training
+
+The approach to supervised training of recurrent networks described in Fig. 15.14 may
+benefit from a procedure known as multistream training. This procedure applies to sit-
+uations, in which a coordinated weight update could be advantageous by virtue of using
+multiple training patterns (Puskorius and Feldkamp, 2001).
+     In the supervised training of a neural network, two scenarios may arise, depend-
+ing on the nature of the training sequence of input–target response pairs:
+
+   1. Homogeneous sequences, where one or more passes through the training data may
+     well produce satisfactory results.
+   2. Heterogenous sequences, where,for example,there may be regions of rapid changes
+      in the input–target response pairs followed by regions of slow changes.
+
+In the latter scenario, there is a tendency in standard training processes for the network
+weights to be adapted unduly in favor of the currently presented training data, so we
+speak of the recency effect. For feedforward networks, the effective solution is to shuffle
+the order in which the training data are presented to the network or to use the batch form
+of training; both of these procedures were discussed in Chapter 4. For recurrent neural
+networks, the direct analog of shuffling the order of data presentation is to present the
+network with randomly selected subsequences; this has the effect of making a weight
+update only for the last input–target response pair of the subsequence. In the case of a
+training procedure using the EKF algorithm, for example, a full batch update involves
+running the recurrent network through the entire training sample, computing the nec-
+essary partial derivatives for each input–target response pair,and then making an update
+of the network weights on the basis of the entire set of estimation errors.
+===== PDF PAGE 869 (book page 838) =====
+838   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+    The multistream training procedure overcomes the recency effect through the
+combined use of shuffling (i.e., presentation of randomly selected subsequences) and
+batch updating. In particular, multistream training is based on the principle that each
+weight update should account for the information contents of multiple input–target
+response pairs in a simultaneous manner.
+    One last comment is in order:Multistream training is applicable not only to the use
+of the EKF algorithm, but also to the use of derivative-free nonlinear sequential state
+algorithms (e.g., the CDKF and CKF).
+
+
+
+The Final Concluding Remarks: Large-scale Learning Problems
+
+With this subsection being the very last one of this chapter, and the chapter itself being
+the very last chapter of the whole book, it is a propos that we devote the subsection to
+the issue of large-scale learning problems. In particular, this issue was discussed at some
+length in three previous chapters:
+
+   • in Chapter 4 on multilayer perceptrons, where the study of large-scale learning
+     problems was contrasted with small-scale learning problems;
+   • in Chapter 7 on regularization theory, where we used differentiable manifolds to
+     formulate a semi-supervised learning strategy capable of exploiting information
+     contained in the training data of labeled as well as unlabeled kinds;
+   • then, again, in Chapter 12 on dynamic programming, where the curse-of-
+     dimensionality problem was raised as an issue of serious concern in dealing with
+      large-scale dynamic environments.
+
+In the context of supervised learning problems on pattern classification and nonlinear
+regression that are of a small-scale kind, the procedures for solving these problems are
+well-understood, as evidenced by the material presented in this book. On the other
+hand, it can be justifiably asserted that the study of large-scale learning problems is in
+its early stages of development.
+     Indeed, we may view problems on large-scale learning as a window on the future
+of learning. This window leads us directly into the real world.Accordingly, we may iden-
+tify four specific stages involved in tackling large-scale learning problems:
+
+   1. Development of an inventory of resources for use as training data. This first stage
+       is highly critical because, after all, the training data provide the linkage between
+     the real world pertaining to the problem at hand and the design of the learning
+     machine that is being researched for solving the problem. The inventory of the
+      available resources may include
+     • high-quality labeled data;
+     • labeled data of not as high a quality;
+     • an abundance of unlabeled data.
+    Given such a mixture of training data, the challenge is how to formulate different
+     scenarios for training strategies that deserve to be pursued, realizing that compu-
+      tational resources are limited.
+===== PDF PAGE 870 (book page 839) =====
+                                                    Notes and References   839
+
+
+   2. Modeling of the environment responsible for generation of the training data. In this
+     second stage, the challenge is to formulate a network model, which has a large
+    enough number of degrees of freedom that are also of the right kind. In this for-
+     mulation, the goal is to capture the underlying statistical physics (nature) of the
+     environment responsible for the data generation. The fact of the matter is that
+     unless this issue is tackled properly, there will inevitably be a mismatch between
+     the physical reality of the data generation and the theoretical basis being proposed
+      for the network model. If this model mismatch is serious, then no matter what is
+    done thereafter will not cure the shortcomings of the model.
+   3. Selection of the algorithm for estimating the adjustable parameters of the network model.
+     This third stage is also challenging in its own right in that we have to select an algorithm
+      that is well-suited for estimating the unknown parameters of the model in a compu-
+      tationally effective manner. More precisely, a network model should have sufficient
+     depth,extending from the input to the output,in order to tackle the problem effectively.
+   4. Optimal estimation of the adjustable parameters. The final challenge is to select an
+     optimization algorithm that has the built-in capability to reliably extract the infor-
+     mation content of the training data. Typically, second-order information is con-
+     sidered to be adequate. Most importantly, the optimization algorithm should be
+     computationally efficient. In this context, the two potential candidates are:
+     • nonlinear sequential estimation algorithms,exemplified by the cubature Kalman
+          filter;
+     • second-order optimization algorithms, exemplified by refined on-line versions
+        of the Gauss-Newton and Levenberg-Marquardt algorithms, where ways are
+       found to dispense with exact calculation of the Hessian while estimation accu-
+        racy is being reasonably well maintained.
+   We conclude the book by saying that in solving real-world,large-scale learning prob-
+lems,it is only when careful attention has been given to all the four stages described herein
+that we can be assured of realizing successful solutions, which will make a difference.
+
+
+NOTES AND REFERENCES
+
+   1. For other recurrent network architectures, see Jordan (1986), Back and Tsoi (1991),
+     and Frasconi et al. (1992).
+   2. The NARX model encompasses an important class of discrete-time nonlinear systems
+      (Leontaritis and Billings, 1985). In the context of neural networks, it is discussed in Chen et
+        al. (1990), Narendra and Parthasarathy (1990), Lin et al. (1996), and Siegelmann et al., (1997).
+               It has been demonstrated that the NARX model is well suited for modeling nonlin-
+      ear systems such as heat exchangers (Chen et al.,1990),wastewater treatment plants (Su and
+     McAvoy, 1991; Su et al., 1992), catalytic reforming systems in a petroleum refinery (Su
+      et al., 1992), nonlinear oscillations associated with multilegged locomotion in biological sys-
+     tems (Venkataraman, 1994), and grammatical inference (Giles and Horne, 1994).
+          The NARX model is also referred to as the nonlinear autoregressive-moving aver-
+     age (NARMA) model, with “moving average” referring to the inputs.
+   3. Recurrent multilayer perceptrons are a special case of time-lagged recurrent neural net-
+     works (TLRNN).This generic class of recurrent networks admits the use of an arbitrary
+===== PDF PAGE 871 (book page 840) =====
+840   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+      pattern of connectivity between the nodes of a neural network; on the other hand, recurrent
+      multilayer perceptrons have a layered pattern of connectivity.TLRNNs offer the following
+      important characteristics (Lo, 1993):
+        (i)   They include conventional structures such as finite-duration impulse response (FIR).
+        (ii)  They have the built-in ability to account for strongly hidden states of nonlinear
+          dynamic systems.
+        (iii)  They are universal approximations of nonlinear dynamic systems.
+   4. Omlin and Giles (1996) show that any known finite-state automata can be mapped into
+      second-order recurrent networks, and the correct classification of temporal sequences of
+       finite length is guaranteed.
+   5. For a rigorous treatment of controllability and observability, see Zadeh and Desoer
+      (1963), Kailath (1980), and Sontag (1990).
+   6. The first work on neural networks and automata (actually, sequential machines and
+     automata implementations), also referenced as the first paper on finite-state automata,
+       artificial intelligence, and recurrent neural networks was the classic paper by McCulloch
+     and Pitts (1943).The recurrent network (with instantaneous feedback) in the second part
+      of this paper was interpreted as a finite-state automaton in Kleene (1956). Kleene’s paper
+     appeared in the book Automata Studies, edited by Shannon and McCarthy, (1956);
+      authors in this amazing book include Moore, Minsky, von Neumann, Uttley, McCarthy,
+     and Shannon, among others. Sometimes Kleene’s paper is cited as the first article on
+       finite-state machines (Perrin, 1990). Minsky (1967) discussed automata and neural net-
+     works in his book entitled Computation: Finite and Infinite Machines.
+           All of the early work on automata and neural networks was concerned with
+      synthesis—that is, how automata are built or designed into neural networks. Because most
+     automata (when implemented as sequential machines) require feedback, the neural
+     networks were necessarily recurrent ones. Note that the early work (with the exception of
+     Minsky) did not make a clear distinction between automata (directed, labeled, and acyclic
+      graphs) and sequential machines (logic and feedback delays) and was concerned mostly
+      with finite-state automata.There was little interest (with the exception of Minsky) in mov-
+      ing up the automata hierarchy to push down automata and Turing machines.
+           After the “Dark Ages” of neural networks, research on automata and neural
+     networks started again in the 1980s. This work could be broadly classified into three areas:
+      (1) learning automata; (2) automata synthesis, extraction, and refinement of knowledge; and
+      (3) representation.The first mention of automata and neural networks was in Jordan (1986).
+   7. A single-layer recurrent network using McCulloch–Pitts neurons cannot simulate any
+       finite-state machines (Goudreau et al., 1994), but Elman’s simple recurrent network can
+     (Kremer, 1995). Recurrent networks with only local feedback cannot represent all finite-
+      state machines (Frasconi and Gori, 1996; Giles et al., 1995; Kremer, 1996). In other words,
+      the use of global feedback is a necessary requirement for the simulation of finite-state
+     machines by neural networks.
+   8. The idea behind back propagation through time is that for every recurrent network, it is
+      possible to construct a feedforward network with identical behavior over a particular
+     time interval (Minsky and Papert, 1969). Back propagation through time was first
+      described in the Ph.D. dissertation of Werbos (1974); see also Werbos (1990).The
+      algorithm was rediscovered independently by Rumelhart et al. (1986b).A variant of the
+      back-propagation-through-time algorithm is described in Williams and Peng (1990). For a
+      review of the algorithm and related issues, see Williams and Zipser (1995).
+   9. The real-time recurrent learning algorithm was described in the neural network literature
+      for the first time by Williams and Zipser (1989). Its origin may be traced to an earlier
+===== PDF PAGE 872 (book page 841) =====
+                                                   Notes and References   841
+
+
+    paper by McBride and Narendra (1965) on system identification for tuning the parame-
+     ters of an arbitrary dynamic system.
+        The derivation given in Williams and Zipser is for a single layer of fully recurrent
+    neurons. It has since been extended to more general architectures; see, for example,
+    Kechriotis et al. (1994) and Puskorius and Feldkamp (1994).
+10. Schraudolph (2002) describes an algorithm called the stochastic meta-descent (SMD) algo-
+     rithm, in which the notion of calculating the exact Hessian is abandoned in favor of an itera-
+     tive approximation. In particular, a special curvature matrix–vector product is introduced to
+     iteratively approximate second-order gradient methods such as the Gauss–Newton and
+    Levenberg–Marquardt methods, resulting in improved stability and performance.
+11.  Singhal and Wu (1989) were perhaps the first to demonstrate the improved mapping perfor-
+   mance of a supervised neural network using the extended Kalman filter. Unfortunately, the
+     training algorithm described therein is limited by its computational complexity.To overcome
+     this limitation, Kollias and Anastassiou (1989) and Shah and Palmieri (1990) tried to simplify
+    the application of extended Kalman filtering by partitioning the global problem into a num-
+    ber of subproblems, each of which addresses a single neuron. However, the treatment of each
+    neuron as an identification problem does not rigorously adhere to Kalman filter theory. More-
+     over, such an approach may lead to unstable behavior during training and may result in solu-
+     tions that are inferior to those obtained by other methods (Puskorius and Feldkamp, 1991).
+12. In Prokhorov (2006, 2007) and related papers, the sequential state-estimation algorithm
+    due to Nørgaard, Poulsen, and Ravn (2000) is referred to as the nprKF algorithm, where
+    “npr” is taken from the first letters in the names of the algorithm’s three co-authors. In
+     this chapter, we have expressed preferance for naming the algorithm as the central-difference
+   Kalman filter (CDKF), which is more descriptive of what the algorithm is based on.
+13. Consider a function of the variable x, denoted by f(x). Let fk denote the value of this
+    function for x = xk.The central difference is defined by
+
+
+
+                                                                            1                              fk +                        = fk+1 - fk     for every k                                                                            2
+
+    where the subscript on the left is the average of the two subscripts on the right. The fol-
+    lowing table illustrates how higher-order central differences can be formulated:
+
+                       x          f
+                           x0         f0
+
+                                                                 f1/2
+                           x1         f1                        2f1
+                                                                 f3/2                          2f3/2
+                           x2         f2                        2f2                         4f2
+                                                                 f5/2                          2f5/2
+                           x3         f3                        2f3
+
+                                                                 f7/2
+
+                           x4         f4
+
+    Note that elements of the table with the same subscript always lie on lines extending hori-
+     zontally, or centrally, into the table (Wylie and Barrett, 1982).
+14. The emergence of adaptive behavior in recurrent neural networks, exemplified by recurrent
+    multilayer perceptrons, was first discussed in Lo and Yu (1995). For additional references
+   on this phenomenon, see the overview paper by Prokhorov et al. (2002).
+===== PDF PAGE 873 (book page 842) =====
+       842   Chapter 15  Dynamically Driven Recurrent Networks
+
+PROBLEMS
+
+        State-space Model
+          15.1 Formulate the state-space equations for Elman’s simple recurrent network shown in
+                 Fig. 15.3.
+          15.2 Show that the recurrent multilayer perceptron of Fig. 15.4 can be represented by the state-
+              space model:
+
+                                                xn+1 = f(xn, un)
+                                                     yn = g(xn, un)
+
+            where un denotes the input, yn denotes the output, xn denotes the state, and f( , ) and
+               g( , ) denote vector-valued nonlinear functions.
+          15.3 Is it possible for a dynamic system to be controllable and unobservable, and vice versa—
+                that is to say, the system is uncontrollable and observable? Justify your answers.
+          15.4 Referring to the problem of local controllability discussed in Section 15.4, show that
+                  a. the state xn+q is a nested nonlinear function of its past value xn and the input vector uq,n
+                  of Eq. (15.24), and
+                 b. the Jacobian of xn+q with respect to uq,n, evaluated at the origin, is equal to the control-
+                      lability matrix Mc of Eq. (15.23).
+          15.5 Referring to the problem of local observability discussed in Section 15.4, show that the
+              Jacobian of the observation vector yq,n defined in Eq. (15.30) with respect to the state xn,
+              evaluated at the origin, is equal to the observability matrix Mo of Eq. (15.28).
+          15.6 The system equation of a nonlinear dynamic system is described by
+
+                                                xn+1 = f(xn, un)
+
+             where un is the input vector at time n and xn is the corresponding state of the system.The input
+               un appears in the system equation in a nonadditive manner. In this problem, we wish to
+              reformulate the process equation so that the input un appears additively. This is done by
+                writing
+
+                                                         x¿n+1 = fnew(x¿n) + u¿n
+
+              Formulate definitions for the vectors x n and u n and the function fnew( ).
+          15.7 Figure P15.7 presents two examples of recurrent network architectures using local feedback
+                at the neural level. The architectures shown in parts (a) and (b) of the figure are called
+                local activation feedback and local output feedback, respectively (Tsoi and Back, 1994).
+              Formulate state-space models for these two recurrent network architectures, and comment
+            on their controllability and observability.
+
+
+
+       Nonlinear Antoregressive with Exogenous Inputs (NARX) Model
+          15.8 Considering the NARX network of Fig. P15.8, do the following:
+                  a. Construct the state-space model equivalent of this single-input, single-output recurrent
+                 network.
+                 b. Repeat part (a) of the problem for the case when the network of Fig. P15.8 is expanded
+                  to embody two inputs and single output.
+===== PDF PAGE 874 (book page 843) =====
+                                                            Problems   843
+
+
+                                        Model of neuron
+
+                                                  Bias
+
+
+           Input
+            un            Linear
+                                                  •                        dynamic                          Σ            w( )        Output                                                  •                                                                                   yn                                                  •                          system                    xn
+                                                                Activation
+                                                                  function
+
+
+                                (a) Local activation feedback architecture
+
+
+                                        Model of neuron
+
+                                                  Bias
+
+
+           Input
+            un            Linear
+                        dynamic       ••      Σ            w( )        Output                                                                                   yn                    xn      system        •
+                                                               Activation
+                                                                  function
+
+
+                                (b) Local output feedback architecture
+
+                                 FIGURE P15.7
+
+
+Input
+ un
+
+                z  1
+
+
+             un  1
+
+
+                z  1
+                                                                      yn  1                                                                                Output
+                                                                        z  1
+                                                                                              yn             un  2
+                                                        Output
+                                                         neuron              Bias
+
+              yn  2
+
+
+                z  1
+
+
+              yn  1                         Hidden
+                                            neurons
+
+                z  1
+
+
+                yn
+               FIGURE P15.8 NARX network with q = 3 hidden neurons.
+===== PDF PAGE 875 (book page 844) =====
+844   Chapter 15  Dynamically Driven Recurrent Networks
+
+             Bias
+
+
+            Input
+              un
+
+
+
+
+
+                                                                                Output
+                                                                                             yn  1
+
+
+
+
+                                 z  1
+
+
+                                 z  1
+
+
+                                 z  1
+
+
+                                 z  1
+
+
+                                    FIGURE P15.9
+
+
+ 15.9 Construct the NARX equivalent for the fully recurrent network shown in Fig. P15.9.
+15.10 Any state-space model can be represented by a NARX model.What about the other way
+      around? Can any NARX model be represented by a state-space model of the form described
+       in Section 15.2? Justify your answer.
+
+Back Propagation Through Time
+15.11 Unfold the temporal behavior of the state-space model shown in Fig. 15.3.
+15.12 The truncated BPTT(h) algorithm may be viewed as an approximation to the epochwise
+    BPTT algorithm.The approximation can be improved by incorporating aspects of epochwise
+    BPTT into the truncated BPTT(h) algorithm. Specifically, we may let the network go
+      through h additional steps before performing the next BPTT computation, where h    h.
+     The important feature of this hybrid form of back propagation through time is that the
+      next backward pass is not performed until time step n + h . In the intervening time, past val-
+      ues of the network input, network state, and desired responses are stored in a buffer, but
+     no processing is performed on them. Formulate the local gradient for neuron j in this hybrid
+      algorithm.
+
+Real-Time Recurrent Learning Algorithm
+15.13 The dynamics of a teacher-forced recurrent network during training are described in
+      the following manner:
+
+                                                          ui,n     if i  a
+
+                                                               i,n                        =    di,n     if i   c                                          •
+                                                          yi,n     if i  b - c
+===== PDF PAGE 876 (book page 845) =====
+                                                               Problems   845
+
+     where a denotes the set of indices i for which   i is an external input,b denotes the set of indices
+          i for which   i is the output of a neuron,and c denotes the set of output neurons that are visible.
+       a. Show that for this scheme, the partial derivative 0yj,n+1 0wkl,n is given by
+                                    0yj,n+1                                0yi,n
+                        =   ¿(vj,n)                                            +   kj  l,n                                                                                       b                                    0wkl,n                                                      a i                     ab-c wji,n a 0wkl,n b
+
+       b. Derive the training algorithm for a teacher-forced recurrent network.
+
+Nonlinear Sequential State Estimators
+15.14 Describe how the DEKF algorithm can be used to train the simple recurrent network shown
+       in Fig. 15.3 You may also invoke the BPTT algorithm for this training.
+15.15 Table 15.2 presents a summary of the EKF algorithm for the supervised training of an
+     RMLP.Using the square-root filtering theory described in Chapter 14,formulate the square-
+      root modification of this algorithm.
+15.16 The sampling–importance-resampling (SIR) particle filter was described in Chapter 14.
+      This filter is derivative free;it would therefore be tempting to suggest its use as an alternative
+      to the EKF algorithm for supervised training of a recurrent multilayer perceptron. Discuss
+      the possible difficulty of such an approach.
+
+Computer Experiment
+15.17 In this problem, we continue with the computer experiment described in Problem 6.25
+     on support vector machines,page 312.Specifically,we address a difficult pattern-classification
+      experiment involving the tightly fisted multicircular structure of Fig. P6.25 reproduced here
+      as Fig. P15.18 for convenience of presentation.This time however, we study the supervised
+
+                                                      y
+
+
+
+
+
+                                                                               x
+
+
+
+
+
+                                                             d3
+                                                               d2
+                                                                   d1
+                  FIGURE P15.17  Diameters of the three circles: d1 = 3, d2 = 6, d3 = 9.
+===== PDF PAGE 877 (book page 846) =====
+846   Chapter 15  Dynamically Driven Recurrent Networks
+
+
+      training of a multilayer perceptron, based on the extended Kalman filtering algorithm,
+      along the lines described in Section 15.10.
+           For the multilayer perceptron, use the following structure:
+      • Two hidden layers, with four neurons in the first hidden layer and three in the second
+         hidden layer; the activation function  (v) = tanh(v) is to be used for all the hidden
+          neurons.
+      • Linear output layer.
+     To perform the pattern classification, generate 100 epochs with each one consisting of 200
+     randomly distributed training examples and an equal size of test data for the two regions
+      of Fig. P15.17. Hence, do the following:
+
+          1. For a varying number of epochs, construct the decision boundary computed by the
+       EKF algorithm so as to determine the “best” classification performance.
+          2. For the classification performance considered to be the “best,” determine the mis-
+            classification error.
+
+       Finally, compare the results of your findings for the EKF algorithm against the corre-
+      sponding results obtained for the support vector machine in Problem 6.25.

@@ -1,0 +1,17 @@
+{
+  "fig-9-1.png": "FIGURE 9.1\nTwo self-organized\nfeature maps.",
+  "fig-9-2.png": "FIGURE 9.2\nTwo-dimensional lattice of neurons, illustrated for a three-dimensional input\nand four-by-four dimensional output (all shown in red).",
+  "fig-9-3.png": "FIGURE 9.3\nGaussian\nneighborhood function.",
+  "fig-9-4.png": "FIGURE 9.4\nIllustration of\nthe relationship between\nfeature map ) and weight\nvector wi of winning neuron i.",
+  "fig-9-5.png": "FIGURE 9.5\nEncoder–decoder\nmodel for describing Property 1\nof the SOM model.",
+  "fig-9-6.png": "FIGURE 9.6\nNoisy encoder–\ndecoder model.",
+  "fig-9-7.png": "FIGURE 9.7\n(a) Two-dimensional\ndistribution produced by a linear\ninput–output mapping. (b) Two-\ndimensional distribution produced\nby a nonlinear input–output\nmapping.",
+  "fig-9-8.png": "FIGURE 9.8\n(a) Distribution of the input data. (b) Initial condition of the two-dimensional\nlattice. (c) Condition of the lattice at the end of the ordering phase. (d) Condition of the\nlattice at the end of the convergence phase. The times indicated under maps (b), (c), and (d)\nrepresent the numbers of iterations.",
+  "fig-9-9.png": "FIGURE 9.9\n(a) Distribution of the two-dimensional input data. (b) Initial condition of \nthe one-dimensional lattice. (c) Condition of the one-dimensional lattice at the end of the\nordering phase. (d) Condition of the lattice at the end of the convergence phase. The times\nincluded under maps (b), (c), and (d) represent the numbers of iterations.",
+  "fig-9-10.png": "FIGURE 9.10\nFeature map containing labeled neurons with strongest responses to their\nrespective inputs.",
+  "fig-9-11.png": "FIGURE 9.11\nSemantic map obtained through the use of simulated electrode penetration\nmapping.The map is divided into three regions, representing birds (white), peaceful species\n(grey), and hunters (red).",
+  "fig-9-12.png": "FIGURE 9.12\n(a) Single-stage\nvector quantizer with four-\ndimensional input. (b) Two-stage\nhierarchical vector quantizer using\ntwo-input vector quantizers. (From\nS.P. Luttrell, 1989a, British Crown\ncopyright.)",
+  "fig-9-13.png": "FIGURE 9.13\nTwo-stage encoding–decoding results, using the binary tree shown in red in Fig. 9.12,\nfor the compression of correlated Gaussian noise input. Correlation coefficient & = 0.85. (From\nS.P. Luttrell, 1989a, British Crown copyright.)",
+  "fig-9-14.png": "FIGURE 9.14\nTwo different sets of plots versus the distance r are shown in\nthe figure for unit variance and increasing dimensionality m = 1, 2, 3, ...:",
+  "fig-9-15.png": "FIGURE 9.15\nThe evolution of a 24-by-24 lattice\nover time, the values of which (in terms of the\nnumber of iterations) are given below each picture.\nLeft column: Evolution of the kernel weights. Right\ncolumn: Evolution of the kernel widths. Each box in\nthe figure outlines the result of a uniform input\ndistribution.The time given below each map\nrepresents the number of iterations. (This figure is\nreproduced with the permission of Dr. Marc Van\nHulle.)"
+}

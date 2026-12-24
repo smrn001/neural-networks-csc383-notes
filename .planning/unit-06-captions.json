@@ -1,0 +1,9 @@
+{
+  "fig-5-1.png": "FIGURE 5.1\nThree examples \nof -separable dichotomies of\ndifferent sets of five points in \ntwo dimensions: (a) linearly\nseparable dichotomy;\n(b) spherically separable\ndichotomy; (c) quadrically\nseparable dichotomy.",
+  "fig-5-2.png": "FIGURE 5.2\n(a) The four patterns of\nthe XOR problem; (b) decision-making\ndiagram.",
+  "fig-5-3.png": "FIGURE 5.3\nStructure of an RBF network, based on interpolation theory.",
+  "fig-5-4.png": "FIGURE 5.4\nStructure of a practical RBF network. Note that this network is similar in\nstructure to that of Fig. 5.3.The two networks are different, however, in that the size of the\nhidden layer in Fig. 5.4 is smaller than that in Fig. 5.3.",
+  "fig-5-5.png": "FIGURE 5.5\nRBF network trained with K-means and RLS algorithms for distance d \u0003 -5.\nThe MSE in part (a) of the figure stands for mean-square error.",
+  "fig-5-6.png": "FIGURE 5.6\nRBF network trained with K-means and RLS algorithms for distanced d \u000f -6.\nThe MSE in part (a) stands for mean-square error.",
+  "fig-5-7.png": "FIGURE 5.7\nIllustrating the notion of receptive field for two special \ncases: (a) one-dimensional, and (b) two-dimensional."
+}

@@ -1,0 +1,11 @@
+{
+  "fig-3-1.png": "FIGURE 3.1\n(a) Unknown dynamic \nsystem. (b) Signal-flow graph of\nadaptive model for the system; the\ngraph embodies a feedback loop set in\ncolor.",
+  "fig-3-2.png": "FIGURE 3.2\nTrajectory of the method of steepest descent in a two-dimensional space for\ntwo different values of learning-rate parameter: (a) small \u0006 (b) large \u0006.The coordinates\nw1 and w2 are elements of the weight vector w; they both lie in the w-plane.",
+  "fig-3-3.png": "FIGURE 3.3\nSignal-flow graph\nrepresentation of the LMS\nalgorithm.The graph embodies\nfeedback depicted in color.",
+  "fig-3-4.png": "FIGURE 3.4\nSignal-flow graph\nrepresentation of the Markov\nmodel described in Eq. (3.41); the\ngraph embodies feedback depicted\nin color.",
+  "fig-3-5.png": "FIGURE 3.5\nExperimental\nverification of the small-\nlearning-rate-parameter\ntheory of the LMS algorithm\napplied to an autoregressive\nprocess of order one.",
+  "fig-3-6.png": "Classification using LMS with distance \u000f 1, radius \u000f 10, and width \u000f 6\nFIGURE 3.6\nLMS classification\nwith distance 1, based on the\ndouble-moon configuration of\nFig. 1.8.",
+  "fig-3-7.png": "Classification using LMS with distance \u000f \u00034, radius \u000f 10, and width \u000f 6\nFIGURE 3.7\nLMS classification\nwith distance \u00034, based on the\ndouble-moon configuration of \nFig. 1.8.",
+  "fig-3-8.png": "FIGURE 3.8\nFormulation of the\noptimal Hq estimation problem.The\ngeneric estimation error at the\ntransfer operator’s output could be the\nweight-error vector, the explanational\nerror, etc.",
+  "fig-3-9.png": "FIGURE 3.9\nLearning-rate annealing\nschedules:The horizontal axis, printed in\ncolor, pertains to the standard LMS\nalgorithm."
+}

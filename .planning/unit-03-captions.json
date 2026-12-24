@@ -1,0 +1,7 @@
+{
+  "fig-2-1.png": "FIGURE 2.1\n(a) Unknown stationary stochastic environment. (b) Linear regression model\nof the environment.",
+  "fig-2-2.png": "FIGURE 2.2\nLeast Squares classification of the double-moon of Fig. 1.8 with distance d \u000f 1.",
+  "fig-2-3.png": "FIGURE 2.3\nLeast-squares classification of the double-moon of Fig. 1.8 with distance d \u000f -4.",
+  "fig-2-4.png": "FIGURE 2.4\n(a) Mathematical model of a stochastic environment, parameterized by the vector\nw. (b) Physical model of the environment, where \nis an estimate of the unknown parameter\nvector w.",
+  "fig-2-5.png": "FIGURE 2.5\nDecomposition of the natural measure \ndefined in\nEq. (2.46), into bias and variance terms for linear regression models."
+}

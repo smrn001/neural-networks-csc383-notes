@@ -1,0 +1,1149 @@
+
+
+===== PDF PAGE 78 (book page 47) =====
+ORGANIZATION OF THE CHAPTER
+The perceptron occupies a special place in the historical development of neural net-
+works: It was the first algorithmically described neural network. Its invention by
+Rosenblatt, a psychologist, inspired engineers, physicists, and mathematicians alike to
+devote their research  effort to different aspects of neural networks in the 1960s and
+the 1970s. Moreover, it is truly remarkable to find that the perceptron (in its basic form
+as described in this chapter) is as valid today as it was in 1958 when Rosenblatt’s paper
+on the perceptron was first published.
+The chapter is organized as follows:
+1. Section 1.1 expands on the formative years of neural networks, going back to the
+pioneering work of McCulloch and Pitts in 1943.
+2. Section 1.2 describes Rosenblatt’s perceptron in its most basic form. It is followed by
+Section 1.3 on the perceptron convergence theorem. This theorem proves conver-
+gence of the perceptron as a linearly separable pattern classifier in a finite number
+time-steps.
+3. Section 1.4 establishes the relationship between the perceptron and the Bayes clas-
+sifier for a Gaussian environment.
+4. The experiment presented in Section 1.5 demonstrates the pattern-classification
+capability of the perceptron.
+5. Section 1.6 generalizes the discussion by introducing the perceptron cost function,
+paving the way for deriving the batch version of the perceptron convergence
+algorithm.
+Section 1.7 provides a summary and discussion that conclude the chapter.
+1.1
+INTRODUCTION
+In the formative years of neural networks (1943–1958), several researchers stand out
+for their pioneering contributions:
+• McCulloch and Pitts (1943) for introducing the idea of neural networks as com-
+puting machines.
+47
+C H A P T E R 1
+Rosenblatt’s Perceptron
+
+
+===== PDF PAGE 79 (book page 48) =====
+• Hebb (1949) for postulating the first rule for self-organized learning.
+• Rosenblatt (1958) for proposing the perceptron as the first model for learning
+with a teacher (i.e., supervised learning).
+The idea of Hebbian learning will be discussed at some length in Chapter 8. In this
+chapter, we discuss Rosenblatt’s perceptron.
+The perceptron is the simplest form of a neural network used for the classifi-
+cation of patterns said to be linearly separable (i.e., patterns that lie on opposite
+sides of a hyperplane). Basically, it consists of a single neuron with adjustable synap-
+tic weights and bias. The algorithm used to adjust the free parameters of this neural
+network first appeared in a learning procedure developed by Rosenblatt (1958, 1962)
+for his perceptron brain model.1 Indeed, Rosenblatt proved that if the patterns (vec-
+tors) used to train the perceptron are drawn from two linearly separable classes,
+then the perceptron algorithm converges and positions the decision surface in the
+form of a hyperplane between the two classes. The proof of convergence of the al-
+gorithm is known as the perceptron convergence theorem.
+The perceptron built around a single neuron is limited to performing pattern
+classification with only two classes (hypotheses). By expanding the output (compu-
+tation) layer of the perceptron to include more than one neuron, we may corre-
+spondingly perform classification with more than two classes. However, the classes
+have to be linearly separable for the perceptron to work properly. The important
+point is that insofar as the basic theory of the perceptron as a pattern classifier is con-
+cerned, we need consider only the case of a single neuron.The extension of the the-
+ory to the case of more than one neuron is trivial.
+1.2
+PERCEPTRON
+Rosenblatt’s perceptron is built around a nonlinear neuron, namely, the McCulloch–Pitts
+model of a neuron. From the introductory chapter we recall that such a neural modeling
+consists of a linear combiner followed by a hard limiter (performing the signum func-
+tion), as depicted in Fig. 1.1. The summing node of the neural model computes a lin-
+ear combination of the inputs applied to its synapses,as well as incorporates an externally
+applied bias. The resulting sum, that is, the induced local field, is applied to a hard
+48
+Chapter 1
+Rosenblatt’s Perceptron
+Inputs
+Hard
+limiter
+Bias b
+x1
+x2
+xm
+wm
+w2
+w1
+w()
+v
+Output
+y
+•
+•
+•
+FIGURE 1.1
+Signal-flow
+graph of the perceptron.
+
+
+===== PDF PAGE 80 (book page 49) =====
+limiter. Accordingly, the neuron produces an output equal to 1 if the hard limiter
+input is positive, and -1 if it is negative.
+In the signal-flow graph model of Fig. 1.1, the synaptic weights of the perceptron
+are denoted by w1, w2, ..., wm. Correspondingly, the inputs applied to the perceptron are
+denoted by x1, x2, ..., xm. The externally applied bias is denoted by b. From the model,
+we find that the hard limiter input, or induced local field, of the neuron is
+(1.1)
+The goal of the perceptron is to correctly classify the set of externally applied stimuli x1,
+x2, ..., xm into one of two classes, c1 or c2. The decision rule for the classification is to as-
+sign the point represented by the inputs x1, x2, ..., xm to class c1if the perceptron output
+y is +1 and to class c2 if it is -1.
+To develop insight into the behavior of a pattern classifier, it is customary to plot
+a map of the decision regions in the m-dimensional signal space spanned by the m input
+variables x1, x2, ..., xm. In the simplest form of the perceptron, there are two decision re-
+gions separated by a hyperplane, which is defined by
+v = a
+m
+i=1
+wixi + b
+Section 1.3
+The Perceptron Convergence Theorem
+49
+x2
+x1
+0
+Class 2
+Decision boundary
+w1x1  w2x2  b  0
+Class 1
+FIGURE 1.2
+Illustration of the
+hyperplane (in this example, a
+straight line) as decision boundary
+for a two-dimensional, two-class
+pattern-classification problem.
+(1.2)
+This is illustrated in Fig. 1.2 for the case of two input variables x1 and x2, for which the
+decision boundary takes the form of a straight line. A point (x1, x2) that lies above the
+boundary line is assigned to class c1,and a point (x1, x2) that lies below the boundary line
+is assigned to class c2. Note also that the effect of the bias b is merely to shift the deci-
+sion boundary away from the origin.
+The synaptic weights w1,w2,...,wm of the perceptron can be adapted on an iteration-
+by-iteration basis. For the adaptation, we may use an error-correction rule known as the
+perceptron convergence algorithm, discussed next.
+a
+m
+i=1
+wixi + b = 0
+
+
+===== PDF PAGE 81 (book page 50) =====
+1.3
+THE PERCEPTRON CONVERGENCE THEOREM
+To derive the error-correction learning algorithm for the perceptron, we find it more
+convenient to work with the modified signal-flow graph model in Fig. 1.3. In this second
+model, which is equivalent to that of Fig. 1.1, the bias b(n) is treated as a synaptic weight
+driven by a fixed input equal to 1.We may thus define the (m  1)-by-1 input vector
+where n denotes the time-step in applying the algorithm. Correspondingly, we define
+the (m + 1)-by-1 weight vector as
+Accordingly, the linear combiner output is written in the compact form
+(1.3)
+where, in the first line, w0(n), corresponding to i  0, represents the bias b. For fixed n,
+the equation wTx = 0, plotted in an m-dimensional space (and for some prescribed bias)
+with coordinates x1, x2, ..., xm, defines a hyperplane as the decision surface between two
+different classes of inputs.
+For the perceptron to function properly, the two classes c1 and c2must be linearly
+separable. This, in turn, means that the patterns to be classified must be sufficiently sep-
+arated from each other to ensure that the decision surface consists of a hyperplane.This
+requirement is illustrated in Fig.1.4 for the case of a two-dimensional perceptron.In Fig.
+1.4a, the two classes c1 and c2 are sufficiently separated from each other for us to draw
+a hyperplane (in this case, a striaght line) as the decision boundary. If, however, the two
+classes c1 and c2 are allowed to move too close to each other, as in Fig. 1.4b, they be-
+come nonlinearly separable, a situation that is beyond the computing capability of the
+perceptron.
+Suppose then that the input variables of the perceptron originate from two lin-
+early separable classes. Let h1 be the subspace of training vectors x1(1), x1(2), ... that be-
+long to class c1, and let h2 be the subspace of training vectors x2(1), x2(2), ... that belong
+to class c2.The union of h1 and h2 is the complete space denoted by h. Given the sets
+= wT(n)x(n)
+v(n) = a
+m
+i=0
+wi(n)xi(n)
+w(n) = [b, w1(n), w2(n), ..., wm(n)]T
+x(n) = [+1, x1(n), x2(n), ..., xm(n)]T
+50
+Chapter 1
+Rosenblatt’s Perceptron
+Inputs
+Hard
+limiter
+Linear
+combiner
+Fixed
+input
+x1
+x2
+xm
+wm
+w2
+w1
+x0  1
+w0  b
+w()
+Output
+y
+v
+•
+•
+•
+FIGURE 1.3
+Equivalent signal-flow graph
+of the perceptron; dependence on time has
+been omitted for clarity.
+
+
+===== PDF PAGE 82 (book page 51) =====
+of vectors h1 and h2 to train the classifier, the training process involves the adjustment
+of the weight vector w in such a way that the two classes c1 and c2 are linearly separa-
+ble.That is, there exists a weight vector w such that we may state
+(1.4)
+In the second line of Eq. (1.4), we have arbitrarily chosen to say that the input vector x
+belongs to class c2 if wTx  0. Given the subsets of training vectors h1 and h2, the train-
+ing problem for the perceptron is then to find a weight vector w such that the two in-
+equalities of Eq. (1.4) are satisfied.
+The algorithm for adapting the weight vector of the elementary perceptron may
+now be formulated as follows:
+1. If the nth member of the training set, x(n), is correctly classified by the weight
+vector w(n) computed at the nth iteration of the algorithm, no correction is made to the
+weight vector of the perceptron in accordance with the rule:
+(1.5)
+2. Otherwise, the weight vector of the perceptron is updated in accordance with
+the rule
+(1.6)
+where the learning-rate parameter η(n) controls the adjustment applied to the weight vec-
+tor at iteration n.
+If (n)   > 0, where  is a constant independent of the iteration number n, then
+we have a fixed-increment adaptation rule for the perceptron.
+In the sequel, we first prove the convergence of a fixed-increment adaptation rule
+for which η  1. Clearly, the value of η is unimportant, so long as it is positive.A value
+w(n + 1) = w(n) + (n)x(n)   if wT(n)x(n)  0 and x(n) belongs to class c1
+w(n + 1) = w(n) - (n)x(n)   if wT(n)x(n) 7 0 and x(n) belongs to class c2
+w(n + 1) = w(n)   if wT(n)x(n)  0 and x(n) belongs to class c2
+w(n + 1) = w(n)   if wT(n)x(n) 7 0 and x(n) belongs to class c1
+wTx  0 for every input vector x belonging to class c2
+wTx 7 0 for every input vector x belonging to class c1
+Section 1.3
+The Perceptron Convergence Theorem
+51
+(a)
+(b)
+Decision
+Boundary
+Class 1
+Class 2
+Class 1
+Class 2
+FIGURE 1.4
+(a) A pair of linearly separable patterns. (b) A pair of non-linearly separable
+patterns.
+
+
+===== PDF PAGE 83 (book page 52) =====
+of 
+merely scales the pattern vectors without affecting their separability.The case
+of a variable η(n) is considered later.
+Proof of the perceptron convergence algorithm2 is presented for the initial condi-
+tion w(0)  0. Suppose that wT(n)x(n) < 0 for n  1, 2, ..., and the input vector x(n)
+belongs to the subset h1. That is, the perceptron incorrectly classifies the vectors x(1),
+x(2), ..., since the first condition of Eq. (1.4) is violated. Then, with the constant (n)
+ 1, we may use the second line of Eq. (1.6) to write
+(1.7)
+Given the initial condition w(0) = 0, we may iteratively solve this equation for w(n + 1),
+obtaining the result
+(1.8)
+Since the classes 
+and 
+are assumed to be linearly separable, there exists a solution
+wo for which wTx(n) > 0 for the vectors x(1), ..., x(n) belonging to the subset h1. For a
+fixed solution wo, we may then define a positive number  as
+(1.9)
+Hence, multiplying both sides of Eq. (1.8) by the row vector wT
+o, we get
+Accordingly, in light of the definition given in Eq. (1.9), we have
+(1.10)
+Next we make use of an inequality known as the Cauchy–Schwarz inequality. Given
+two vectors w0 and w(n + 1), the Cauchy–Schwarz inequality states that
+(1.11)
+where 
+denotes the Euclidean norm of the enclosed argument vector, and the inner
+@ @@ @
+@ @wo@ @ 2@ @ w(n + 1)@ @ 2  [wo
+Tw(n + 1)]2
+wT
+ow(n + 1)  n
+wT
+ow(n + 1) = wT
+ox(1) + wT
+ox(2) + p + wT
+ox(n)
+ =
+min
+x(n)h1
+wT
+ox(n)
+c2
+c1
+w(n + 1) = x(1) + x(2) + p + x(n)
+w(n + 1) = w(n) + x(n)  for x(n) belonging to class c1
+ Z 1
+52
+Chapter 1
+Rosenblatt’s Perceptron
+product wT
+ow(n + 1) is a scalar quantity.We now note from Eq. (1.10) that [wT
+ow(n  1)]2
+is equal to or greater than n22. From Eq. (1.11) we note that 
+is equal
+to or greater than [wT
+ow(n + 1)]2. It follows therefore that
+or, equivalently,
+(1.12)
+We next follow another development route.In particular,we rewrite Eq.(1.7) in the form
+(1.13)
+By taking the squared Euclidean norm of both sides of Eq. (1.13), we obtain
+(1.14)
+@ @w(k + 1)@ @ 2 = @ @w(k)@ @ 2 + @ @x(k)@ @ 2 + 2wT(k)x(k)
+w(k + 1) = w(k) + x(k)  for k = 1, ..., n and x(k)  h1
+@ @w(n + 1)@ @ 2  n22
+@ @wo@ @ 2
+@ @wo@ @ 2@ @w(n + 1)@ @ 2  n22
+@ @wo@ @ 2@ @w(n + 1)@ @ 2
+
+
+===== PDF PAGE 84 (book page 53) =====
+But, wT(k)x(k)  0.We therefore deduce from Eq. (1.14) that
+or, equivalently,
+(1.15)
+Adding these inequalities for k = 1, ..., n, and invoking the assumed initial condition
+w(0) = 0, we get the inequality
+(1.16)
+where  is a positive number defined by
+(1.17)
+Equation (1.16) states that the squared Euclidean norm of the weight vector w(n  1)
+grows at most linearly with the number of iterations n.
+The second result of Eq. (1.16) is clearly in conflict with the earlier result of
+Eq. (1.12) for sufficiently large values of n. Indeed, we can state that n cannot be larger
+than some value nmax for which Eqs. (1.12) and (1.16) are both satisfied with the equality
+sign.That is, nmax is the solution of the equation
+Solving for nmax, given a solution vector wo, we find that
+(1.18)
+We have thus proved that for η(n) = 1 for all n and w(0) = 0, and given that a solution
+vector wo exists, the rule for adapting the synaptic weights of the perceptron must ter-
+minate after at most nmax interations. Surprisingly, this statement, proved for hypothe-
+sis h1, also holds for huypothesis h2. Note however,
+We may now state the fixed-increment covergence theorem for the perceptron as
+follows (Rosenblatt, 1962):
+Let the subsets of training vectors h1 and h2 be linearly separable. Let the inputs presented
+to the perceptron originate from these two subsets. The perceptron converges after some
+no iterations, in the sense that
+is a solution vector for n0  nmax.
+Consider next the absolute error-correction procedure for the adaptation of a single-
+layer perceptron, for which (n) is variable. In particular, let (n) be the smallest integer
+for which the condition
+(n)xT(n)x(n) 7 @wT(n)x(n)@
+w(no) = w(no + 1) = w(no + 2) = p
+nmax =
+@ @wo@ @ 2
+2
+n2
+max2
+@ @wo@ @ 2 = nmax
+ =
+max
+x(k)h1 @ @x(k)@ @ 2
+ n
+@ @w(n + 1)@ @ 2  a
+n
+k=1
+@ @x(k)@ @ 2
+@ @w(k + 1)@ @ 2 - @ @w(k)@ @ 2  @ @x(k)@ @ 2,  k = 1, ..., n
+@ @w(k + 1)@ @ 2  @ @w(k)@ @ 2 + @ @x(k)@ @ 2
+Section 1.3
+The Perceptron Convergence Theorem
+53
+
+
+===== PDF PAGE 85 (book page 54) =====
+holds.With this procedure we find that if the inner product wT(n)x(n) at iteration n has
+an incorrect sign, then wT(n + 1)x(n) at iteration n + 1 would have the correct sign.This
+suggests that if wT(n)x(n) has an incorrect sign, at iteration n, we may modify the train-
+ing sequence at iteration n + 1 by setting x(n + 1) = x(n). In other words, each pattern is
+presented repeatedly to the perceptron until that pattern is classified correctly.
+Note also that the use of an initial value w(0) different from the null condition
+merely results in a decrease or increase in the number of iterations required to converge,
+depending on how w(0) relates to the solution wo. Regardless of the value assigned to
+w(0), the perceptron is assured of convergence.
+In Table 1.1, we present a summary of the perceptron convergence algorithm
+(Lippmann, 1987). The symbol sgn(?), used in step 3 of the table for computing the
+actual response of the perceptron, stands for the signum function:
+(1.19)
+We may thus express the quantized response y(n) of the perceptron in the compact form
+(1.20)
+Notice that the input vector x(n) is an (m + 1)-by-1 vector whose first element is fixed
+at +1 throughout the computation. Correspondingly, the weight vector w(n) is an
+y(n) = sgn[wT(n)x(n)]
+sgn(v) = e+1   if v 7 0
+-1   if v 6 0
+54
+Chapter 1
+Rosenblatt’s Perceptron
+TABLE 1.1
+Summary of the Perceptron Convergence Algorithm
+Variables and Parameters:
+x(n) = (m + 1)-by-1 input vector
+= [+1, x1(n), x2(n), ..., xm(n)]T
+w(n) = (m + 1)-by-1 weight vector
+= [b, w1(n), w2(n), ..., wm(n)]T
+b = bias
+y(n) = actual response (quantized)
+d(n) = desired response
+ = learning-rate parameter, a positive constant less than unity
+1. Initialization. Set w(0) = 0. Then perform the following computations for time-step n = 1, 2, ....
+2. Activation. At time-step n, activate the perceptron by applying continuous-valued input vector x(n) and desired
+response d(n).
+3. Computation of Actual Response. Compute the actual response of the perceptron as
+where sgn(·) is the signum function.
+4. Adaptation of Weight Vector. Update the weight vector of the perceptron to obtain
+where
+5. Continuation. Increment time step n by one and go back to step 2.
+d(n) = e+1 if x(n) belongs to class c1
+-1 if x(n) belongs to class c2
+w(n + 1) = w(n) + [d(n) - y(n)]x(n)
+y(n) = sgn[wT(n)x(n)]
+
+
+===== PDF PAGE 86 (book page 55) =====
+(m + 1)-by-1 vector whose first element equals the bias b.One other important point to note
+in Table 1.1 is that we have introduced a quantized desired response d(n), defined by
+(1.21)
+Thus, the adaptation of the weight vector w(n) is summed up nicely in the form of the
+error-correction learning rule
+(1.22)
+where  is the learning-rate parameter and the difference d(n) - y(n) plays the role of
+an error signal. The learning-rate parameter is a positive constant limited to the range
+0 <   1.When assigning a value to it inside this range, we must keep in mind two con-
+flicting requirements (Lippmann, 1987):
+• averaging of past inputs to provide stable weight estimates, which requires a
+small ;
+• fast adaptation with respect to real changes in the underlying distributions of the
+process responsible for the generation of the input vector x, which requires a large .
+1.4
+RELATION BETWEEN THE PERCEPTRON AND BAYES CLASSIFIER
+FOR A GAUSSIAN ENVIRONMENT
+The perceptron bears a certain relationship to a classical pattern classifier known as the
+Bayes classifier. When the environment is Gaussian, the Bayes classifier reduces to a
+linear classifier.This is the same form taken by the perceptron. However, the linear na-
+ture of the perceptron is not contingent on the assumption of Gaussianity. In this sec-
+tion, we study this relationship and thereby develop further insight into the operation
+of the perceptron.We begin the discussion with a brief review of the Bayes classifier.
+Bayes Classifier
+In the Bayes classifier, or Bayes hypothesis testing procedure, we minimize the average
+risk, denoted by r. For a two-class problem, represented by classes c1 and c2, the av-
+erage risk is defined by Van Trees (1968) as
+(1.23)
+where the various terms are defined as follows:
+ prior probability that the observation vector x (representing a realiza-
+tion of the random vector X) corresponds to an object in class C1, with
+i  1, 2, and p1 + p2 = 1
+pi
++ c21p1 3h2
+pX(x@c1)dx + c12p2 3h1
+pX(x@c2)dx
+r = c11p1 3h1
+pX(x@c1)dx + c22p2 3h2
+pX(x@c2)dx
+w(n + 1) = w(n) + [d(n) - y(n)]x(n)
+d(n) = e+1    if x(n) belongs to class c1
+-1    if x(n) belongs to class c2
+Section 1.4
+Relation Between the Perceptron and Bayes Classifier 
+55
+
+
+===== PDF PAGE 87 (book page 56) =====
+ cost of deciding in favor of class ci represented by subspace hi when
+class cj is true (i.e., observation vector x corresponds to an object in
+class C1), with i, j  1, 2
+ conditional probability density function of the random vector X,given that
+the observation vector x corresponds to an object in class C1, with i  1, 2.
+The first two terms on the right-hand side of Eq. (1.23) represent correct decisions
+(i.e., correct classifications), whereas the last two terms represent incorrect decisions
+(i.e., misclassifications). Each decision is weighted by the product of two factors: the
+cost involved in making the decision and the relative frequency (i.e., prior probability)
+with which it occurs.
+The intention is to determine a strategy for the minimum average risk. Because we
+require that a decision be made, each observation vector x must be assigned in the over-
+all observation space 
+to either 
+or 
+.Thus,
+(1.24)
+Accordingly, we may rewrite Eq. (1.23) in the equivalent form
+(1.25)
+where c11 < c21 and c22 < c12.We now observe the fact that
+(1.26)
+Hence, Eq. (1.25) reduces to
+(1.27)
+The first two terms on the right-hand side of Eq.(1.27) represent a fixed cost. Since
+the requirement is to minimize the average risk 
+, we may therefore deduce the fol-
+lowing strategy from Eq.(1.27) for optimum classification:
+1. All values of the observation vector x for which the integrand (i.e., the ex-
+pression inside the square brackets) is negative should be assigned to subset 
+(i.e., class 
+), for the integral would then make a negative contribution to the
+risk 
+.
+2. All values of the observation vector x for which the integrand is positive should be
+excluded from subset 
+(i.e., assigned to class 
+), for the integral would then
+make a positive contribution to the risk 
+.
+3. Values of x for which the integrand is zero have no effect on the average risk 
+and
+may be assingned arbitrarily. We shall assume that these points are assigned to
+subset 
+(i.e., class 
+).
+c2
+x2
+r
+r
+c2
+x1
+r
+c1
+x1
+r
++
+3x1
+[p2(c12 - c22) pX(xc2) - p1(c21 - c11) pX(xc1)]dx
+r = c21p1 + c22p2
+3x
+pX(xc1)dx =
+3x
+pX(xc2)dx = 1
++ c21p1 3x-x1
+pX(xc1)x + c12p2 3x1
+pX(xc2)dx
+r = c11p1 3x1
+pX(xc1)dx + c22p2 3x-x1
+pX(xc2)dx
+x = x1 + x2
+x2
+x1
+x
+pX(xci)
+cij
+56
+Chapter 1
+Rosenblatt’s Perceptron
+
+
+===== PDF PAGE 88 (book page 57) =====
+On this basis, we may now formulate the Bayes classifier as follows:
+If the condition
+holds, assign the observation vector x to subspace 
+(i.e., class 
+). Otherwise assign x to
+(i.e., class 
+).
+To simplify matters, define
+(1.28)
+and
+(1.29)
+The quantity 
+,the ratio of two conditional probability density functions,is called the
+likelihood ratio. The quantity is called the threshold of the test. Note that both 
+and are always positive. In terms of these two quantities, we may now reformulate the
+Bayes classifier by stating the following
+If, for an observation vector x, the likelihood ratio 
+is greater than the threshold , assign
+x to class 
+. Otherwise, assign it to class 
+.
+Figure 1.5a depicts a block-diagram representation of the Bayes classifier. The
+important points in this block diagram are twofold:
+1. The data processing involved in designing the Bayes classifier is confined entirely
+to the computation of the likelihood ratio 
+.
+¶(x)
+c2
+c1
+
+¶(x)
+
+¶(x)
+
+¶(x)
+ =
+p2(c12 - c22)
+p1(c21 - c11)
+¶(x) =
+pX(xc1)
+pX(xc2)
+c2
+x2
+c1
+x1
+p1(c21 - c11) pX(xc1) 7 p2(c12 - c22) pX(xc2)
+Section 1.4
+Relation Between the Perceptron and Bayes Classifier 
+57
+FIGURE 1.5
+Two equivalent implementations of the Bayes classifier: (a) Likelihood ratio
+test, (b) Log-likelihood ratio test.
+Assign x to class 1
+if Λ(x)  Ô.
+Otherwise, assign
+it to class 2.
+Comparator
+Likelihood
+ratio
+computer
+Λ(x)
+(a)
+(b)
+x
+Input vector
+Input vector
+
+Assign x to class 1
+if logΛ(x)  logÔ.
+Otherwise, assign
+it to class 2.
+Comparator
+Log-likelihood
+ratio
+computer
+logΛ(x)
+x
+logÔ
+
+
+===== PDF PAGE 89 (book page 58) =====
+2. This computation is completely invariant to the values assigned to the prior prob-
+abilities and costs involved in the decision-making process.These quantities merely
+affect the value of the threshold .
+From a computational point of view, we find it more convenient to work with
+the logarithm of the likelihood ratio rather than the likelihood ratio itself. We are
+permitted to do this for two reasons. First, the logarithm is a monotonic function.
+Second, the likelihood ratio 
+and threshold 
+are both positive. Therefore, the
+Bayes classifier may be implemented in the equivalent form shown in Fig. 1.5b. For
+obvious reasons, the test embodied in this latter figure is called the log-likelihood
+ratio test.
+Bayes Classifier for a Gaussian Distribution
+Consider now the special case of a two-class problem, for which the underlying distrib-
+ution is Gaussian. The random vector X has a mean value that depends on whether it
+belongs to class 
+or class 
+, but the covariance matrix of X is the same for both classes.
+That is to say,
+The covariance matrix C is nondiagonal, which means that the samples drawn from
+classes 
+and 
+are correlated. It is assumed that C is nonsingular, so that its inverse
+matrix C1 exists.
+With this background, we may express the conditional probability density function
+of X as the multivariate Gaussian distribution
+(1.30)
+where m is the dimensionality of the observation vector x.
+We further assume the following:
+1. The two classes 
+and 
+are equiprobable:
+(1.31)
+2. Misclassifications carry the same cost, and no cost is incurred on correct classifi-
+cations:
+(1.32)
+We now have the information we need to design the Bayes classifier for the two-
+class problem. Specifically, by substituting Eq. (1.30) into (1.28) and taking the natural
+logarithm, we get (after simplifications)
+c21 = c12 
+and 
+c11 = c22 = 0
+p1 = p2 = 1
+2
+c2
+c1
+pX(xci) =
+1
+(2)m2(det(C))12 exp a - 1
+2 (x - i)T C-1(x - i) b, i = 1, 2
+c2
+c1
+[(X - 2)(X - 2)T] = C
+Class c2: [X] = 2
+[(X - 1)(X - 1)T] = C
+Class c1: [X] = 1
+c2
+c1
+
+¶(x)
+
+58
+Chapter 1
+Rosenblatt’s Perceptron
+
+
+===== PDF PAGE 90 (book page 59) =====
+(1.33)
+By substituting Eqs. (1.31) and (1.32) into Eq. (1.29) and taking the natural logarithm,
+we get
+(1.34)
+Equations (1.33) and (1.34) state that the Bayes classifier for the problem at hand is a
+linear classifier, as described by the relation
+(1.35)
+where
+(1.36)
+(1.37)
+(1.38)
+More specifically, the classifier consists of a linear combiner with weight vector w and
+bias b, as shown in Fig. 1.6.
+On the basis of Eq. (1.35), we may now describe the log-likelihood ratio test for
+our two-class problem as follows:
+If the output y of the linear combiner (including the bias b) is positive, assign the observation
+vector x to class 
+. Otherwise, assign it to class 
+.
+The operation of the Bayes classifier for the Gaussian environment described
+herein is analogous to that of the perceptron in that they are both linear classifiers; see
+Eqs. (1.1) and (1.35). There are, however, some subtle and important differences be-
+tween them, which should be carefully examined (Lippmann, 1987):
+• The perceptron operates on the premise that the patterns to be classified are
+linearly separable. The Gaussian distributions of the two patterns assumed in the
+derivation of the Bayes classifier certainly do overlap each other and are there-
+fore not separable.The extent of the overlap is determined by the mean vectors
+c2
+c1
+b = 1
+2 (2
+TC-12 - 1
+TC-11)
+ w = C -1(1 - 2)
+y = log¶(x)
+y = wTx + b
+log = 0
+= (1 - 2)TC-1x + 1
+2 (T
+2C-12 - 1
+TC-11)
+ log¶(x) = - 1
+2 (x - 1)TC-1(x - 1) + 1
+2 (x - 2)TC-1(x - 2)
+Section 1.4
+Relation Between the Perceptron and Bayes Classifier 
+59
+FIGURE 1.6
+Signal-flow
+graph of Gaussian classifier.
+x
+Bias b
+x1
+x2
+xm
+wm
+w2
+w1
+Output
+y
+•
+•
+•
+
+
+===== PDF PAGE 91 (book page 60) =====
+1 and 2 and the covariance matrix C. The nature of this overlap is illustrat-
+ed in Fig. 1.7 for the special case of a scalar random variable (i.e., dimension-
+ality m = 1). When the inputs are nonseparable and their distributions overlap
+as illustrated, the perceptron convergence algorithm develops a problem be-
+cause decision boundaries between the different classes may oscillate contin-
+uously.
+• The Bayes classifier minimizes the probability of classification error. This mini-
+mization is independent of the overlap between the underlying Gaussian distrib-
+utions of the two classes. For example, in the special case illustrated in Fig. 1.7, the
+Bayes classifier always positions the decision boundary at the point where the
+Gaussian distributions for the two classes 
+and 
+cross each other.
+• The perceptron convergence algorithm is nonparametric in the sense that it makes
+no assumptions concerning the form of the underlying distributions. It operates
+by concentrating on errors that occur where the distributions overlap. It may
+therefore work well when the inputs are generated by nonlinear physical mech-
+anisms and when their distributions are heavily skewed and non-Gaussian. In
+contrast, the Bayes classifier is parametric; its derivation is contingent on the as-
+sumption that the underlying distributions be Gaussian, which may limit its area
+of application.
+• The perceptron convergence algorithm is both adaptive and simple to imple-
+ment; its storage requirement is confined to the set of synaptic weights and bias.
+On the other hand, the design of the Bayes classifier is fixed; it can be made adap-
+tive, but at the expense of increased storage requirements and more complex
+computations.
+1.5
+COMPUTER EXPERIMENT: PATTERN CLASSIFICATION
+The objective of this computer experiment is twofold:
+(i) to lay down the specifications of a double-moon classification problem that will
+serve as the basis of a prototype for the part of the book that deals with pattern-
+classification experiments;
+c2
+c1
+60
+Chapter 1
+Rosenblatt’s Perceptron
+0
+μ2
+μ1
+Class
+2
+Class
+1
+pX(x|1)
+pX(x|2)
+Decision
+boundary
+x
+FIGURE 1.7
+Two overlapping,
+one-dimensional Gaussian
+distributions.
+
+
+===== PDF PAGE 92 (book page 61) =====
+(ii) to demonstrate the capability of Rosenblatt’s perceptron algorithm to correctly
+classify linearly separable patterns and to show its breakdown when the condition
+of linear separability is violated.
+Specifications of the Classification Problem
+Figure 1.8 shows a pair of “moons” facing each other in an asymmetrically arranged
+manner.The moon labeled “Region A” is positioned symmetrically with respect to the 
+y-axis, whereas the moon labeled “Region B” is displaced to the right of the y-axis by
+an amount equal to the radius r and below the x-axis by the distance d. The two moons
+have identical parameters:
+The vertical distance d separating the two moons is adjustable; it is measured with re-
+spect to the x-axis, as indicated in Fig. 1.8:
+• Increasingly positive values of d signify increased separation between the two moons;
+• increasingly negative values of d signify the two moons’ coming closer to each other.
+The training sample t consists of 1,000 pairs of data points, with each pair consisting of
+one point picked from region A and another point picked from region B, both randomly.
+The test sample consists of 2,000 pairs of data points, again picked in a random manner.
+ width of each moon, w = 6
+ radius of each moon, r = 10
+Section 1.5
+Computer Experiment: Pattern Classification
+61
+x
+y
+Region B
+Region A
+w
+d
+r
+FIGURE 1.8
+The double-moon classification problem.
+
+
+===== PDF PAGE 93 (book page 62) =====
+The Experiment
+The perceptron parameters picked for the experiment were as follows:
+The learning-rate parameter η was varied linearly from 10-1 down to 10-5.
+The weights were initially all set at zero.
+Figure 1.9 presents the results of the experiment for d = 1, which corresponds to
+perfect linear separability. Part (a) of the figure presents the learning curve, where the
+mean-square error (MSE) is plotted versus the number of epochs; the figure shows con-
+vergence of the algorithm in three iterations. Part (b) of the figure shows the decision
+boundary computed through training of the perceptron algorithm, demonstrating per-
+fect separability of all 2,000 test points.
+In Fig. 1.10, the separation between the two moons was set at d = -4, a condition
+that violates linear separability. Part (a) of the figure displays the learning curve where
+the perceptron algorithm is now found to fluctuate continuously, indicating breakdown
+of the algorithm. This result is confirmed in part (b) of the figure, where the decision
+boundary (computed through training) intersects both moons, with a classification error
+rate of (186/2000)  100% = 9.3%.
+1.6
+THE BATCH PERCEPTRON ALGORITHM
+The derivation of the perceptron convergence algorithm summarized in Table 1.1 was
+presented without reference to a cost function. Moreover, the derivation focused on a
+single-sample correction. In this section, we will do two things:
+1. introduce the generalized form of a perceptron cost function;
+2. use the cost function to formulate a batch version of the perceptron convergence
+algorithm.
+The cost function we have in mind is a function that permits the application of a
+gradient search. Specifically, we define the perceptron cost function as
+(1.39)
+where 
+is the set of samples x misclassified by a perceptron using w as its weight vec-
+tor (Duda et al., 2001). If all the samples are classified correctly, then the set 
+is empty,
+in which case the cost function (w) is zero.In any event,the nice feature of the cost func-
+tion (w) is that it is differentiable with respect to the weight vector w. Thus, differenti-
+ating (w) with respect to w yields the gradient vector
+(1.40)
+§J(w) =
+a
+x(n)Hx
+(-x(n)d(n))
+J
+J
+J
+x
+x
+J(w) =
+a
+x(n)Hx
+(-wTx(n)d(n))
+ = 50; see Eq. (1.17)
+size of the input layer = 2
+62
+Chapter 1
+Rosenblatt’s Perceptron
+
+
+===== PDF PAGE 94 (book page 63) =====
+Section 1.6
+The Batch Perceptron Algorithm
+63
+0
+10
+30
+40
+20
+50
+0
+0.01
+0.02
+0.03
+0.04
+0.05
+0.06
+MSE
+Number of epochs
+(a) learning curve
+10
+10
+5
+0
+5
+10
+15
+20
+5
+10
+5
+0
+y
+x
+(b) testing result
+Classification using perceptron with distance  1, radius  10, and width  6
+FIGURE 1.9
+Perceptron with the double-moon set at distance d  1.
+
+
+===== PDF PAGE 95 (book page 64) =====
+64
+Chapter 1
+Rosenblatt’s Perceptron
+0
+10
+30
+40
+20
+50
+0.48
+0.46
+0.5
+0.52
+0.56
+0.54
+0.58
+0.6
+MSE
+Number of epochs
+(a) learning curve
+8
+6
+4
+10
+5
+0
+5
+10
+15
+20
+2
+10
+12
+6
+8
+0
+2
+4
+y
+x
+(b) testing result
+Classification using perceptron with distance  4, radius  10, and width  6
+FIGURE 1.10
+Perceptron with the double-moon set at distance d  4.
+
+
+===== PDF PAGE 96 (book page 65) =====
+where the gradient operator
+(1.41)
+In the method of steepest descent, the adjustment to the weight vector w at each time-
+step of the algorithm is applied in a direction opposite to the gradient vector 
+.
+Accordingly, the algorithm takes the form
+(1.42)
+which includes the single-sample correction version of the perceptron convergence algo-
+rithm as a special case. Moreover, Eq. (1.42) embodies the batch perceptron algorithm for
+computing the weight vector,given the sample set x(1),x(2),....In particular,the adjustment
+applied to the weight vector at time-step n + 1 is defined by the sum of all the samples mis-
+classified by the weight vector w(n), with the sum being scaled by the learning-rate para-
+meter η(n).The algorithm is said to be of the “batch”kind because at each time-step of the
+algorithm, a batch of misclassified samples is used to compute the adjustment.
+1.7
+SUMMARY AND DISCUSSION
+The perceptron is a single-layer neural network, the operation of which is based on
+error-correlation learning.The term “single layer” is used here to signify the fact that the
+computation layer of the network consists of a single neuron for the case of binary clas-
+sification.The learning process for pattern classification occupies a finite number of it-
+erations and then stops. For the classification to be successful, however, the patterns
+would have to be linearly separable.
+The perceptron uses the McCulloch–Pitts model of a neuron. In this context, it is
+tempting to raise the question,would the perceptron perform better if it used a sigmoidal
+nonlinearity in place of the hard limiter? It turns out that the steady-state,decision-making
+characteristics of the perceptron are basically the same, regardless of whether we use
+hard limiting or soft limiting as the source of nonlinearity in the neural model (Shynk,
+1990;Shynk and Bershad,1991).We may therefore state formally that so long as we limit
+ourselves to the model of a neuron that consists of a linear combiner followed by a non-
+linear element,then regardless of the form of nonlinearity used,a single-layer perceptron
+can perform pattern classification only on linearly separable patterns.
+The first real critique of Rosenblatt’s perceptron was presented by Minsky and
+Selfridge (1961). Minsky and Selfridge pointed out that the perceptron as defined by
+Rosenblatt could not even generalize toward the notion of binary parity, let alone make
+general abstractions. The computational limitations of Rosenblatt’s perceptron were
+subsequently put on a solid mathematical foundation in the famous book Perceptrons,
+by Minsky and Papert (1969, 1988).After the presentation of some brilliant and highly
+detailed mathematical analyses of the perceptron, Minsky and Papert proved that the
+perceptron as defined by Rosenblatt is inherently incapable of making some global
+= w(n) + (n) a
+x(n)Hx
+x(n)d(n)
+w(n + 1) = w(n) - (n)§J(w)
+§J(w)
+ = c
+0
+0w1
+,
+0
+0w2
+, ..., 0
+0wm
+d
+T
+Section 1.7
+Summary and Discussion
+65
+
+
+===== PDF PAGE 97 (book page 66) =====
+generalizations on the basis of locally learned examples.In the last chapter of their book,
+Minsky and Papert make the conjecture that the limitations they had discovered for
+Rosenblatt’s perceptron would also hold true for its variants—more specifically, multi-
+layer neural networks. Section 13.2 of their book (1969) says the following:
+The perceptron has shown itself worthy of study despite (and even because of!) its severe
+limitations. It has many features to attract attention: its linearity; its intriguing learning
+theorem; its clear paradigmatic simplicity as a kind of parallel computation. There is no
+reason to suppose that any of these virtues carry over to the many-layered version. Never-
+theless, we consider it to be an important research problem to elucidate (or reject) our in-
+tuitive judgement that the extension to multilayer systems is sterile.
+This conclusion was largely responsible for casting serious doubt on the computational ca-
+pabilities of not only the perceptron,but also neural networks in general up to the mid-1980s.
+History has shown,however,that the conjecture made by Minsky and Papert seems
+to be unjustified in that we now have several advanced forms of neural networks and
+learning machines that are computationally more powerful than Rosenblatt’s perceptron.
+For example, multilayer perceptrons trained with the back-propagation algorithm dis-
+cussed in Chapter 4, the radial basis-function networks discussed in Chapter 5, and the
+support vector machines discussed in Chapter 6 overcome the computational limita-
+tions of the single-layer perceptron in their own individual ways.
+In closing the discussion, we may say that the perceptron is an elegant neural net-
+work designed for the classification of linearly separable patterns. Its importance is not
+only historical but also of practical value in the classification of linearly separable patters.
+NOTES AND REFERENCES
+1. The network organization of the original version of the perceptron as envisioned by
+Rosenblatt (1962) has three types of units: sensory units, association units, and response
+units.The connections from the sensory units to the association units have fixed weights,
+and the connections from the association units to the response units have variable
+weights. The association units act as preprocessors designed to extract a pattern from
+the environmental input. Insofar as the variable weights are concerned, the operation of
+Rosenblatt’s original perceptron is essentially the same as that for the case of a single
+response unit (i.e., single neuron).
+2. Proof of the perceptron convergence algorithm presented in Section 1.3 follows the
+classic book of Nilsson (1965).
+PROBLEMS
+1.1 Verify that Eqs. (1.19)–(1.22), summarizing the perceptron convergence algorithm, are con-
+sistent with Eqs. (1.5) and (1.6).
+1.2 Suppose that in the signal-flow graph of the perceptron shown in Fig. 1.1, the hard limiter
+is replaced by the sigmoidal nonlinearity
+(v) = tanh a v
+2 b
+66
+Chapter 1
+Rosenblatt’s Perceptron
+
+
+===== PDF PAGE 98 (book page 67) =====
+where v is the induced local field. The classification decisions made by the perceptron are
+defined as follows:
+Observation vector x belongs to class 
+if the output y > , where is a threshold; otherwise, x
+belongs to class 
+.
+Show that the decision boundary so constructed is a hyperplane.
+1.3 (a) The perceptron may be used to perform numerous logic functions. Demonstrate the
+implementation of the binary logic functions AND, OR, and COMPLEMENT.
+(b) A basic limitation of the perceptron is that it cannot implement the EXCLUSIVE
+OR function. Explain the reason for this limitation.
+1.4 Consider two one-dimensional, Gaussian-distributed classes 
+and 
+that have a common
+variance equal to 1.Their mean values are
+These two classes are essentially linearly separable. Design a classifier that separates these
+two classes.
+1.5 Equations (1.37) and (1.38) define the weight vector and bias of the Bayes classifier for a
+Gaussian environment. Determine the composition of this classifier for the case when the
+covariance matrix C is defined by
+where 2 is a constant and I is the identity matrix.
+Computer Experiment
+1.6 Repeat the computer experiment of Section 1.5, this time, however, positioning the two
+moons of Figure 1.8 to be on the edge of separability, that is, d = 0. Determine the classifi-
+cation error rate produced by the algorithm over 2,000 test data points.
+C = 2I
+ 2 = +10
+ 1 = -10
+c2
+c1
+c2
+
+
+c1
+Problems
+67

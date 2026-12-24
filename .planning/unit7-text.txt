@@ -1,0 +1,2614 @@
+===== PDF PAGE 456 (book page 425) =====
+    C H A P T E R   9
+
+   Self-Organizing Maps
+
+
+
+
+
+ORGANIZATION OF THE CHAPTER
+
+        This chapter studies the generation of “topographic maps” using principles of self-
+        organization.Treatment of the subject is organized as follows:
+
+          1. The introductory section, Section 9.1, motivates interest in the use of self-organizing
+          maps.
+          2. Section 9.2 describes two basic feature models, both of which, in their own ways, are
+          motivated by neurobiological considerations.
+          3. Sections 9.3 and 9.4 deal with the highly popular and widely used self-organizing
+           (feature) map (SOM) and its properties. Section 9.5 presents computer experiments,
+           highlighting distinguishing features of the SOM. Section 9.6 illustrates application
+           of the SOM for constructing contextual maps.
+          4. Section 9.7 discusses hierarchical vector quantization, whose implementation is sim-
+            plified through the use of the self-organizing map.
+          5. Section 9.8 describes the kernel-based self-organizing map (kernal SOM), followed
+         by a computer experiment in Section 9.9 illustrating the improved topographic map-
+          ping capability of this new algorithm. Section 9.10 discusses the relationship between
+           kernel SOM and Kullback-Leibler divergence.
+
+        Section 9.10 concludes the chapter with a summary and discussion of the material
+       covered in the chapter.
+
+9.1  INTRODUCTION
+
+        In this chapter, we continue our study of self-organizing systems by considering a special
+         class of artificial neural networks known as self-organizing maps.These networks are based
+       on competitive learning; the output neurons of the network compete among themselves to
+       be activated or fired,with the result that only one output neuron,or one neuron per group,
+           is on at any one time.An output neuron that wins the competition is called a winner-takes-
+           all neuron, or simply a winning neuron.1 One way of inducing a winner-takes-all competi-
+        tion among the output neurons is to use lateral inhibitory connections (i.e., negative
+        feedback paths) between them;such an idea was originally proposed by Rosenblatt (1958).
+             In a self-organizing map, the neurons are placed at the nodes of a lattice that is
+        usually one or two dimensional. Higher-dimensional maps are also possible but not as
+
+                                                                               425
+===== PDF PAGE 457 (book page 426) =====
+       426   Chapter 9  Self-Organizing Maps
+
+
+      common. The neurons become selectively tuned to various input patterns (stimuli) or
+         classes of input patterns in the course of a competitive-learning process. The locations
+        of the neurons so tuned (i.e., the winning neurons) become ordered with respect to each
+        other in such a way that a meaningful coordinate system for different input features is
+        created over the lattice.A self-organizing map is therefore characterized by the forma-
+        tion of a topographic map of the input patterns, in which the spatial locations (i.e., co-
+         ordinates) of the neurons in the lattice are indicative of intrinsic statistical features contained
+         in the input patterns—hence, the name “self-organizing map.”
+          As a neural model, the self-organizing map provides a bridge between two levels
+        of adaptation:
+
+          • adaptation rules formulated at the microscopic level of a single neuron;
+          • formation of experientially better and physically accessible patterns of feature
+               selectivity at the microscopic level of neural layers.
+
+      The self-organizing map is inherently nonlinear.
+           The development of self-organizing maps as a neural model is motivated by a dis-
+         tinct feature of the human brain:
+
+            The brain is organized in many places in such a way that different sensory inputs are repre-
+               sented by topologically ordered computational maps.
+
+             In particular, sensory inputs such as tactile (Kaas et al., 1983), visual (Hubel and
+        Wiesel, 1962, 1977), and acoustic (Suga, 1985) inputs are mapped onto different areas of
+        the cerebral cortex in a topologically ordered manner. Thus, the computational map
+        constitutes a basic building block in the information-processing infrastructure of the
+       nervous system. A computational map is defined by an array of neurons representing
+         slightly differently tuned processors or filters,which operate on the sensory information-
+        bearing signals in parallel. Consequently, the neurons transform input signals into a
+        place-coded probability distribution that represents the computed values of parameters
+       by sites of maximum relative activity within the map (Knudsen et al., 1987). The
+        information so derived is of such a form that it can be readily accessed by higher-order
+        processors using relatively simple connection schemes.
+
+
+9.2 TWO BASIC FEATURE-MAPPING MODELS
+
+      Anyone who examines a human brain cannot help but be impressed by the extent to which
+        the brain is dominated by the cerebral cortex, which obscures the other parts. In terms of
+        sheer complexity,the cerebral cortex probably exceeds any other known structure in the uni-
+        verse (Hubel and Wiesel, 1977). What is equally impressive is the way in which different
+        sensory inputs (motor, somatosensory, visual, auditory, etc.) are mapped onto correspond-
+        ing areas of the cerebral cortex in an orderly fashion; to appreciate this point, see the cyto-
+         architectural maps of the cerebral cortex in Fig.4 of the introductory chapter.Computational
+      maps offer four properties (Knudsen et al., 1987; Durbin and Michison, 1990):
+
+              1. In each map, neurons act in parallel and process pieces of information that are similar in
+                nature, but originate from different regions in the sensory input space.
+              2. At each stage of representation, each incoming piece of information is kept in its proper
+                context.
+===== PDF PAGE 458 (book page 427) =====
+                                Section 9.2  Two Basic Feature-Mapping Models   427
+
+
+   3. Neurons dealing with closely related pieces of information are close together so that they can
+       interact via short synaptic connections.
+   4. Contextual maps can be understood in terms of decision-reducing mappings from higher-
+      dimensional parameter spaces onto the cortical surface.
+
+    Our interest lies in building artificial topographic maps that learn through self-
+organization in a neurobiologically inspired manner. In this context, the one important
+point that emerges from this very brief discussion of computational maps of the brain
+is the principle of topographic map formation, stated as follows (Kohonen, 1990):
+
+     The spatial location of an output neuron in a topographic map corresponds to a particular
+     domain or feature of data drawn from the input space.
+
+This principle has provided the neurobiological motivation for two different feature-
+mapping models2, described herein.
+     Figure 9.1 displays the layout of the two models. In both cases, the output neurons
+are arranged in a two-dimensional lattice.This kind of topology ensures that each neu-
+ron has a set of neighbors.The models differ from each other in the manner in which the
+input patterns are specified.
+
+
+                                                         FIGURE 9.1  Two self-organized
+Winning                                                                        feature maps.
+ neuron
+
+                                      Two-dimensional array
+                                          of postsynaptic neurons
+
+
+                                      Bundle of synaptic
+                                           connections. (There is a
+                                             similar bundle of synaptic
+                                       connections originating from
+                                       other presynaptic neurons.)
+
+    Activated
+     neuron
+
+
+
+
+
+            (a) Willshaw–von der Malsburg’s model
+
+
+     Winning
+      neuron
+
+
+                                       Two-dimensional array
+                                           of postsynaptic neurons
+
+
+                               Bundle of synaptic
+                                       connections.
+
+
+                        Input
+
+                   (b) Kohonen model
+===== PDF PAGE 459 (book page 428) =====
+       428   Chapter 9  Self-Organizing Maps
+
+
+           The model in Fig. 9.1a was originally proposed by Willshaw and von der Malsburg
+        (1976) on biological grounds to explain the problem of retinotopic mapping from the
+         retina to the visual cortex (in higher vertebrates).Specifically,there are two separate two-
+        dimensional lattices of neurons connected together,one projecting onto the other.One lat-
+         tice represents presynaptic (input) neurons, and the other lattice represents postsynaptic
+        (output) neurons.The postsynaptic lattice uses a short-range excitatory mechanism as well
+        as a long-range inhibitory mechanism.These two mechanisms are local in nature and crit-
+          ically important for self-organization. The two lattices are interconnected by modifiable
+        synapses of a Hebbian type.Strictly speaking,therefore,the postsynaptic neurons are not
+         winner-takes-all neurons;rather,a threshold is used to ensure that only a few postsynaptic
+       neurons will fire at any one time. Moreover, to prevent a steady buildup in the synaptic
+       weights that may lead to network instability, the total weight associated with each
+        postsynaptic neuron is limited by an upper-boundary condition.3 Thus, for each neuron
+      some synaptic weights increase,while others decrease.The basic idea of the Willshaw–von
+        der Malsburg model is for the geometric proximity of presynaptic neurons to be coded in
+        the form of correlations in their electrical activity,and to use these correlations in the post-
+        synaptic lattice so as to connect neighboring presynaptic neurons to neighboring post-
+        synaptic neurons.A topologically ordered mapping is thereby produced through a process
+        of self-organization. Note, however, that the Willshaw–von der Malsburg model is spe-
+         cialized to mappings for which the input dimension is the same as the output dimension.
+           The second model of Fig.9.1b,introduced by Kohonen (1982),is not meant to explain
+        neurobiological details.Rather,the model captures the essential features of computational
+      maps in the brain and yet remains computationally tractable.It appears that the Kohonen
+       model is more general than the Willshaw–von der Malsburg model in the sense that it is
+        capable of performing data compression (i.e., dimensionality reduction on the input).
+             In reality, the Kohonen model belongs to the class of vector-coding algorithms.
+      The model provides a topological mapping that optimally places a fixed number of vec-
+         tors (i.e., code words) into a higher-dimensional input space, thereby facilitating data
+       compression.The Kohonen model may therefore be derived in two ways. First, we may
+       use basic ideas of self-organization, motivated by neurobiological considerations, to
+        derive the model, which is the traditional approach (Kohonen, 1982, 1990, 1997).Alter-
+         natively, we may use a vector quantization approach that uses a model involving an
+       encoder and a decoder; this way is motivated by considerations of communication the-
+       ory (Luttrell, 1989b, 1991a). In this chapter, we consider both approaches.
+           The Kohonen model has received much more attention in the literature than the
+       Willshaw–von der Malsburg model. It possesses certain properties, discussed later in
+        the chapter, that make it possible for the Kohonen model to capture the essential fea-
+        tures of cortical maps.
+
+
+9.3  SELF-ORGANIZING MAP
+
+      The principal goal of the self-organizing map (SOM) is to transform an incoming sig-
+        nal pattern of arbitrary dimension into a one- or two-dimensional discrete map, and
+        to perform this transformation adaptively in a topologically ordered fashion. Figure 9.2
+       shows the schematic diagram of a two-dimensional lattice of neurons commonly used
+===== PDF PAGE 460 (book page 429) =====
+                                                      Section 9.3  Self-Organizing Map   429
+
+
+
+Input
+vector
+
+          Layer
+          of source
+          nodes
+
+
+
+
+
+                                                                                               Outputs
+
+
+
+
+
+               FIGURE 9.2  Two-dimensional lattice of neurons, illustrated for a three-dimensional input
+                and four-by-four dimensional output (all shown in red).
+
+
+
+        as a discrete map. Each neuron in the lattice is fully connected to all the source
+       nodes in the input layer. This network represents a feedforward structure with a
+         single computational layer consisting of neurons arranged in rows and columns. A
+       one-dimensional lattice is a special case of the configuration depicted in Fig. 9.2: in
+         this special case, the computational layer consists simply of a single column or row
+        of neurons.
+           Each input pattern presented to the network typically consists of a localized region
+        or “spot” of activity against a quiet background.The location and nature of such a spot
+         usually varies from one realization of the input pattern to another. All the neurons in
+        the network should therefore be exposed to a sufficient number of different realiza-
+         tions of the input pattern in order to ensure that the self-organization process has a
+        chance to develop properly.
+           The algorithm responsible for the formation of the self-organizing map proceeds
+           first by initializing the synaptic weights in the network. This can be done by assigning
+       them small values picked from a random-number generator; in so doing, no prior order
+           is imposed on the feature map. Once the network has been properly initialized,there are
+        three essential processes involved in the formation of the self-organizing map, as sum-
+        marized here:
+
+             1. Competition. For each input pattern, the neurons in the network compute their
+              respective values of a discriminant function.This discriminant function provides the
+               basis for competition among the neurons. The particular neuron with the largest
+             value of discriminant function is declared winner of the competition.
+===== PDF PAGE 461 (book page 430) =====
+       430   Chapter 9  Self-Organizing Maps
+
+
+            2. Cooperation. The winning neuron determines the spatial location of a topological
+            neighborhood of excited neurons, thereby providing the basis for cooperation
+          among such neighboring neurons.
+            3. Synaptic Adaptation. This last mechanism enables the excited neurons to increase
+               their individual values of the discriminant function in relation to the input pattern
+            through suitable adjustments applied to their synaptic weights. The adjustments
+          made are such that the response of the winning neuron to the subsequent appli-
+             cation of a similar input pattern is enhanced.
+
+           The processes of competition and cooperation are in accordance with two of the
+        four principles of self-organization described in Chapter 8.As for the principle of self-
+        amplification, it comes in a modified form of Hebbian learning in the adaptive process.
+      As explained in Chapter 8,the presence of redundancy in the input data,though not men-
+        tioned explicitly in describing the SOM algorithm, is essential for learning, since it pro-
+        vides knowledge about the underlying structure of the input activation patterns.Detailed
+        descriptions of the processes of competition, cooperation, and synaptic adaptation are
+        presented in what follows.
+
+Competitive Process
+
+       Let m denote the dimension of the input (data) space. Let an input pattern (vector)
+        selected at random from the input space be denoted by
+                                    x = [x1, x2, ..., xm]T                              (9.1)
+
+      The synaptic-weight vector of each neuron in the network has the same dimension as the
+        input space. Let the synaptic-weight vector of neuron j be denoted by
+                           wj = [wj1, wj2, ..., wjm]T,      j = 1, 2, ..., l                   (9.2)
+
+       where l is the total number of neurons in the network. To find the best match of the
+        input vector x with the synaptic-weight vectors wj, we compare the inner products wTj x
+        for j    1, 2, …, l and select the largest.This method assumes that the same threshold is
+        applied to all the neurons;the threshold is the negative of bias.Thus,by selecting the neu-
+       ron with the largest inner product wTj x, in effect we will have determined the location
+       where the topological neighborhood of excited neurons is to be centered.
+          From the introductory chapter, we recall that the best-matching criterion, based on
+       maximizing the inner product wTj x, is mathematically equivalent to minimizing the
+        Euclidean distance between the vectors x and wj, provided that wj has unit length for all j.
+          If we use the index i(x) to identify the neuron that best matches the input vector x, we
+      may then determine i(x) by applying the following condition, which sums up the essence
+        of the competition process among the neurons.4
+                                     i(x) = arg min  -           j  a                      (9.3)                                                                                     j   7x    wj7,
+       where a denotes the lattice of neurons. According to Eq. (9.3), i(x) is the subject of
+        attention because we want to find the identity of neuron i.The particular neuron i that
+          satisfies this condition is called the best-matching, or winning, neuron for the input vec-
+        tor x. Equation (9.3) leads to the following observation:
+===== PDF PAGE 462 (book page 431) =====
+                                                      Section 9.3  Self-Organizing Map   431
+
+
+         A continuous input space of activation patterns is mapped onto a discrete output space of
+              neurons by a process of competition among the neurons in the network.
+
+           Depending on the application of interest, the response of the network could be
+        either the index of the winning neuron (i.e., its position in the lattice) or the synaptic-
+       weight vector that is closest to the input vector in a Euclidean sense.
+
+Cooperative Process
+
+      The winning neuron locates the center of a topological neighborhood of cooperating
+       neurons.The key question is: How do we define a topological neighborhood that is neu-
+        robiologically correct?
+           To answer this basic question, remember that there is neurobiological evidence
+        for lateral interaction among a set of excited neurons in the human brain. In particular,
+       a neuron that is firing tends to excite the neurons in its immediate neighborhood more
+       than those farther away from it, which is intuitively satisfying.This observation leads us
+        to introduce a topological neighborhood around the winning neuron i and make it decay
+       smoothly with lateral distance (Lo et al., 1991, 1993; Ritter et al., 1992).5 To be specific,
+          let hj,i denote the topological neighborhood centered on winning neuron i and encom-
+        passing a set of excited (cooperating) neurons, a typical one of which is denoted by j. Let
+             dj,i denote the lateral distance between the winning neuron i and the excited neuron j.
+       Then, we may assume that the topological neighborhood hj,i is a unimodal function of
+        the lateral distance dj,i, such that it satisfies two distinct requirements:
+
+            1. The topological neighborhood hj,i is symmetric about the maximum point defined
+           by dj,i   0; in other words, it attains its maximum value at the winning neuron i for
+            which the distance dj,i is zero.
+            2. The amplitude of the topological neighborhood hj,i decreases monotonically with
+              increasing lateral distance dj,i, decaying to zero for dj,i S q ; this is a necessary
+             condition for convergence.
+
+    A good choice of hj,i that satisfies these requirements is the Gaussian function6
+                                                 d2j,i
+                                                                                                 ,     j  a                        (9.4)                                                hj, i(x) = exp                                                                        2 b                                 a- 2
+
+       which is translation invariant (i.e., independent of the location of winning neuron i).The
+       parameter    is the “effective width” of the topological neighborhood, as illustrated in
+         Fig. 9.3; it measures the degree to which excited neurons in the vicinity of the winning
+       neuron participate in the learning process. In a qualitative sense, the Gaussian topolog-
+          ical neighborhood of Eq. (9.4) is more biologically appropriate than a rectangular one
+        that was used in the past. The use of a Gaussian topological neighborhood also makes
+        the SOM algorithm converge more quickly than a rectangular topological neighbor-
+      hood would (Lo et al., 1991, 1993; Erwin et al., 1992a).
+            For cooperation among neighboring neurons to hold, it is necessary that topolog-
+         ical neighborhood hj,i be dependent on the lateral distance dj,i between the winning
+       neuron i and excited neuron j in the output space, rather than on some distance mea-
+        sure in the original input space. This is precisely what we have in Eq. (9.4). In the case
+===== PDF PAGE 463 (book page 432) =====
+432   Chapter 9  Self-Organizing Maps
+
+FIGURE 9.3  Gaussian                                        hj,i
+neighborhood function.
+                                                         1.0
+
+
+
+
+                                                      0.61
+
+
+                                                        2
+
+
+
+
+
+                                                                                                                         dj,i
+                                              0
+
+
+of a one-dimensional lattice, dj,i is an integer equal to j -  i . On the other hand, in the
+case of a two-dimensional lattice, it is defined by
+                                  d2j, i =   -    2                                (9.5)                                                         7rj      ri7
+where the discrete vector rj defines the position of excited neuron j and ri defines the
+position of the winning neuron i, both of which are measured in the discrete output
+space.
+     Another unique feature of the SOM algorithm is that the size of the topological
+neighborhood is permitted to shrink with time.This requirement is satisfied by making
+the width  of the topological neighborhood function hj,i decrease with time.A popular
+choice for the dependence of  on discrete time n is the exponential decay described by
+
+                                n
+                     (n) =   0 exp         n = 0, 1, 2, ...,                   (9.6)                          a-  1 b
+
+where   0 is the value of   at the initiation of the SOM algorithm and  1 is a time con-
+stant to be chosen by the designer (Ritter et al., 1992; Obermayer et al., 1991). Corre-
+spondingly, the topological neighborhood function assumes a time-varying form of its
+own, as shown by
+
+                                       d2j,i
+                          hj, i(x)(n) = exp                     ,    n = 0, 1, 2, ...,                (9.7)                         a- 2 2(n) b
+
+where  (n) is defined by Eq. (9.6). Thus, as discrete time n (i.e., the number of itera-
+tions) increases, the width  (n) decreases at an exponential rate, and the topological
+neighborhood shrinks in a corresponding manner.It is important to note,however,that the
+neighborhood function will eventually still have a unity value for the winning neuron i,
+since the distance dj,i for neuron j is calculated in the lattice space and compared to the
+winning neuron i.
+     There is another useful way of viewing the variation of the neighborhood function
+hj,i(x)(n) around a winning neuron i(x) across time n. The purpose of a wide hj,i(x)(n) is
+===== PDF PAGE 464 (book page 433) =====
+                                                      Section 9.3  Self-Organizing Map   433
+
+
+         essentially to correlate the directions of the weight updates of a large number of excited
+       neurons in the lattice.As the width of hj,i(x)(n) is decreased, so is the number of neurons
+       whose update directions are correlated.This phenomenon becomes particularly obvious
+      when the training of a self-organizing map is played out on a computer screen. It is
+        rather wasteful of computer resources to move a large number of degrees of freedom
+       around a winning neuron in a correlated fashion, as in the usual implementation of the
+     SOM algorithm. Instead, it is much better to use a renormalized SOM form of training,
+        according to which we work with a much smaller number of normalized degrees of free-
+       dom.This operation is easily performed in discrete form by having a neighborhood func-
+         tion hj,i(x)(n) of constant width, but gradually increasing the total number of neurons that
+          lie inside the neighborhood function.The new neurons are inserted halfway between the
+        old ones, and the smoothness properties of the SOM algorithm guarantee that the new
+       ones join the synaptic adaptation in a graceful manner (Luttrell, 1989a).A summary of
+        the renormalized SOM algorithm is presented in Problem 9.15.
+
+Adaptive Process
+
+     Now we come to the last process, the synaptic adaptive process, in the self-organized
+       formation of a feature map. For the network to be self-organizing, the synaptic-weight
+        vector wj of neuron j in the network is required to change in relation to the input vec-
+        tor x.The question is how to make the change. In Hebb’s postulate of learning, a synap-
+          tic weight is increased with a simultaneous occurrence of presynaptic and postsynaptic
+        activities.The use of such a rule is well suited for associative learning (e.g., principal-
+       components analysis).For the type of unsupervised learning being considered here,how-
+         ever, the Hebbian hypothesis in its basic form is unsatisfactory for the following reason:
+       Changes in connectivities occur in one direction only, finally driving all the synaptic
+        weights into saturation.To overcome this problem, we modify the Hebbian hypothesis
+       by including the forgetting term g(yj)wj, where wj is the synaptic-weight vector of neu-
+       ron j and g(yj) is some positive scalar function of the response yj.The only requirement
+       imposed on the function g(yj) is that the constant term in the Taylor series expansion of
+         g(yj) be zero, so that we may write
+                                      g(yj) = 0     for yj = 0                            (9.8)
+
+      The significance of this requirement will become apparent momentarily. Given such
+       a function, we may then express the change to the weight vector of neuron j in the
+         lattice as:
+                               ¢wj =   yjx - g(yj)wj                             (9.9)
+
+       where   is the learning-rate parameter of the algorithm.The first term on the right-hand
+        side of Eq. (9.9) is the Hebbian term, and the second term is the forgetting term.To sat-
+          isfy the requirement of Eq. (9.8), we choose a linear function for g(yj), as shown by
+                                            g(yj) =   yj                                (9.10)
+
+       For a winning neuron i(x), we may further simplify Eq. (9.9) by setting the response
+                                                   yj = hj, i(x)                                 (9.11)
+===== PDF PAGE 465 (book page 434) =====
+       434   Chapter 9  Self-Organizing Maps
+
+
+       Using Eqs. (9.10) and (9.11) in Eq. (9.9), we obtain
+
+                                                winning neuron
+                ¢wj =   hj,i(x)(x - wj),                                             (9.12)                                                            ei:j:  excited (activated) neuron
+
+               Finally, using discrete-time formalism, given the synaptic-weight vector wj(n) of
+       neuron j at time n, we define the updated weight vector wj(n   1) at time n   1 by
+                      wj(n + 1) = wj(n) +   (n)hj, i(x)(n)(x(n) - wj(n))           (9.13)
+
+       which is applied to all the neurons in the lattice that lie inside the topological neighbor-
+      hood of winning neuron i (Kohonen, 1982; Ritter et al., 1992; Kohonen, 1997). Equation
+         (9.13) has the effect of moving the synaptic-weight vector wi of winning neuron i toward
+        the input vector x. Upon repeated presentations of the training data, the synaptic-weight
+        vectors tend to follow the distribution of the input vectors because of the neighbor-
+      hood updating. The algorithm therefore leads to a topological ordering of
+        the feature map in the input space in the sense that neurons that are adjacent in the
+         lattice will tend to have similar synaptic-weight vectors. We have more to say on this
+         issue in Section 9.4.
+            Equation (9.13) is the desired formula for computing the synaptic weights of the
+        feature map. In addition to this equation, however, we need the heuristic of Eq. (9.7) for
+         selecting the neighborhood function hj,i(x)(n).
+           The learning-rate parameter  (n) should also be time varying, as indicated in
+       Eq. (9.13), which is how it should be for stochastic approximation.In particular, it should
+         start at some initial value   0 and then decrease gradually with increasing time n. This
+       requirement can be satisfied by the following heuristic:
+
+                                      n
+                             (n) =   0 exp             ,   n = 0, 1, 2, ...,                 (9.14)                                a-  2 b
+
+       where  2 is another time constant of the SOM algorithm.According to this second heuris-
+           tic, the learning-rate parameter decays exponentially with time n. Even though the
+        exponential-decay formulas described in Eqs. (9.6) and (9.14) for the width of the neigh-
+       borhood function and the learning-rate parameter,respectively,may not be optimal,they
+        are usually adequate for the formation of the feature map in a self-organized manner.
+
+Two Phases of the Adaptive Process: Ordering and Convergence
+
+        Starting from an initial state of complete disorder, it is amazing how the SOM algorithm
+        gradually leads to an organized representation of activation patterns drawn from the
+        input space, provided that the parameters of the algorithm are selected properly. We
+      may decompose the adaptation of the synaptic weights in the network, computed in
+       accordance with Eq. (9.13), into two phases: an ordering or self-organizing phase, fol-
+       lowed by a convergence phase.These two phases of the adaptive process are described
+        as follows (Kohonen, 1982, 1997a):
+
+            1. Self-organizing or ordering phase. It is during this first phase of the adaptive process
+              that the topological ordering of the weight vectors takes place.The ordering phase
+          may take as many as 1,000 iterations of the SOM algorithm, and possibly even
+===== PDF PAGE 466 (book page 435) =====
+                                              Section 9.3  Self-Organizing Map   435
+
+
+     more. Careful consideration must therefore be given to the choice of the learning-
+      rate parameter and neighborhood function, as described here:
+     • The learning-rate parameter  (n) should begin with a value close to 0.1; there-
+         after it should decrease gradually, but remain above 0.01 (i.e., it should never be
+       allowed to get to zero). These desirable values are satisfied by the following
+        choices in the formula of Eq. (9.14):
+
+                            = 0.1                                                         0
+                            = 1000                                                         2
+
+     • The neighborhood function hj,i(n) should initially include almost all neurons in
+        the network centered on the winning neuron i and then shrink slowly with time.
+      Specifically, during the ordering phase—which, again, may occupy 1,000 iterations
+     or more—hj,i(n) is permitted to reduce to a small value of only a couple of neigh-
+     boring neurons around the winning neuron or to the winning neuron by itself.
+    Assuming the use of a two-dimensional lattice of neurons for the discrete map,
+    we may thus set the initial size   0 of the neighborhood function equal to the
+     “radius” of the lattice. Correspondingly, we may set the time constant  1 in the for-
+    mula of Eq. (9.6) as:
+
+                                        1000                           =
+                                                       1    log  0
+
+   2. Convergence phase. This second phase of the adaptive process is needed to fine-
+     tune the feature map and therefore provide an accurate statistical quantification
+     of the input space. Moreover, the number of iterations needed for convergence
+     depends strongly on the dimensionality of the input space. As a general rule,
+     the number of iterations constituting the convergence phase must be at least
+     500 times the number of neurons in the network. Thus, the convergence phase
+    may have to go on for thousands, and possibly even tens of thousands, of iterations.
+    The choice of learning-rate parameter and neighborhood function should be made
+     as follows:
+     • For good statistical accuracy, the learning-rate parameter  (n) should be main-
+        tained during the convergence phase at a small value, on the order of 0.01. As
+        stated previously,  (n)must not be allowed to decrease to zero; otherwise, it is
+        possible for the network to get stuck in a metastable state. A metastable state
+        belongs to a configuration of the feature map with a topological defect.The expo-
+         nential decay of Eq.(9.14) guarantees against the possibility of metastable states.
+     • The neighborhood function hj, i(x) should contain only the nearest neighbors of
+       a winning neuron, which may eventually reduce to one or zero neighboring
+        neurons.
+One other comment is in order: In discussing the issues of ordering and convergence,
+we have stressed the numbers of iterations needed to achieve them. In some software
+packages, however, epochs (rather than iterations) are used to describe these two
+issues.
+===== PDF PAGE 467 (book page 436) =====
+       436   Chapter 9  Self-Organizing Maps
+
+Summary of the SOM Algorithm
+
+      The essence of Kohonen’s SOM algorithm is that it substitutes a simple geometric com-
+        putation for the more detailed properties of the Hebb-like rule and lateral interactions.
+      The essential ingredients and parameters of the algorithm are as follows:
+
+          • a continuous input space of activation patterns that are generated in accordance
+             with a certain probability distribution;
+          • a topology of the network in the form of a lattice of neurons, which defines a dis-
+              crete output space;
+          • a time-varying neighborhood function hj,i(x)(n) that is defined around a winning
+            neuron i(x);
+          • a learning-rate parameter  (n) that starts at an initial value   0 and then decreases
+             gradually with time n, but never goes to zero.
+
+       For the neighborhood function and learning-rate parameter, we may use Eqs. (9.7) and
+         (9.14), respectively, for the ordering phase (i.e., the first 1,000 iterations or so). For good
+          statistical accuracy,  (n) should be maintained at a small value (0.01 or less) during the
+       convergence for a fairly long period of time, which is typically thousands of iterations.
+      As for the neighborhood function, it should contain only the nearest neighbors of the
+       winning neuron at the start of the convergence phase and may eventually shrink to one
+        or zero neighboring neurons.
+            There are three basic steps involved in the application of the algorithm after ini-
+         tialization: sampling, similarity matching, and updating.These three steps are repeated
+         until formation of the feature map has been completed.The algorithm is summarized as
+         follows:
+
+            1.  Initialization. Choose random values for the initial weight vectors wj(0).The only
+               restriction here is that the wj(0) be different for j    1, 2, ..., l, where l is the num-
+            ber of neurons in the lattice. It may be desirable to keep the magnitude of the
+             weights small.
+               Another way of initalizing the algorithm is to select the weight vectors
+              {wj(0)}lj=1 from the available set of input vectors {xi}i=1N  in a random manner.The
+            advantage of this alternative choice is that the initial map will be in the range of
+             the final map.
+            2. Sampling. Draw a sample x from the input space with a certain probability; the
+             vector x represents the activation pattern that is applied to the lattice.The dimen-
+             sion of vector x is equal to m.
+            3. Similarity matching. Find the best-matching (winning) neuron i(x) at time-step n
+           by using the minimum-distance criterion
+
+                                i(x) = arg min    -           j = 1, 2, ..., l                                                                                 j  7x(n)    wj7,
+            4. Updating. Adjust the synaptic-weight vectors of all excited neurons by using the
+            update formula
+
+                         wj(n + 1) = wj(n) +   (n)hj, i(x)(n)(x(n) - wj(n))
+===== PDF PAGE 468 (book page 437) =====
+                                             Section 9.4  Properties of the Feature Map   437
+
+           where  (n) is the learning-rate parameter and hj,i(x)(n) is the neighborhood func-
+              tion centered around the winning neuron i(x); both  (n) and hj,i(x)(n) are varied
+             dynamically during learning for best results.
+            5. Continuation. Continue with step 2 until no noticeable changes in the feature map
+             are observed.
+
+
+9.4  PROPERTIES OF THE FEATURE MAP
+
+      Once the SOM algorithm has converged,the feature map computed by the algorithm dis-
+        plays important statistical characteristics of the input space.
+           To begin with, let x denote a spatially continuous input (data) space, the topology of
+       which is defined by the metric relationship of the vectors x  x. Let a denote a spatially
+         discrete output space,the topology of which is endowed by arranging a set of neurons as the
+       computation nodes of a lattice. Let ) denote a nonlinear transformation called a feature
+       map, which maps the input space x onto the output (i.e., lattice) space a, as shown by
+                                     £: x S a                                (9.15)
+
+       Equation (9.15) may be viewed as an abstraction of Eq. (9.3), which defines the location
+        of a winning neuron i(x) developed in response to an input vector x. For example, in a
+        neurobiological context, the input space x may represent the coordinate set of
+       somatosensory receptors distributed densely over the entire body surface. Corre-
+        spondingly, the output space a represents the set of neurons located in that layer of the
+        cerebral cortex to which the somatosensory receptors are projecting.
+           Given an input vector x, the SOM algorithm proceeds by first identifying a best-
+        matching, or winning neuron, i(x) in the output space a , in accordance with the feature
+      map ).The synaptic-weight vector wi of neuron i(x) may then be viewed as a pointer for
+        that neuron into the input space x .
+             Thus, as depicted in Fig. 9.4, the SOM algorithm embodies two ingredients that
+        define the algorithm:
+
+          • A projection from the continuous input data space x onto the discrete output
+             neural space a. In this way, an input vector is mapped onto a “winning neuron” in
+             the lattice structure in accordance with the similarity matching step (i.e., step 3) in
+             the algorithmic summary presented in Section 9.3.
+          • A pointer from the output space back to the input space.In effect,the pointer defined
+           by the weight vector of the winning neuron identifies a particular point in the input
+             data space as the “image”of the winning neuron;this operation is iteratively carried
+             out in accordance with the updating step (i.e., step 4) in the algorithmic summary.
+
+        In other words, there is communication, back and forth, between the output space where
+        the lattice of neurons resides and the input space where the examples are generated.
+           The SOM algorithm has some important properties that are discussed next.
+
+Property 1. Approximation of the Input Space
+
+            The feature map ), represented by the set of synaptic weight vectors {wj} in the output space a,
+               provides a good approximation to the input space x .
+===== PDF PAGE 469 (book page 438) =====
+438   Chapter 9  Self-Organizing Maps
+
+
+FIGURE 9.4  Illustration of
+the relationship between
+feature map ) and weight
+vector wi of winning neuron i.                                           i(x)
+                                                                                 Discrete
+                                                                          output space
+
+
+                                        Feature
+                               map Φ
+
+
+                                                         wi
+
+
+
+
+
+                                                             Continuous
+                                        x                      input space
+
+
+
+
+    The basic aim of the SOM algorithm is to store a large set of input vectors x  x
+by finding a smaller set of prototypes wj  a so as to provide a good approximation to
+the original input space x . The theoretical basis of the idea just described is rooted in
+vector quantization theory, the motivation for which is dimensionality reduction or data
+compression (Gersho and Gray, 1992). It is therefore appropriate to present a brief dis-
+cussion of this theory.
+     Consider Fig. 9.5, where c(x) acts as an encoder of the input vector x and x (c) acts
+as a decoder of c(x).The vector x is selected at random from a training sample (i.e., input
+space x ), subject to an underlying probability density function pX(x). The optimum
+encoding–decoding scheme is determined by varying the functions c(x) and x (c) so as
+to minimize the expected distortion, defined by
+                               1  q
+                D =      pX(x)d(x, x¿)dx                        (9.16)
+                               2 3-q
+
+
+FIGURE 9.5  Encoder–decoder                               Code
+model for describing Property 1          Input                           c(x)
+                                                  Encoder
+of the SOM model.                      vector
+                                                                c(x)
+                                       x
+
+
+
+
+
+                                Reconstruction
+                                                 Decoder
+                                      vector
+                                                       x (c)
+                                   x (c)
+===== PDF PAGE 470 (book page 439) =====
+                                     Section 9.4  Properties of the Feature Map   439
+
+where the factor 12 has been introduced for convenience of presentation and d(x, x ) is
+a distortion measure.The integration is performed over the entire input space x,assumed
+to be of dimensionality m, hence, the use of the differential variable dx in Eq. (9.16).A
+popular choice for the distortion measure d(x, x ) is the square of the Euclidean dis-
+tance between the input vector x and the reconstruction vector x ; that is,
+                            d(x, x¿) =   -     2                                         7x     x¿7                                 (9.17)
+                       = (x - x¿)T(x - x¿)
+
+Thus, we may rewrite Eq. (9.16) as
+                              1  q
+               D =          -   2dx                       (9.18)                              2 3- q pX(x)7x     x¿7
+
+The necessary conditions for the minimization of the expected distortion D are embodied
+in the generalized Lloyd algorithm7 (Gersho and Gray, 1992).The conditions are twofold:
+
+     Condition 1. Given the input vector x, choose the code c   c(x) to minimize the
+     squared-error distortion  -         2 .                                7x    x¿(c)7
+     Condition 2. Given the code c, compute the reconstruction vector x    x (c) as
+     the centroid of those input vectors x that satisfy condition 1.
+
+Condition 1 is recognized as a nearest-neighbor encoding rule. Both conditions imply that
+the average distortion D is stationary (i.e.,at a local minimum) with respect to variations in
+the encoder c(x) and decoder x (c),respectively.To implement vector quantization,the gen-
+eralized Lloyd algorithm operates in a batch training mode.Basically,the algorithm consists
+of alternately optimizing the encoder c(x) in accordance with condition 1 and then opti-
+mizing the decoder x (c) in accordance with condition 2 until the expected distortion D
+reaches a minimum.In order to overcome the local-minimum problem,it may be necessary
+to run the generalized Lloyd algorithm several times with different initial code vectors.
+    The generalized Lloyd algorithm is closely related to the SOM algorithm,as shown
+in Luttrell (1989b). We may delineate the form of this relationship by considering the
+scheme shown in Fig. 9.6, where we have introduced an additive signal-independent
+“noise-term”following the encoder c(x).The noise,denoted by v, is associated with a fic-
+titious “communication channel” between the encoder and the decoder, the purpose of
+which is to account for the possibility that the output code c(x) may be distorted. On the
+basis of the model shown in Fig. 9.6, we may consider a modified form of the expected
+distortion given as
+
+                    1  q       q
+             D1 =      pX(x)        - x¿(c(x) +    2dv dx           (9.19)                    2 3-q   3-q  (v)7x               v)7
+
+where  (v) is the probability density function (pdf) of the additive noise v.The inner inte-
+gration is over all possible realizations of this noise,hence the use of the incremental vari-
+able dv in Eq. (9.19).
+     In accordance with the strategy described for the generalized Lloyd algorithm,
+there are two separate optimizations to be considered for the model of Fig. 9.6, one per-
+taining to the encoder and the other pertaining to the decoder. To find the optimum
+===== PDF PAGE 471 (book page 440) =====
+440   Chapter 9  Self-Organizing Maps
+
+
+FIGURE 9.6  Noisy encoder–                                              Noise
+decoder model.                                                            v
+
+
+
+                                                      Code
+                                      Input                           c(x)
+                                                 Encoder
+                                        vector                                                               c(x)        Σ
+                                      x
+
+
+
+
+
+                               Reconstruction
+                                                Decoder
+                                    vector
+                                                      x (c)
+                                   x
+
+
+
+
+encoder for a fixed x, we need the partial derivative of the expected distortion measure
+D1 with respect to the decoded vector c. Using Eq. (9.19), we thus obtain
+
+                           q
+                      1               0D1                                                                            2              =                              -                                    (v)                       pX(x)                                                                                       c = c(x) + vdv            (9.20)                                                 0  7x                                                         x¿(c)7                  0c                      2                                          0c               3-q
+
+To find the optimum decoder for a fixed c, we need the partial derivative of the expected
+distortion measure D1 with respect to the decoded vector x (c). Using Eq. (9.19), we
+thus obtain
+                 0D1       q
+                = -    pX(x)  (c - c(x))(x - x¿(c))dx             (9.21)
+                    0x¿(c)   3-q
+
+Hence, in light of Eqs. (9.20) and (9.21), conditions 1 and 2 stated earlier for the gener-
+alized Lloyd algorithm are modified as follows (Luttrell, 1989b):
+
+     Condition I. Given the input vector x,choose the code c   c(x) to minimize the dis-
+      tortion measure
+
+                         q
+                  D2 =        - x¿(c(x) +    2dv                   (9.22)              3-q  (v)7x               v)7
+
+     Condition II. Given the code c, compute the reconstruction vector x (c) to satisfy
+     the condition
+
+                            q
+                                 pX(x)  (c - c(x))xdx
+               3-q
+                           x¿(c) =   q                                          (9.23)
+                                  pX(x)  (c - c(x))dx
+                3-q
+Equation (9.23) is obtained by setting the partial derivative 0D1 0x¿(c) in Eq. (9.21)
+equal to zero and then solving for x (c).
+===== PDF PAGE 472 (book page 441) =====
+                                     Section 9.4  Properties of the Feature Map   441
+
+
+    The encoder-decoder model described in Fig. 9.5 may now be viewed as a special
+case of that shown in Fig. 9.6. In particular, if we set the probability density function
+  (v) of the noise v equal to a Dirac delta function  (v),conditions I and II reduce to con-
+ditions 1 and 2, respectively, for the generalized Lloyd algorithm.
+    To simplify condition I, we assume that  (v) is a smooth function of v. It may then
+be shown that, to a second-order of approximation, the distortion measure D2 defined
+in Eq. (9.22) consists of two components (Luttrell, 1989b):
+
+   • the conventional distortion term, defined by the squared-error distortion
+      x -         2;              7      x¿(c)7
+   • a curvature term that arises from the noise model  (v).
+
+Assuming that the curvature term is small, condition I for the model in Fig. 9.6 may be
+approximated by condition 1 for the noiseless model in Fig. 9.5.This approximation, in
+turn, reduces condition I to a nearest-neighbor encoding rule as before.
+    As for condition II, we may realize it by using stochastic descent learning. In par-
+ticular, we choose input vectors x at random from the input space x , in accordance with
+the pX(x), and then update the reconstruction vector x (c) as
+                   x¿new(c) d x¿old(c) +    (c - c(x))[x - x¿old(c)]            (9.24)
+
+where    is the learning-rate parameter and c(x) is the nearest-neighbor encoding
+approximation to condition 1.The update equation of Eq. (9.24) is obtained by inspec-
+tion of the partial derivative in Eq. (9.21). This update is applied to all c, for which
+we have
+                                   (c - c(x)) 7 0                             (9.25)
+
+We may think of the gradient descent procedure described in Eq. (9.24) as a way of min-
+imizing the distortion measure D1 of Eq. (9.19).That is, Eqs. (9.23) and (9.24) are essen-
+tially of the same type, except for the fact that Eq. (9.23) is batch and Eq. (9.24) is
+continuous (i.e., in flowthrough form).
+    The update equation of Eq. (9.24) is identical to the (continuous) SOM algorithm
+of Eq. (9.13), bearing in mind the correspondences listed in Table 9.1. Accordingly, we
+may state that the generalized Lloyd algorithm for vector quantization is the batch train-
+ing version of the SOM algorithm with zero neighborhood size; for zero neighborhood,
+  (0)    1. Note that in order to obtain the generalized Lloyd algorithm from the batch
+version of the SOM algorithm, we do not need to make any approximations, because
+
+
+
+            TABLE 9.1  Correspondence between the SOM Algorithm and the
+                      Model of Fig. 9.6
+
+             Encoding–Decoding
+            Model of Fig. 9.6                SOM Algorithm
+
+
+             Encoder c(x)                             Best-matching neuron i(x)
+              Reconstruction vector x (c)                Synaptic-weight vector wj
+               Probability density function  (c - c(x))     Neighborhood function hj,i(x)
+===== PDF PAGE 473 (book page 442) =====
+       442   Chapter 9  Self-Organizing Maps
+
+
+        the curvature terms (and all higher-order terms) make no contribution when the neighbor-
+      hood has zero width.
+           The important points to note from the discussion presented here are as follows:
+
+            1. The SOM algorithm is a vector quantization algorithm, which provides a good
+            approximation to the input space x . This viewpoint provides another approach
+              for deriving the SOM algorithm, as exemplified by Eq. (9.24).
+            2. According to this viewpoint, the neighborhood function hj,i(x) in the SOM algo-
+             rithm has the form of a probability density function. In Luttrell (1991a), a zero-
+          mean Gaussian model is considered appropriate for the noise v in the model of
+             Fig.9.6.We thus also have theoretical justification for adopting the Gaussian neighbor-
+           hood function of Eq. (9.4).
+
+      The batch SOM8 is merely a rewrite of Eq. (9.23), with summations used to approxi-
+       mate the integrals in the numerator and denominator of the right-hand side of the equa-
+        tion.Note that in this version of the SOM algorithm,the order in which the input patterns
+        are presented to the network has no effect on the final form of the feature map, and
+        there is no need for a learning-rate schedule. But the algorithm still requires the use of
+       a neighborhood function.
+
+Property 2. Topological Ordering
+
+            The feature map ) computed by the SOM algorithm is topologically ordered in the sense
+                 that the spatial location of a neuron in the lattice corresponds to a particular domain or feature
+               of input patterns.
+
+           The topological ordering property9 is a direct consequence of the update equa-
+        tion of Eq. (9.13), which forces the synaptic-weight vector wi of the winning neuron i(x)
+        to move toward the input vector x. It also has the effect of moving the synaptic-weight
+        vectors wj of the closest excited neurons j along with the winning neuron i(x). We may
+        therefore visualize the feature map ) as an elastic or virtual net with the topology of a
+       one- or two-dimensional lattice as prescribed in the output space a , and whose nodes
+       have weights as coordinates in the input space x (Ritter, 2003). The overall aim of the
+        algorithm may thus be stated as follows:
+
+             Approximate the input space x by pointers or prototypes in the form of synaptic-weight vec-
+                 tors wj in such a way that the feature map ) provides a faithful representation of the impor-
+                 tant features that characterize the input vectors x  x in terms of a certain statistical criterion.
+
+      The feature map ) is usually displayed in the input space x . Specifically, all the point-
+        ers (i.e., synaptic-weight vectors) are shown as dots, and the pointers of neighboring
+       neurons are connected with lines in accordance with the topology of the lattice.Thus, by
+        using a line to connect two pointers wi and wj, we are indicating that the corresponding
+       neurons i and j are neighboring neurons in the lattice.
+
+Property 3. Density Matching
+
+            The feature map ) reflects variations in the statistics of the input distribution: Regions in the
+               input space x from which sample vectors x are drawn with a high probability of occurrence
+===== PDF PAGE 474 (book page 443) =====
+                                     Section 9.4  Properties of the Feature Map   443
+
+
+      are mapped onto larger domains of the output space , and therefore with better resolution than
+      regions in x from which sample vectors x are drawn with a low probability of occurrence.
+
+     Let pX(x) denote the multidimensional pdf of the random input vector X, a sam-
+ple realization of which is denoted by x. This pdf, integrated over the entire input space
+x , must by definition, equal unity:
+
+                            q
+                                 pX(x)dx = 1
+               3- q
+
+Let m(x) denote the map magnification factor, defined as the number of neurons in a
+small volume dx of the input space x.The magnification factor, integrated over the input
+space x , must contain the total number l of neurons in the network, as shown by
+
+                            q
+                               m(x)dx = l                              (9.26)
+                3-q
+
+For the SOM algorithm to match the input density exactly, we therefore require the fol-
+lowing proportionality relationship (Amari, 1980):
+                            m(x) r pX(x)                               (9.27)
+
+This property implies that if a particular region of the input space contains frequently
+occurring stimuli, it will be represented by a larger area in the feature map than a region
+of the input space where the stimuli occur less frequently.
+     Generally speaking,in two-dimensional feature maps,the magnification factor m(x)
+is not expressible as a simple function of the probability density function pX(x) of the input
+vector x.It is only in the case of a one-dimensional feature map that it is possible to derive
+such a relationship. For this special case, we find that, contrary to an earlier supposition
+(Kohonen, 1982), the magnification factor m(x) is not proportional to pX(x). Two differ-
+ent results are reported in the literature, depending on the encoding method advocated:
+
+   1. Minimum-distortion encoding, according to which the curvature terms and all
+     higher-order terms in the distortion measure of Eq. (9.22) due to the noise model
+       (v) are retained.This encoding method yields the result
+                           m(x) r pX1 3(x)                              (9.28)
+
+     which is the same as the result obtained for the standard vector quantizer (Luttrell,
+     1991a).
+   2. Nearest-neighbor encoding, which emerges if the curvature terms are ignored, as
+      in the standard form of the SOM algorithm.This second encoding method yields
+     the following result (Ritter, 1991):
+                           m(x) r pX2 3(x)                              (9.29)
+
+Our earlier statement that a cluster of frequently occurring input stimuli is represented
+by a larger area in the feature map still holds, albeit in a distorted version of the ideal
+condition described in Eq. (9.27).
+    As a general rule (confirmed by computer simulations), the feature map computed
+by the SOM algorithm tends to overrepresent regions of low input density and to
+===== PDF PAGE 475 (book page 444) =====
+       444   Chapter 9  Self-Organizing Maps
+
+
+        underrepresent regions of high input density.In other words,the SOM algorithm fails to pro-
+        vide a faithful representation of the probability distribution that underlies the input space.10
+
+Property 4. Feature Selection
+
+             Given data from an input space, the self-organizing map is able to select a set of best features
+                for approximating the underlying distribution.
+
+             This property is a natural culmination of Properties 1 through 3. In a loose sense,
+        Property 4 brings to mind the idea of principal-components analysis that was discussed in
+        the previous chapter,but with an important difference,as illustrated in Fig.9.7.Figure 9.7a
+       shows a two-dimensional distribution of zero-mean data points resulting from a linear
+
+        FIGURE 9.7  (a) Two-dimensional                  Output
+           distribution produced by a linear
+          input–output mapping. (b) Two-
+         dimensional distribution produced
+         by a nonlinear input–output
+         mapping.
+
+
+
+                                                                                           Input
+
+
+
+
+
+                                                                          (a)
+
+
+                                                       Output
+
+
+
+
+
+                                                                                           Input
+                                                               0
+
+
+
+
+
+                                                                       (b)
+===== PDF PAGE 476 (book page 445) =====
+          Section 9.5  Computer Experiments: Disentangling Lattice Dynamics Using SOM   445
+
+
+        input–output mapping corrupted by additive noise.In such a situation,principal-components
+         analysis works perfectly fine:It tells us that the best description of the “linear”distribution
+         in Fig. 9.7a is defined by a straight line (i.e., one-dimensional “hyperplane”) that passes
+        through the origin and runs parallel to the eigenvector associated with the largest eigenvalue
+        of the correlation matrix of the data. Consider next the situation described in Fig. 9.7b,
+       which is the result of a nonlinear input–output mapping corrupted by additive noise of zero
+       mean. In this second situation, it is impossible for a straight-line approximation computed
+       from principal-components analysis to provide an acceptable description of the data. On
+        the other hand, the use of a self-organizing map built on a one-dimensional lattice of neu-
+        rons is able to overcome this approximation problem by virtue of its topological-ordering
+        property.This latter approximation,illustrated in Fig.9.7b,works well only when the dimen-
+         sionality of the lattice matches the intrinsic dimensionality of the distribution.
+
+
+
+
+9.5  COMPUTER EXPERIMENTS: DISENTANGLING LATTICE DYNAMICS
+    USING SOM
+
+I. Two-dimensional lattice driven by two-dimensional stimulus
+
+     We illustrate the behavior of the SOM algorithm by using computer simulations to study
+       a network with 576 neurons,arranged in the form of a two-dimensional lattice with 24 rows
+       and 24 columns.The network is trained with a two-dimensional input vector x, whose
+       elements x1 and x2 are uniformly distributed in the region {x1, x2 in (-1, 1)}.To initialize
+        the network, randomly chosen values are assigned to the synaptic weights.
+             Figure 9.8 shows three stages of training as the network learns to represent the
+        input distribution, starting with Fig. 9.8a that shows the uniform distribution of data
+       used to train the feature map.Figure 9.8b shows the initial values of the synaptic weights,
+       randomly chosen. Figures 9.8c and 9.8d display the 24-by-24 maps computed by the
+     SOM algorithm, after completion of the ordering and convergence phases, respectively.
+      The lines drawn in Fig. 9.8 connect neighboring neurons (across rows and columns) in
+        the network, as discussed previously under Property 2.
+           The results shown in Fig. 9.8 demonstrate the ordering phase and the convergence
+       phase that characterize the learning process of the SOM algorithm. During the order-
+        ing phase,the map unfolds to form a mesh,as shown in Fig.9.8c.The neurons are mapped
+         in the correct order at the end of this phase. During the convergence phase, the map
+        spreads out to fill the input space. At the end of this second phase, shown in Fig. 9.8d,
+        the statistical distribution of the neurons in the map approaches that of the input vectors,
+        except for some distortion. Comparing the final state of the feature map in Fig. 9.8d
+        with the uniform distribution of the input in Fig. 9.8a, we see that the tuning of the map
+        during the convergence phase has captured the local irregularities that can be seen in
+        the input distribution.
+           The topological-ordering property of the SOM algorithm is well illustrated in
+         Fig. 9.8d. In particular, we observe that the algorithm (after convergence) captures the
+        underlying topology of the uniform distribution at the input.In the computer simulations
+        presented in Fig. 9.8, the input space x and output space a are both two-dimensional.
+===== PDF PAGE 477 (book page 446) =====
+       446   Chapter 9  Self-Organizing Maps
+
+
+                1                                                 0.2
+
+
+                  0.8
+                                                                     0.1
+
+                  0.6
+                                                           0
+                  0.4
+
+                                                                     0.1
+                  0.2
+
+               00                  0.5               1       0.20.2               0                  0.2
+                             (a) Input distribution                          Time   0
+                                                                             (b) Initial weights
+
+                1                                          1
+
+
+                  0.8                                                 0.8
+
+
+                  0.6                                                 0.6
+
+
+                  0.4                                                 0.4
+
+
+                  0.2                                                 0.2
+
+               00                  0.5               1       0 0                  0.5               1
+                         Time   160 K                            Time   800 K
+                                (c) Ordering phase                            (d) Convergence phase
+
+             FIGURE 9.8  (a) Distribution of the input data. (b) Initial condition of the two-dimensional
+                    lattice. (c) Condition of the lattice at the end of the ordering phase. (d) Condition of the
+                   lattice at the end of the convergence phase. The times indicated under maps (b), (c), and (d)
+                represent the numbers of iterations.
+
+
+
+II. One-dimensional lattice driven by two-dimensional stimulus
+
+     We now examine the case for which the dimension of the input space x is greater than
+        the dimension of the output space a . In spite of this mismatch, the feature map ) is
+        often able to form a topological representation of the input distribution.Figure 9.9 shows
+        three different stages in the evolution of a feature map initialized as in Fig. 9.9b and
+        trained with input data drawn from a uniform distribution inside a square as in Fig. 9.9a,
+       but this time the computation is performed with a one-dimensional lattice of 100 neu-
+         rons. Figures 9.9c and 9.9d show the feature map after the completion of the ordering
+       and convergence phases, respectively. Here, we see that the feature map computed by
+        the algorithm is very distorted in order to fill the square as densely as possible and
+        thereby provide a reasonably good approximation to the underlying topology of the two-
+       dimensional input space x . The approximating curve shown in Fig. 9.9d resembles a
+       Peano curve (Kohonen, 1990a). An operation of the kind exemplified by the feature
+      map of Fig. 9.9, where an input space x is represented by projecting it onto a lower-
+        dimensional output space a , is referred to as dimensionality reduction.
+===== PDF PAGE 478 (book page 447) =====
+                                                          Section 9.6  Contextual Maps   447
+
+
+                1                                           1
+
+
+                 0.8
+                                                                       0.5
+
+                 0.6
+                                                            0
+                 0.4
+
+                                                                       0.5
+                 0.2
+
+               00                  0.5               1        1 1                0                1
+                             (a) Input distribution                             Time = 0
+                                                                                (b) Initial weights
+
+                1                                           1
+
+                 0.8                                                  0.8
+
+
+                 0.6                                                  0.6
+
+
+                 0.4                                                  0.4
+
+
+                 0.2                                                  0.2
+
+               00                  0.5               1        0 0                  0.5               1
+                         Time = 50 K                              Time = 100 K
+                               (c) Ordering phase                              (d) Converging phase
+
+             FIGURE 9.9  (a) Distribution of the two-dimensional input data. (b) Initial condition of
+                the one-dimensional lattice. (c) Condition of the one-dimensional lattice at the end of the
+                ordering phase. (d) Condition of the lattice at the end of the convergence phase. The times
+                included under maps (b), (c), and (d) represent the numbers of iterations.
+
+
+
+9.6  CONTEXTUAL MAPS
+
+       There are two fundamentally different ways of visualizing a self-organizing feature map.
+        In one method of visualization, the feature map is viewed as an elastic net, with the
+        synaptic-weight vectors treated as pointers for the respective neurons,which are directed
+        into the input space. This method of visualization is particularly useful for displaying
+        the topological-ordering property of the SOM algorithm, as illustrated by the results of
+        the computer simulation experiments presented in Section 9.5.
+             In the second method of visualization, class labels are assigned to neurons in a
+       two-dimensional lattice (representing the output layer of the network), depending on
+      how each test pattern (not seen before) excites a particular neuron in the self-organized
+       network.As a result of this second stage of stimulation,the neurons in the two-dimensional
+          lattice are partitioned into a number of coherent regions, coherent in the sense that each
+       grouping of neurons represents a distinct set of contiguous symbols or labels (Ritter,
+        2003).This method assumes that the right conditions have been followed for the devel-
+      opment of a well-ordered feature map in the first place.
+===== PDF PAGE 479 (book page 448) =====
+448   Chapter 9  Self-Organizing Maps
+
+
+     Consider, for example, the set of data given in Table 9.2, which pertains to a num-
+ber of 16 different animals. Each column of the table is a schematic description of an
+animal, based on the presence (   1) or absence (   0) of some of the 13 different
+attributes given on the left-hand side of the table. Some attributes, such as “feathers”
+and “two legs,” are correlated, while many of the other attributes are uncorrelated. For
+each animal given at the top of the table, we have an attribute code xa made up of 13
+elements.The animal is itself specified by a symbol code xs, the composition of which
+must not convey any information or known similarities between the animals. For the
+example at hand, xs consists of a column vector whose kth element, representing ani-
+mal k   1, 2, …, 16, is given a fixed value of a; the remaining elements are all set equal
+to zero. The parameter a determines the relative influence of the symbol code com-
+pared with that of the attribute code.To make sure that the attribute code is the dom-
+inant one, a is chosen equal to 0.2. The input vector x for each animal is a vector of
+29 elements, representing a concatenation of the attribute code xa and the symbol
+code xs, as shown by
+
+                                        xs             0                          x =    =    +                                              c xa d     cxs0 d      c xa d
+
+Finally, each data vector is normalized to unit length. The patterns of the data set
+thus generated are presented to a two-dimensional lattice of 10   10 neurons, and the
+synaptic weights of the neurons are adjusted in accordance with the SOM algorithm
+summarized in Section 9.3. The training is continued for 2,000 iterations, after which
+the feature map should have reached a steady state. Next, a test pattern defined by
+
+
+
+
+
+ TABLE 9.2  Animal Names and Their Attributes
+ Animal                       Dove    Hen     Duck       Goose    Owl     Hawk       Eagle    Fox    Dog     Wolf    Cat       Tiger     Lion       Horse       Zebra    Cow
+
+
+             small    1    1    1    1    1    1    0    0    0    0    1    0    0    0    0    0
+     is     medium  0    0    0    0    0    0    1    1    1    1    0    0    0    0    0    0
+             big     0    0    0    0    0    0    0    0    0    0    0    1    1    1    1    1         s
+           2 legs    1    1    1    1    1    1    1    0    0    0    0    0    0    0    0    0
+           4 legs    0    0    0    0    0    0    0    1    1    1    1    1    1    1    1    1
+             hair     0    0    0    0    0    0    0    1    1    1    1    1    1    1    1    1
+   has
+          hooves    0    0    0    0    0    0    0    0    0    0    0    0    0    1    1    1        v mane    0    0    0    0    0    0    0    0    0    1    0    0    1    1    1    0
+            feathers  1    1    1    1    1    1    1    0    0    0    0    0    0    0    0    0
+
+           hunt     0    0    0    0    1    1    1    1    0    1    1    1    1    0    0    0
+            run     0    0    0    0    0    0    0    0    1    1    0    1    1    1    1    0    likes  d
+    to         fly     1    0    0    1    1    1    1    0    0    0    0    0    0    0    0    0
+          swim    0    0    1    1    0    0    0    0    0    0    0    0    0    0    0    0
+===== PDF PAGE 480 (book page 449) =====
+                                                 Section 9.6  Contextual Maps   449
+
+x = [xs, 0]T containing the symbol code of only one of the animals is presented to the
+self-organized network,and the neuron with the strongest response is identified.This pro-
+cedure is repeated for all 16 animals.
+     Proceeding in the manner just described, we obtain the map shown in Fig. 9.10,
+where the labeled neurons represent those with the strongest responses to their respec-
+tive test patterns; the unoccupied rectangular spaces in the figure represent neurons
+with weaker responses.
+     Figure 9.11 shows the result of simulated electrode penetration mapping for the
+same self-organized network.This time, however, each neuron in the network has been
+marked by the particular animal for which it produces the best response. Figure 9.11
+clearly shows that the feature map has essentially captured the “family relationships”
+among the 16 different animals.There are three distinct clusters: the white (unshaded)
+area representing “birds,” the grey shaded area representing “peaceful species,” and the
+red area shaded representing animals that are “hunters.”
+   A feature map of the type illustrated in Fig. 9.11 is referred to as a contextual map
+or semantic map (Ritter, 2003). Such a map resembles cortical maps (i.e., the computa-
+tional maps formed in the cerebral cortex), which were discussed briefly in Section 9.2.
+Contextual maps, which result from the use of the SOM algorithm, find applications in
+such diverse fields as unsupervised categorization of phonemic classes from text, remote
+sensing (Kohonen, 1997a), and data exploration or data mining (Kohonen, 1997b).
+
+
+
+
+
+     10
+          dog             wolf                         tiger                        cow
+      9
+
+
+      8
+            fox
+      7
+                                                           lion                             zebra
+      6
+
+
+      5
+             cat                                                                      horse
+      4
+                                                       hawk
+      3
+
+
+      2
+
+
+       1
+          hen    duck           goose          dove            owl             eagle
+      0
+        0       1       2       3       4       5       6       7       8       9      10
+
+     FIGURE 9.10  Feature map containing labeled neurons with strongest responses to their
+      respective inputs.
+===== PDF PAGE 481 (book page 450) =====
+       450   Chapter 9  Self-Organizing Maps
+
+
+              10
+                  dog    dog     wolf    wolf     tiger     tiger     tiger    cow    cow    cow
+               9
+                     fox     fox     wolf    wolf     tiger     tiger     tiger    cow    cow    cow
+               8
+                     fox     fox      fox     lion      lion     lion     lion      lion    zebra   zebra
+               7
+                     fox     fox      fox     lion      lion     lion     lion    zebra   zebra   zebra
+               6
+                       cat      cat      cat      cat      lion     lion     lion    horse   horse   horse
+               5
+                       cat      cat      cat      cat      lion     lion     lion    horse   horse   horse
+               4
+                       cat      cat      cat    goose   dove   dove   hawk   hawk   horse   horse
+               3
+                  hen    duck   goose   goose   dove   dove   hawk    owl    eagle   eagle
+               2
+                  hen    duck   goose   goose   dove   dove    owl     owl    eagle   eagle
+                1
+                  hen    duck   goose   goose   dove   dove    owl     owl    eagle    eagle
+               0
+                 0       1       2       3       4       5       6       7       8       9      10
+
+             FIGURE 9.11  Semantic map obtained through the use of simulated electrode penetration
+              mapping.The map is divided into three regions, representing birds (white), peaceful species
+                 (grey), and hunters (red).
+
+
+
+
+9.7  HIERARCHICAL VECTOR QUANTIZATION
+
+        In discussing property 1 of the self-organizing feature map discussed in Section 9.4, we
+       pointed out that this map is closely related to the generalized Lloyd algorithm for
+        vector quantization. Vector quantization is a form of lossy data compression—lossy
+        in the sense that some information contained in the input data is lost as a result of
+        the compression. Data compression is rooted in a branch of Shannon’s information
+       theory known as rate distortion theory (Cover and Thomas, 2002). For the purpose of
+       our present discussion dealing with hierarchical vector quantization, it is appropriate
+        to begin by stating the following fundamental result of rate distortion theory (Gray,
+        1984):
+
+                Better data compression performance can always be achieved by coding vectors instead of
+                 scalars, even if the source of data is memoryless (e.g., it provides a sequence of independent
+            random variables) or if the data compression system has memory (i.e.,the action of an encoder
+             depends on past encoder inputs or outputs).
+
+        This fundamental result underlies the extensive research effort that has been devoted
+        to vector quantization over the course of decades.
+           However, conventional vector quantization algorithms require a prohibitive
+      amount of computation. The most time-consuming part of vector quantization is the
+       encoding operation. For encoding, the input vector must be compared with each code
+===== PDF PAGE 482 (book page 451) =====
+                                           Section 9.7  Hierarchical Vector Quantization   451
+
+
+        vector in the code book in order to determine which particular code yields the mini-
+     mum distortion. For a code book containing N code vectors, for example, the time taken
+        for encoding is on the order of N, which can therefore be large for large N. In Luttrell
+        (1989a), a multistage hierarchical vector quantizer is described that trades off accuracy
+        for speed of encoding.The multistage hierarchical vector quantizer attempts to factor-
+         ize the overall vector quantization into a number of suboperations,each of which requires
+        very little computation. Desirably, the factorization is reduced to a single table lookup
+       per suboperation. By clever use of the SOM algorithm to train each stage of the quan-
+          tizer, the loss in accuracy can be small (as low as a fraction of a decibel), while the gain
+         in speed of computation can be large.
+            Consider two vector quantizers VQ1 and VQ2, with VQ1 feeding its output into
+      VQ2. The output from VQ2 is the final encoded version of the original input signal
+        applied to VQ1. In performing its quantization, it is inevitable for VQ2 to discard some
+        information.As far as VQ1 is concerned, the sole effect of VQ2 is therefore to distort the
+        information output by VQ1. It thus appears that the appropriate training method for
+      VQ1 is the SOM algorithm, which accounts for the signal distortion induced by VQ2
+         (Luttrell, 1989a). In order to use the generalized Lloyd algorithm to train VQ2, we need
+        only assume that the output of VQ2 is not corrupted before we do the reconstruction.
+      Then we do not need to introduce any noise model (at the output of VQ2) with its asso-
+        ciated finite-width neighborhood function.
+        We can generalize this heuristic argument to a multistage vector quantizer. Each
+        stage must be designed to account for the distortion induced by all subsequent stages and
+        to model this distortion as noise. To do so, the SOM algorithm is used to train all the
+        stages of the quantizer, except for the last stage, for which the generalized Lloyd algo-
+        rithm is adequate.
+             Hierarchical vector quantization is a special case of multistage vector quantiza-
+        tion.As an illustration, consider the quantization of 4-by-1 input vector
+
+                                    x = [x1, x2, x3, x4]T
+
+        In Fig. 9.12a, we show a single-stage vector quantizer for x.Alternatively, we may use a
+        two-stage hierarchical vector quantizer, as depicted in Fig. 9.12b.The significant differ-
+       ence between these two schemes is that the input dimension of the quantizer in Fig. 9.12a
+           is four, whereas for the quantizer in Fig. 9.12b it is two. Accordingly, the quantizer of
+         Fig. 9.12b requires a lookup table of smaller size and is therefore simpler to implement
+       than that of Fig. 9.12a.This is the advantage of a hierarchical quantizer over a conven-
+         tional quantizer.
+
+
+Case Study. First-Order Autoregressive Model
+
+         Luttrell (1989a) has demonstrated the performance of a multistage hierarchical vector
+        quantizer applied to various stochastic time series, with little loss in encoding accuracy.
+        In Fig. 9.13, we have reproduced Luttrell’s results for the case of a correlated Gaussian
+        noise process generated using a first-order autoregressive (AR) model, given as
+
+                               x(n + 1) = &x(n) +  (n)                        (9.30)
+===== PDF PAGE 483 (book page 452) =====
+452   Chapter 9  Self-Organizing Maps
+
+
+FIGURE 9.12  (a) Single-stage                                    Output
+vector quantizer with four-
+dimensional input. (b) Two-stage
+hierarchical vector quantizer using
+two-input vector quantizers. (From                                  Two-input
+S.P. Luttrell, 1989a, British Crown                                        vector
+copyright.)                          Output                      quantizer
+
+
+
+
+                                        Single-stage       Two-input             Two-input
+                                         vector             vector                  vector
+                                        quantizer         quantizer               quantizer
+
+
+
+
+                                        x1  x2  x3  x4       x1         x2            x3         x4
+                                              (a)                            (b)
+
+
+
+
+
+                                                                                   Stage 2
+
+
+
+                                                                                   Stage 1
+
+ Stage 1   Stage 2
+                                                      (b)
+         (a)
+
+
+                                                        Reconstruction
+
+
+
+
+
+                            (c)                                                   Original
+                                                                         (d)
+
+FIGURE 9.13  Two-stage encoding–decoding results, using the binary tree shown in red in Fig. 9.12,
+for the compression of correlated Gaussian noise input. Correlation coefficient & = 0.85. (From
+S.P. Luttrell, 1989a, British Crown copyright.)
+===== PDF PAGE 484 (book page 453) =====
+                                  Section 9.7  Hierarchical Vector Quantization   453
+
+where & is the AR coefficient and v(n) is drawn from a set of statistically independent
+and identically distributed (iid) Gaussian random variables of zero mean and unit vari-
+ance. Hence, we may show that x(n) is statistically characterized as follows:
+                                     [x(n)] = 0                              (9.31)
+                                              1
+                                      [x2(n)] =                                (9.32)
+                                           1 - &2
+                           [x(n + 1)x(n)]
+                             = &                              (9.33)
+                                 [x2(n)]
+
+Thus, & may also be viewed as the correlation coefficient of the time series {x(n)}.To ini-
+tiate the generation of the time series according to Eq. (9.30), a Gaussian random vari-
+able of zero mean and variance 1/(1 - &2) was used for x(0), and the value &   0.85 was
+used for the correlation coefficient.
+     For the vector quantization a hierarchical encoder with a four-dimensional input
+space, like the binary tree, shown in red in Fig. 9.12b, was used. For the AR time series
+{x(n)},translational symmetry implies that only two distinct lookup tables are needed.The
+size of each table depends exponentially on the number of input bits and linearly on the
+number of output bits. During training, a large number of bits is needed to represent
+numbers for a correct computation of the updates described in Eq. (9.24); as a result, the
+lookup tables are not used during training.Once training is complete,however,the num-
+ber of bits may be reduced to their normal level and the table entries filled in as required.
+For the encoder shown in Fig. 9.12b, the input samples were approximated by using four
+bits per sample.For all stages of the encoder,N (  17) code vectors were used,so the num-
+ber of output bits from each lookup table was approximately four,too.Thus,the address-
+space size of both the first-stage and second-stage lookup tables is 256 (   24   4), which
+means that the overall memory requirements for representing the tables are modest.
+     Figure 9.13 shows the encoding–decoding results obtained with x(n) as the input.
+The lower half of Fig 9.13a shows the code vectors for each of the two stages as a curve
+embedded in a two-dimensional input space; the upper half of Fig. 9.13a presents esti-
+mates of the corresponding co-occurrence matrices using 16   16 bins. Figure 9.13b pre-
+sents, as fragments of the time series, the following:
+
+   • the code vector computed by the first encoder stage;
+   • the reconstruction vector computed by the second stage that minimizes the mean-
+     square distortion while keeping all other variables fixed.
+
+Figure 9.13c presents 512 samples of both the original time series (top curve) and its
+reconstruction (bottom curve) from the output of the last encoder stage; the horizontal
+scale in Fig. 9.13c is half that in Fig. 9.13b. Finally, Fig. 9.13d presents a co-occurrence
+matrix created from a pair of samples: an original time-series sample and its corre-
+sponding reconstruction.The width of the band in Fig. 9.13d indicates the extent of the
+distortion produced by the hierarchical vector quantization.
+     Examining the waveforms in Fig. 9.13c, we see that the reconstruction is a good rep-
+resentation of the original time series, except for some positive and negative peaks that
+===== PDF PAGE 485 (book page 454) =====
+       454   Chapter 9  Self-Organizing Maps
+
+
+       were clipped. According to Luttrell (1989a), the normalized mean-square distortion was
+       computed to be almost as good as the corresponding result obtained with a single-stage four-
+       sample block encoder using one bit per sample that was reported in Jayant and Noll (1984).
+
+
+
+9.8  KERNEL SELF-ORGANIZING MAP
+
+       Kohonen’s self-organizing map algorithm is a powerful tool for exploring large amounts
+        of high-dimensional data, exemplified by many large-scale visualization and data-
+       mining applications. However, from a theoretical perspective, the self-organizing map
+        algorithm has two fundamental limitations:
+
+            1. The estimate of the probability density function of the input space provided by
+             the algorithm lacks accuracy. Indeed, this shortcoming of the algorithm shows
+                 itself up in the experimental results presented in Fig. 9.8.This shortcoming is also
+            found theoretically, be that in Eq. (9.28) or Eq. (9.29), in either one of which the
+             density-matching property of the algorithm is imperfect.
+            2. The formulation of the algorithm has no objective function that could be opti-
+             mized. Considering the nonlinear stochastic characterization of the algorithm, the
+             lack of an objective function makes the problem of developing a proof of conver-
+            gence that much more difficult.
+
+        Indeed, it is largely these two limitations of the self-organizing map, particularly the lat-
+         ter one, that have prompted many investigators to devise different ways of approaching
+        the formulation of feature-mapping models. In this section, we describe a kernel-based
+        formulation of the self-organizing map developed by Van Hulle (2002b), the motiva-
+        tion of which is improved topographic mapping.
+
+
+Objective Function
+
+        In applications of the kernel method we have discussed previously, exemplified by the
+        support vector machine (SVM) and kernel principal-components analysis, the kernel
+       parameters are usually fixed. In contrast, in a kernel self-organizing map (SOM), each
+       neuron in the lattice structure of the map acts as a kernel.As such, the kernel parame-
+         ters are adjusted individually in accordance with a prescribed objective function,
+       which is maximized iteratively so as to facilitate the formation of a satisfactory topo-
+        graphic map.
+             In this section, we focus attention on the joint entropy of the kernel (i.e., neural)
+       outputs as the objective function. The notion of entropy is discussed in detail in
+       Chapter 10. For the present, it suffices to start with the definition of this new concept.
+       Consider a continuous random variable Yi, whose probability density function is
+       denoted by pYi(yi) , where the sample value yi lies in the range 0    yi 6 q . The
+         differential entropy of Yi is defined by
+
+                                    q
+                          H(Yi) = -                    3-qpYi(yi) log pyi(yi)dyi                    (9.34)
+===== PDF PAGE 486 (book page 455) =====
+                                               Section 9.8  Kernel Self-Organizing Map   455
+
+
+       where we have used log to denote the logarithm to be consistent with the terminology
+        of Chapter 10. For the kernel SOM, the random variable Yi refers to the output of the
+         ith kernel in the lattice, and yi refers to a sample value of Yi.
+             In what follows, we will proceed in a bottom-up manner:
+
+          • The differential entropy of a given kernel is first maximized.
+          • Then, when this maximization has been attained, the kernel parameters are
+             adjusted so as to maximize the “mutual information” between the kernel’s output
+           and input.We will have more to say on this second new concept later on.
+
+Definition of the Kernel
+
+       Let the kernel be denoted by k(x, wi,   i), where x is the input vector of dimensionality
+       m, wi is the weight (parameter) vector of the ith kernel, and     i is its width; the index
+             i    1, 2, ..., l, where l is the total number of neurons constituting the lattice structure of
+        the map. The rationale for assigning the index i to the kernel width, in addition to the
+       weight vector, is that both parameters will be iteratively adjusted.With the kernel being
+         radially symmetric around its center, defined by wi, we have
+                           k(x, wi,   i) =    -          i),       i = 1, 2, ..., l              (9.35)                                     k(7x    wi7,
+       where x -      is the Euclidean distance between the input vector x and the weight                                     7      wi7
+        vector wi, both of which naturally have the same dimension.
+           Now, just as in the case of SVM and kernel PCA,we look to a probability distribution—
+       namely,a Gaussian one—for the kernel definition.We will also look for a probability dis-
+        tribution but adopt a different definition for the kernel, as explained next.
+            Suppose the kernel output yi has “bounded” support.Then the differential entropy
+        H(Yi), defined in Eq. (9.34), will be maximized when Yi is uniformly distributed. (The
+         justification for this statement is that entropy is a measure of randomness, and a uniform
+         distribution is the extreme form of randomness.) The optimality condition just stated
+        occurs when the output distribution matches the cumulative distribution function of the
+        input space. For a Gaussian-distributed input vector x, we find that the cumulative dis-
+        tribution function of the corresponding Euclidean distance x - wi is the incomplete
+      gamma distribution. This distribution, to be defined, is the desired kernel definition.
+            Let the m elements of the input vector x be statistically independent and identi-
+         cally distributed (iid), with the jth element being Gaussian distributed with mean     j and
+        variance   2. Let v denote the squared Euclidean distance between the input vector x
+       and the mean vector  = [   1,   2, ...,  m]T, as shown by
+                           =   -     2                                                 7x              7
+                                      m
+                           =     -                   a (xj       j)2                            (9.36)
+                                                   j=1
+
+      The random variable V, represented by the sample value v, has a chi-square distribution,
+        as shown by (Abramowitz and Stegun, 1965)
+
+                                  1
+                                                   (m 2)-1exp                                                                                                                      ,        0          (9.37)                   pV( ) =                                                                                        2 b                          m2m 2                                           a- 2                            (m 2)
+===== PDF PAGE 487 (book page 456) =====
+456   Chapter 9  Self-Organizing Maps
+
+where m is the number of degrees of freedom of the distribution and   (.) is the gamma
+function, defined by
+
+                              q
+                              ( ) =     z -1exp(-z)dz                        (9.38)
+                 30
+
+Let r denote the radial distance to the center of the kernel, defined by
+
+                                 r =   1 2 =  x -                                (9.39)                                                                                                            7                 7
+which represents the sample value of a new random variable R.Then, using the rule for
+the transformation of the random V into the random variable R, we write
+
+                                     pV( )
+                                pR(r) =                                      (9.40)
+                                                                                                                                                                                                                                                                                                                                           ` 00r    `
+
+Using this transformation, we find after some appropriate algebraic manipulations that
+the probability density function of the random variable R, represented by the sample
+value r, is given by the following (see Problem 9.8):
+
+                            1          r m-1          r2
+                                         exp                                                                                                          ,     r   0                                             a  b                                     a- 2  2b                                                                                  (9.41)            pR(r) =   2(m 2)-1 (m 2)                       •                            0,                                         r 6 0
+
+    The continuous curves (printed in black) in Fig.9.14 are plots of the probability den-
+sity function pR(r) versus the distance r for unit variance and increasing m   1,2,3,....From
+these plots we see that as the input-space dimensionality m increases, pR(r) approaches a
+Gaussian function rather rapidly. To be more specific, the second-order statistical para-
+meters of the approximating Gaussian function are defined by (Van Hulle, 2002b)
+
+
+                         (R) L 2m
+                                                     2        for large m                     (9.42)                                            ∂
+                       Var[R] L
+                                  2
+
+Determination of the cumulative distribution function of the random variable R is
+addressed in part (a) of Problem 9.9, the solution for which is defined by the incomplete
+gamma distribution (Abramowitz and Stegun, 1965):
+
+
+                                                                                          ,                                 ≠a m2   r2                                              2  2 b
+                         PR(r∑m) = 1 -                                    (9.43)
+                                   ≠a m2 b
+                       ¯˚˚˚˘˚˚˚˙
+                            Complement of incomplete
+                            gamma distribution
+===== PDF PAGE 488 (book page 457) =====
+                                       Section 9.8  Kernel Self-Organizing Map   457
+
+
+
+
+
+                    0.8
+
+
+
+
+
+                    0.6
+                          k(r)
+                              pR(r),
+                    0.4
+
+
+
+
+
+                    0.2
+
+
+
+
+
+                    0.0
+                   0         1         2         3         4         5         6
+                                                   distance r
+
+           FIGURE 9.14  Two different sets of plots versus the distance r are shown in
+              the figure for unit variance and increasing dimensionality m = 1, 2, 3, ...:
+
+              •  The continuous curves (printed in black) are plots of the probability
+                   density function of Eq. (9.41).
+              •  The dashed curves (printed in red) are plots of the complement of the
+                  incomplete gamma distribution or, equivalently, kernel k(r) of Eq. (9.44)
+                  with r =   - w  .                                 7x              7
+              (This figure is reproduced with the permission of Dr. Marc Van Hulle.)
+
+
+
+
+
+           m   r2   m
+    The factor                                                 is the complement of the incomplete gamma dis-                                       ,                     a 2                     2  2 b    a 2 b
+tribution, plots of which versus the distance r are also included as the dashed curves
+(printed in red) in Fig. 9.14 for unit variance and increasing m.These curves also provide
+graphical plots of the desired kernel.Specifically,viewing r2 as the squared Euclidean dis-
+tance between the input vector x and the weight vector wi for the ith neuron, the cor-
+responding kernel k(x, wi,    i ) is finally defined as follows (Van Hulle, 2002b):
+                           1   m   -      2                                                     wi7                                                                        , 7x                                                                                              ,       i = 1, 2, ..., l        (9.44)              k(x, wi,   i) =                                                          b                m     a 2                                        2  2i                                  a 2 b
+===== PDF PAGE 489 (book page 458) =====
+       458   Chapter 9  Self-Organizing Maps
+
+       Note that the kernel, centered on r =   -       , is radially symmetric for all i. Most                                                  7x    wi7
+        importantly,the adoption of the incomplete gamma distribution ensures that the kernel’s
+         differential is maximized when the input distribution is Gaussian.
+
+
+
+Learning Algorithm for Map Formation
+
+       With the kernel function of Eq. (9.44) at hand, we are now ready to formulate the algo-
+        rithm for self-organized topographic formation, using a kernel function to describe each
+       neuron in the map.
+        We begin by deriving formulas for the gradients of the objective function defined
+         in Eq. (9.34) with respect to the kernel parameters: the weight vector wi and kernel
+       width     i for i = 1, 2, ..., l. As it stands now, however, the objective function H(Yi) is
+        defined in terms of the ith neural output
+
+                                        yi = k(x, wi,   i),       i = 1, 2, ..., l                     (9.45)
+
+     On the other hand, the distribution of Eq. (9.41) is defined in terms of the radial distance
+         r to the center of the kernel.We therefore need to make a change of random variables
+       from R to Yi, and correspondingly we write
+
+                                                pR(r)
+                                              pYi(yi) =                                     (9.46)
+                                                                                                                                                                                                                                                                                                                                                                                                        ` dyidr      `
+
+       where the denominator on the right-hand side accounts for the dependence of yi on r.
+       Hence, substituting Eq. (9.46) into Eq. (9.34), we may redefine the objective function
+       H(Yi) as
+                           q                  q          0yi(r)
+                 H(Yi) = -   pR(r)logpR(r)dr +                                 (9.47)               30          30  pR(r)log`  0r  `dr
+
+           To proceed further, consider first the gradient of H(Yi) with respect to the weight
+        vector wi. The first term on the right-hand side of this equation is independent of wi.
+      The second term is the expectation of the partial derivative log (0yi(r)) dr . We may
+        therefore express the derivative of H(Yi) with respect to wi as
+
+                             0H(Yi)      0         0yi(r)
+                            =                                           (9.48)                                     0wi      0wi  clog`  0r                 ` d
+
+       Suppose now that for each kernel we start with a training sample of r’s to approximate
+        the probability density function pR(r) so as to maximize the differential entropy of the
+        kernel output yi(r). We may then replace the expectation on the right-hand side of
+       Eq. (9.48) with a deterministic quantity, as shown by
+
+                                                0yi(r)           0yi(r)
+                                 =                                   (9.49)                                         clog`  0r                ` d     log`  0r                `
+===== PDF PAGE 490 (book page 459) =====
+                                       Section 9.8  Kernel Self-Organizing Map   459
+
+where yi(r) is the value of yi(r) averaged over the training sample of r’s.Accordingly, we
+may rewrite Eq. (9.48) in the simplified form
+                      0H(yi)      0       0yi(r)                    =                          0wi      0wi a log`  0r                 ` b
+                                     0r  0       0yi(r)
+                    =                                               (9.50)                                   0wi 0r a log`  0r                 ` b
+
+The avereged yi(r) has the form of complement of incomplete gamma distribution
+defined in Eq. (9.43), the use of which yields (see part (b) of Problem 9.9)
+                      0yi(r)      - 22                      r2                 =                                                                                  (9.51)                                          rm-1exp                                                                                   2 b                       0r                                       a- 2                      (m 2)(22  i)m
+Recall that the kernel is symmetrically centered on the point
+                                     r =  x - wi
+Thus, performing the partial differentiation 0yi(r) 0r of Eq. (9.51) with respect to wi
+and substituting the result into Eq. (9.50), we obtain (after simplifying)
+                   0H(yi)   x - wi             x - wi                  =                                                                                  (9.52)                         - (m - 1)                                                2                                                                                   2 b                       0wi                                                                                   i                                                         a x - wi
+
+The following two remarks about Eq. (9.52) are noteworthy:
+
+  (i) Both terms on the right-hand side of the equation converge to the centroid of the
+     input vector x for a large number of iterations.
+ (ii) For a Gaussian-distributed input vector x of dimensionality m, we know from pre-
+     vious discussion that the expectation
+                                     [ x - wi 2] = m  2i                            (9.53)
+
+    The second term on the right-hand side of the equation is therefore expected to
+     be smaller than the first term for all m.
+
+    From a computational point of view, it would be highly desirable to simplify
+Eq. (9.52) so that we end up with a single learning-rate parameter for the update rule
+pertaining to the weight vector wi.11 To this end, we opt for a heuristic proposition:
+Replace the squared Euclidean term x - wi 2 with the expected value of Eq. (9.53),
+thereby approximating Eq. (9.52) as follows:
+                         0H(yi)   x - wi                      L                                                          2      for all i                       (9.54)                             0wi    m   i
+
+With the objective function being maximized, the weight update is naturally applied in
+the same direction as the gradient vector of Eq. (9.54), in accordance with gradient
+ascent.We may thus write
+                                       0H(yi)
+                          ¢wi =  w                                               a  0wi   b
+===== PDF PAGE 491 (book page 460) =====
+       460   Chapter 9  Self-Organizing Maps
+
+       where  w is a small learning-rate parameter.Absorbing the fixed dimensionality m of the
+        input vector x in  w, we may finally express the weight adjustment as
+                                              x - wi
+                                                                                           (9.55)                                 ¢wi L  w                                                         a      2   b                                                                                                                                  i
+
+      The first update formula of the kernel SOM algorithm is therefore
+                                     wi+ = wi + ¢wi
+                                                x - wi
+                                                                                           (9.56)                          = wi +  w                                                           a      2   b                                                                                                                                        i
+
+       where wi and w i denote the old and updated values of the weight vector of neuron i,
+         respectively.
+            Consider next the gradient vector of the objective function H(yi) with respect to
+        the kernel width    i. Proceeding in a manner similar to that described for the gradient
+        vector 0H(yi) (0wi) , we obtain
+                                0H(yi)    1   x - wi 2                           =                                      - 1                                                                                           (9.57)                                                                            2                                            0                                                                        b                                                                                                               i a  m                                                                                             i                                                                                                                                  i
+
+     We may thus define the kernel-width adjustment as
+                                         0H(yi)                        ¢  =
+                                                                                             i         0
+                                                                                                                       i
+                                           x - wi 2                          =                                     - 1                                                                                           (9.58)                                                                         2                                                                      b                                                                                                           i a  m                                                                                                                              i
+
+       where     is the second learning-rate parameter. For the second update formula of the
+        kernel SOM algorithm, we therefore have
+                                   + =  + ¢
+                                                                                   i              i                i
+                                             x - wi 2                            +                        =                                      - 1                                                                                           (9.59)                                                                                                   i                                                                             2                                                                         b                                                                                                                i a  m                                                                                                                                    i
+
+      The two update rules given by Eqs. (9.56) and (9.59) work well for a single neuron.We
+        next consider their extensions for a network of multiple neurons.
+
+
+Joint Maximization of the Objective Function
+
+       The maximization of the objective function H(yi) on a neuron-by-neuron basis is not suf-
+          ficient for a workable algorithm.To see why this is so,consider a lattice made up of two neu-
+        rons whose respective kernel outputs are denoted by y1 and y2.When the update equations
+        of Eqs.(9.56) and (9.59) are used,assuming a Gaussian input distribution,for example,the
+       two neural kernels will eventually coincide; in other words, the two kernel outputs y1 and
+         y2 become statistically dependent.To guard against this unsatisfactory eventuality (i.e., to
+        maintain the statistical independence of y1 and y2 as much as possible),we should maximize
+        the objective function H(yi) by putting the mechanism of kernel adaptation in a competitive-
+        learning framework, which is exactly what we did in deriving Kohonen’s SOM algorithm.
+===== PDF PAGE 492 (book page 461) =====
+                                               Section 9.8  Kernel Self-Organizing Map   461
+
+
+       Then the kernel of the neuron winning the competition will decrease its range of interac-
+         tion with neighboring neurons, particularly when the winning neuron is strongly active;
+         thus,the overlap with neighboring neurons is diminished.Moreover,as we did with Kohonen’s
+     SOM algorithm, we impose a neighborhood function on the learning process in order to
+         topologically preserve the neural lattice with respect to the data distribution of the input
+         space. Accordingly,the combined use of competitive learning and a neighborhood function
+        enables us to use the two update rules with multiple neurons, as discussed next.
+
+Topographic Map Formation
+       Consider a lattice a consisting of l neurons characterized by a corresponding set of
+       (complement of incomplete gamma distribution) kernels
+                                      k(x,wi,  i),       i = 1, 2, ..., l                        (9.60)
+
+       With topographic map formation as the objective, we introduce an activity-based
+       competition among the l neurons in the lattice a, with the winning neuron being
+       defined by
+                                  i(x) = arg max yj(x),     for j  a                    (9.61)
+                                                                                                       i
+      Note that this similarity-matching criterion is different from that of Eq. (9.3), which
+          is based on a minimum distance-based neuronal competition. The two criteria of
+       Eqs. (9.3) and (9.61) are equivalent only when all the neural kernels have equal
+       widths (radii).
+           To supply the information needed for topological map formation, as in Kohonen’s
+      SOM, we introduce a neighborhood function hj, i(x), centered on the winning neuron i(x).
+       Moreover, following the discussion in Section 9.3, we adopt a monotonically decreasing
+        function of the lattice distance from the winning neuron i(x). In particular, we opt for
+        the Gaussian function of Eq. (9.4), reproduced here in the form
+                                                            xj - wi 2
+                                                                                                    ,      j  a                   (9.62)                                        hj, i(x) = exp                                                                     2    b                              a-    2
+
+       where  denotes the range of the neighborhood function hj,i(x); the neighborhood range
+         should not be confused with the kernel width    i.
+
+
+Summary of the Kernel SOM Algorithm
+
+     We are now ready to describe the steps involved in the kernel self-organizing map:
+
+            1.  Initialization. Choose random values for the initial weight vectors wi(0) and kernel
+             widths  i(0) for i = 1, 2, ..., l, where l is the total number of neurons in the lattice
+             structure.The only restriction here is that the wi(0) and  i(0) be different for the
+              different neurons.
+            2. Sampling. Draw a sample x from the input distribution with a certain probability.
+            3. Similarity matching. At time-step n of the algorithm, identify the winning neuron
+                 i(x), using the criterion:
+                                    i(x) = arg max yj(x),      j = 1, 2, ..., l
+                                                                                                             i
+===== PDF PAGE 493 (book page 462) =====
+       462   Chapter 9  Self-Organizing Maps
+
+
+            4. Adaptation. Adjust the weight vector and width of each kernel, using the respec-
+               tive update formulas
+
+                                                    whj, i(x)
+                                 wj(n) +       2   (x(n) - wj(n)),      j  a
+                  wj(n + 1) =                              j                                        (9.63)                                  µ
+                                              wj(n),                     otherwise
+
+                                                         hj, i(x)   x(n) - wj(n) 2
+                                    j(n) +                 -       ,      j  a                                              £  m  2(n)j         1§                 (9.64)                   j(n + 1) =                j(n)                             µ
+                                                  j(n),                             otherwise
+
+       where  w and   are the two learning-rate parameters of the algorithm and hj, i(x) is the
+       neighborhood function centered on the winning neuron i(x), defined in accordance with
+       Eq. (9.61). As in Kohonen’s SOM, the neighborood range   is permitted to decay expo-
+         nentially over time.
+
+9.9  COMPUTER EXPERIMENT II: DISENTANGLING LATTICE DYNAMICS
+    USING KERNEL SOM
+
+        In this experiment, we revisit a two-dimensional lattice, which was studied in part I of
+        the computer experiment of Section 9.5, except that this time we use the kernel SOM
+         in the experiment.The two learning-rate parameters of the algorithm were chosen to be
+
+                               = 0.01                                            w
+
+       and
+                              = 10-4 w
+
+      The two-dimensional lattice is a square lattice made up of 24-by-24 neurons, and the
+        input data are uniformly distributed.The weights were initialized by sampling from the
+      same input distribution, and the radii were initialized by sampling the uniform distrib-
+        ution [0, 0. 1].The neighborhood function used a Gaussian function with the width
+
+                                             n
+                                 (n) =  0exp        0                                 (9.64)                                    a-2   a nmax b b
+
+       where nmax denotes the maximum number of time-steps and  0 denotes the range spanned
+       by the neighborhood function at time n   0.The values used in the experiment are
+                                           nmax = 2 * 106
+
+       and
+                               = 12                                                                 0
+
+       These choices were made to ensure that the neighborhood function will vanish at the end
+        of the learning process, at which point it assumes the approximate value 4.5    10-10,
+===== PDF PAGE 494 (book page 463) =====
+            Section 9.9  Computer Experiment II: Disentangling Lattice Dynamics   463
+
+
+                                         FIGURE 9.15  The evolution of a 24-by-24 lattice
+                                                over time, the values of which (in terms of the
+                                         number of iterations) are given below each picture.
+                                                   Left column: Evolution of the kernel weights. Right
+                                               column: Evolution of the kernel widths. Each box in
+                                                  the figure outlines the result of a uniform input
+                                                    distribution.The time given below each map
+                                                    represents the number of iterations. (This figure is
+Time = 0               Time = 0              reproduced with the permission of Dr. Marc Van
+                                                      Hulle.)
+
+
+
+
+
+Time = 1k              Time = 1k
+
+
+
+
+
+Time = 10k             Time = 10k
+
+
+
+
+
+Time = 2M              Time = 2M
+
+
+
+which is practically zero.When this condition is finally reached, the neighborhood func-
+tion encompasses the winning neuron alone.
+     Figure 9.15 presents two sequences illustrating the disentanglement of the topo-
+graphic maps produced by the kernel SOM algorithm. Note that
+
+   • the pictures displayed in the left-hand column of the figure show the evolution of
+     the kernel weights over time n;
+   • the pictures displayed in the right-half column of the figure show the correspond-
+     ing evolution of the kernel widths over time n.
+===== PDF PAGE 495 (book page 464) =====
+       464   Chapter 9  Self-Organizing Maps
+
+
+       Comparing the final form of the topographic map on the left-hand column of Fig. 9.15
+        with that of Fig. 9.8, computed by the kernel SOM and the conventional SOM on 24-by-
+       24 lattices and for roughly the same number of iterations, respectively, we may make
+        the following significant observation:
+
+            The distribution of the topographic map computed by the kernel SOM is much closer to the
+             uniform distribution assigned to the input data space than that of the topographic map com-
+              puted by the conventional SOM.
+
+        Accordingly, we may go on to say that the magnification factor m(x) computed by the
+        kernel SOM matches the input density pX(x) better than the conventional SOM does;
+        that is, the kernel SOM may come closer to the ideal condition of Eq. (9.27).
+
+
+
+9.10  RELATIONSHIP BETWEEN KERNEL SOM
+    AND KULLBACK–LEIBLER DIVERGENCE
+
+     We find it informative to discuss the relationship between the kernel SOM (using incom-
+        plete gamma distribution kernels) and Kullback–Leibler divergence (KLD). KLD, to be
+        discussed in detail in the next chapter, provides a formula for assessing the quality of a
+        density estimate measured against the true density. Let the true density be denoted by
+        pX(x) and its estimate be denoted by pˆ X(x) . Then we define KLD between these two
+         densities as
+
+                                   q         pX(x)
+                            DpX  pˆX =     pX(x)log       dx                    (9.65)                    3-q           a pˆ X(x) b
+
+       where we have followed the commonly used terminology in the literature on informa-
+         tion theory.So defined,KLD is always a nonnegative number that assumes the value zero
+             if, and only if, pˆ X(x) matches pX(x) exactly.
+            For the present discussion, suppose the density estimate is expressed as a mixture
+        of Gaussian density functions with equal mixings, as shown by
+
+                                                                                       l                                 1                                          1
+                                              exp                                                                                           (9.66)                                 pˆ X(x wi,  i) =                                                          x - wi 2                a                                                                                      2                                                                   2 m                                                                                   b                                         a- 21                                        (2 )m                                                     l i=1                                                                                                                        i                                                                                                                                                    i
+
+       which is conditional on the weight vector wi and the width    i, for i = 1, 2, …, l.The opti-
+       mal density estimate, pX(x), is obtained by minimizing the KLD between it and the den-
+          sity estimate pˆ X(x wi,   i),In effect,the optimal density estimate pX(x) is viewed as the true
+         density. With optimality as the issue of interest, we need to differentiate the KLD of
+       Eq. (9.66) with respect to the adjustable parameters, wi and  i.To this end, we obtain the
+        following pair of partial derivatives with respect to wi:
+                      0                 0   q             pX(x)                   =                   (DpX  pˆX)           pX(x)log                 0wi            0wi 3- q          a pˆ X(x wi,   i) bdx
+                           q  0
+                   =          (pX(x)log pX(x) - pX(x)log pˆ X(x wi,  i))dx
+               3- q 0wi
+===== PDF PAGE 496 (book page 465) =====
+           Section 9.10  Relationship Between Kernel SOM and Kullback–leibler   465
+
+                      q         0
+              = -
+            3- qpX(x) 0wi (log pˆ X(x wi,  i))dx
+                      q           1        0
+              = -     pX(x)                         pˆ X(x wi,   i)               (9.67)            3- q       a pˆ X(x wi,   i) 0wi          bdx
+
+Similarly, we may express the partial derivative with respect to     i as
+             0              q           1        0
+            (DpX  pˆ X) = -    pX(x)                        pˆ X(x wi,   i) dx           (9.68)                                                           0           0                                                                                                                            i             b                             i       3- q       a pˆX(x wi,   i)
+
+Setting these two partial derivatives of the KLD equal to zero and then invoking sto-
+chastic approximation theory (Robbins and Monro,1951),we obtain the pair of learning
+rules (Van Hulle, 2002b)
+                                           x - wi
+                                                                                                      ,                     (9.69)                      ¢wi =   wpˆ X(x wi,   i)                                                      a      2   b                                                                                                                           i
+
+and
+                       m   x - wi 2              ¢                                     - 1                                                                                  (9.70)                                                        i                =   wpˆ X(x wi,   i)                                                                         2                                                                      b                                                                                                          i a  m                                                                                                                              i
+for i = 1,2,...,l;the term pˆ X(x wi,   i) is the conditional posterior density of the ith neuron
+characterized by the weight vector wi and width    i.
+     Suppose we set the conditional posterior density
+                                  pˆ X(xj wi,   i) =     ji  for j = 1, 2, ..., l                   (9.71)
+
+where
+                                            for j =  i                       =
+                                                                        ji                                  e10 for j Z  i
+
+When this ideal condition is satisfied, we say that neuron i is the winning neuron in the
+competition among the neurons j = 1, 2, ..., l. We may therefore view the conditional
+posterior density function pˆ X(x wj,   j) as playing the role of the topological neighborhood
+function hj,i(x) introduced in the formulation of the kernel SOM. Indeed, setting
+                                              pˆ X(x wj,   j) = hj, i(x)                            (9.72)
+we find that the pair of update rules derived from the Kullback–Leibler divergence,
+namely, Eqs. (9.69) and (9.70), has a mathematical form similar to the corresponding
+pair of update rules, Eqs. (9.63) and (9.64), derived in Section 9.9 for the kernel SOM.
+   We may therefore make the following statement (Van Hulle, 2002b):
+
+     Minimization of the Kullback–Leibler divergence, assuming a Gaussian mixture model, is
+      equivalent to maximization of the joint entropy defined in terms of incomplete gamma distrib-
+      ution kernels and an activity-based neighborhood function,which are at the core of kernel SOM.
+
+This statement is particularly important in the context of density estimation, where we
+are given a data set {xi}Ni=1 and the requirement is to compute an estimate of the under-
+lying distribution intrinsic to generation of the data.
+===== PDF PAGE 497 (book page 466) =====
+       466   Chapter 9  Self-Organizing Maps
+
+9.11  SUMMARY AND DISCUSSION
+
+        Self-Organizing Map
+
+      The self-organizing map due to Kohonen (1982) is a simple, yet powerful, algorithm that
+           is typically built around a one- or two-dimensional lattice of neurons for capturing the
+       important features contained in an input (data) space of interest. In so doing, it pro-
+        vides a structural representation of the input data by the neurons’ weight vectors as
+        prototypes. The SOM algorithm is neurobiologically inspired, incorporating the mech-
+       anisms that are basic to self-organization, as discussed in Chapter 8: competition, coop-
+        eration,self-amplification,and structural information.It may therefore serve as a generic,
+       though degenerate, model for describing the emergent behavior of collective-ordering
+      phenomena in complex systems after starting from total disorder. In other words, the
+     SOM has a built-in capability of producing “order out of disorder” in an evolutionary
+        process over the course of time.
+           The self-organizing map may also be viewed as a vector quantizer, thereby pro-
+        viding an analytic approach for deriving the update rule used to adjust the weight vec-
+        tors (Luttrell, 1989b). This latter approach clearly emphasizes the role of the
+       neighborhood function as a probability density function.
+                 It should, however, be emphasized that this latter approach, based on the use of
+       average distribution D1 in Eq. (9.19) as the cost function to be minimized, can be justi-
+         fied only when the feature map is already well ordered. In Erwin et al. (1992b), it is
+      shown that the learning dynamics of a self-organizing map during the ordering phase of
+        the adaptive process (i.e.,during the topological ordering of a feature map that is initially
+        highly disordered) cannot be described by a stochastic gradient descent on a single cost
+        function. But in the case of a one-dimensional lattice, it may be described using a set of
+        cost functions, one for each neuron in the network, that are independently minimized
+        following a stochastic gradient descent.
+
+       Convergence Considerations of Self-Organizing Map
+
+      What is remarkable about Kohonen’s SOM algorithm is that it is so simple to implement,
+        yet mathematically so difficult to analyze its properties in a general setting. Some fairly
+       powerful methods have been used to analyze it by several investigators, but they have
+        only produced results of limited applicability. In Cottrell et al. (1997), a survey of results
+      on theoretical aspects of the SOM algorithm is given. In particular, the survey highlights
+       a result given by Forte and Pagés (1995, 1996) which states that in the case of a one-
+        dimensional lattice, we have a rigorous proof of the “almost sure” convergence of the
+     SOM algorithm to a unique state after completion of the self-organization phase.This
+       important result has been shown to hold for a general class of neighborhood functions.
+       However, the same cannot be said in a multidimensional setting.
+
+        Neurobiological Considerations
+
+       With the self-organizing map being inspired by ideas derived from cortical maps in the
+         brain, it seems natural to enquire whether such a model could actually explain the for-
+       mation of cortical maps. Erwin et al. (1995) have performed such an investigation.They
+       have shown that the self-organizing map is able to explain the formation of computational
+===== PDF PAGE 498 (book page 467) =====
+                                         Section 9.11  Summary and Discussion   467
+
+
+maps in the primary visual cortex of the macaque monkey.The input space used in this
+study had five dimensions: two dimensions for representing the position of a receptive
+field in retinotopic space, and the remaining three dimensions for respectively repre-
+senting orientation preference, orientation selectivity, and ocular dominance. The cor-
+tical surface is divided into small patches that are considered as computational units
+(i.e., artificial neurons) of a two-dimensional square lattice. Under certain assumptions,
+it is shown that Hebbian learning leads to spatial patterns of orientation and ocular
+dominance that are remarkably similar to those found in the macaque monkey.
+
+Applications of The Self-Organizing Map
+
+The combination of the simplicity of the SOM algorithm and its powerful capability for
+insightful visualization has prompted the algorithm’s use for many large-scale applica-
+tions.Typically, the algorithm is trained in an unsupervised mode, using a large train-
+ing sample of data. In particular, if the data contain semantically related object groupings
+(classes), the subsets of vectors belonging to the user-defined classes are mapped by the
+SOM in such a way that the distribution of the data vectors over the map computed by
+the algorithm provides a two-dimensional discrete approximation of the underlying dis-
+tribution of the original data space. Building on this idea, in Laaksonen et al. (2004) and
+Laaksonen and Viitaniemi (2007), the SOM is successfully used to detect and describe
+ontological relations between semantic objects and object classes in a visual database con-
+taining 2,618 images, each of which belongs to one or more predefined semantic classes.
+The ontological relations used in the study include the following:
+
+   • simultaneous existence of objects from two or more object classes in one image;
+   • taxonomy of visual similarity;
+   • spatial relationships between different object types in one image.
+
+     In another application altogether different, Honkela et al. (1995) have used the
+SOM algorithm to study the semantic roles of words in natural languages, where the
+roles are reflected by the contexts in which they occur. The objective of the study was
+to compute a contextual map for the explicit visualization of these roles. In the experi-
+ments carried out in the study, the source database consisted of English translations of
+fairy tales by the Brothers Grimm, without any prior syntactic or semantic categoriza-
+tion of the words; the number of words was almost 250,000 in total, and the size of the
+vocabulary was over 7,000 words. The SOM algorithm was able to create a contextual
+map that seemed to comply reasonably well with the traditional syntactical categoriza-
+tions and human intuition about the semantics of the words.The analysis of textual con-
+tent has been extended to collections of millions of documents;in this kind of application,
+the number of neurons in the lattice may reach hundreds of thousands, and the dimen-
+sionality of the input data space may be as high as thousands (Honkela, 2007). It is large-
+scale applications of this kind that make the self-organizing map such a powerful tool.
+
+The Kernel SOM
+
+In the latter part of the chapter,we described Van Hulle’s (2002b) kernel SOM algorithm,
+the primary aim of which is to provide improved topographic mappings and approximate
+distribution capabilities. A distinctive feature of the kernel SOM is that its derivation
+===== PDF PAGE 499 (book page 468) =====
+       468   Chapter 9  Self-Organizing Maps
+
+
+        begins with the formulation of an entropic objective function. Most importantly, the
+        kernel SOM is an on-line, stochastic-gradient-based algorithm.
+           Comparing the two self-organizing maps studied in the chapter, we may say that
+        the standard SOM and kernel SOM have similar update rules for the weight vectors in
+        the neural lattice. Also, they make the weight updates in the same direction, but use
+         different learning-rate parameters. Unlike the standard SOM, the kernel SOM has the
+         built-in capability to automatically adjust the kernel with     i for each neuron i in the lat-
+          tice, so as to maximize the joint entropy of the kernel (neuron) outputs.
+           However, the kernel SOM requires careful tuning of the two learning-rate pa-
+        rameters  w and      , in order to keep the weight and width updates from exploding.This
+        explosion happens if, and when, the inverse of the kernel-width variance     i2 becomes
+        greater than the learning-rate parameter  w or     . Such undesirable behavior is attrib-
+       uted to the fact that in the update rules of Eqs. (9.56) and (9.59), the learning-rate para-
+       meters  w and    are divided by     i2 and    i, respectively. To avoid the possibility of
+        explosive growth in wi and    i, we may replace     i2 by the sum term     i2        , where   is a
+        prescribed small constant.
+
+
+NOTES AND REFERENCES
+
+              1. There are other types of competitive learning where there is no winner, such as those dis-
+              cussed in Heskes (2001) and Van Hulle (2005).
+              2. The two feature-mapping models of Fig. 9.1 were inspired by the pioneering self-organizing
+                studies of von der Malsburg (1973), who noted that a model of the visual cortex could not
+             be entirely genetically predetermined; rather, a self-organizing process involving synaptic
+               learning may be responsible for the local ordering of feature-sensitive cortical cells. How-
+                ever, global topographic ordering was not achieved in von der Malsburg’s model, because
+              the model used a fixed (small) neighborhood. The computer simulation by von der Mals-
+             burg was perhaps the first to demonstrate self-organization.
+              3. Amari (1980) relaxes this restriction on the synaptic weights of the postsynaptic neurons
+            somewhat.The mathematical analysis presented by Amari elucidates the dynamic stability
+               of a cortical map formed by self-organization.
+              4. The competitive-learning rule described in Eq. (9.3) was first introduced into the neural
+             network literature in Grossberg (1969).
+              5. In the original form of the SOM algorithm derived by Kohonen (1982), the topological
+             neighborhood is assumed to have a constant amplitude. Let dj, i denote the lateral distance
+             between winning neuron i and excited neuron j inside the neighborhood function.The topo-
+                logical neighborhood for the case of a one-dimensional lattice was defined by
+
+                               -K    dj, i  K
+                                                              hj, i =                                        (A)                                                     e1,0,     otherwise
+
+             where 2K is the overall size of the one-dimensional neighborhood of excited neurons.Contrary
+               to neurobiological considerations, the implication of the model described in Eq. (A) is that all
+               the neurons located inside the topological neighborhood fire at the same rate,and the interac-
+                tion among those neurons is independent of their lateral distance from the winning neuron i.
+              6. In Erwin et al. (1992b), it is shown that metastable states, representing topological defects
+                in the configuration of a feature map, arise when the SOM algorithm uses a neighborhood
+===== PDF PAGE 500 (book page 469) =====
+                                                   Notes and References   469
+
+
+    function that is not convex.A broad, convex neighborhood function, such as a broad Gauss-
+     ian, leads to relatively shorter topological ordering times than a nonconvex one, due to the
+    absence of metastable states.
+
+ 7. In Note 3 of Chapter 5, it was pointed out that the communications and information the-
+    ory literature, an early method known as the Lloyd algorithm was proposed for scalar quan-
+     tization. The algorithm was first described by Lloyd in an unpublished 1957 report at Bell
+    Laboratories (Lloyd, 1957) and then much later appeared in published form (Lloyd, 1982).
+   The Lloyd algorithm is also sometimes referred to as the “Max quantizer.”The generalized
+    Lloyd algorithm (GLA) for vector quantization is a direct generalization of Lloyd’s origi-
+    nal algorithm. The generalized Lloyd algorithm is sometimes referred to as the k-means
+    algorithm, after McQueen (1967), who used it as a tool for statistical clustering, as dis-
+    cussed in Chapter 5. In that previous chapter, we did point out that the k-means algo-
+    rithm operates in a manner similar to the expectation-maximization (EM) algorithm; the
+    only basic difference between them is that the objective function of the k-means algorithm,
+    and likewise that of the GLA, is minimized, whereas the objective function of the EM algo-
+    rithm is maximized.The EM algorithm is discussed in Chapter 11. For a historical account
+    of the Lloyd algorithm and generalized Lloyd algorithm, see Gersho and Gray (1992).
+
+ 8. In Kohonen (1993), experimental results are presented showing that the batch version of
+    the SOM algorithm is faster than its on-line version. However, the adaptive capability of the
+  SOM algorithm is lost when using the batch version.
+
+ 9. The topological property of a self-organizing map may be assessed quantitavely in differ-
+    ent ways. One such quantitative measure, called the topographic product, is described in
+    Bauer and Pawelzik (1992).It may be used to compare the faithful behavior of different fea-
+    ture maps pertaining to different dimensionalities. However, the measure is quantitative
+    only when the dimension of the lattice matches that of the input space.
+
+10. The inability of the SOM algorithm to provide a faithful representation of the distribution
+    that underlies the input data has prompted modifications to the algorithm and the devel-
+   opment of new self-organizing algorithms that are faithful to the input.
+        Two types of modifications to the SOM algorithm have been reported in the literature:
+
+    (i) Modification to the competitive process.  In DeSieno (1988), a form of memory is used
+       to track the cumulative activities of individual neurons in the lattice. Specifically, a “con-
+       science” mechanism is added to bias the competitive-learning process of the SOM algo-
+       rithm.This is done in such a way that each neuron, regardless of its location in the lattice,
+       has the chance to win competition with a probability close to the ideal of 1/l, where l is
+       the total number of neurons. A description of the SOM algorithm with conscience is
+       presented in Problem 9.7.
+
+    (ii) Modification to the adaptive process.  In this second approach,the update rule for adjust-
+       ing the weight vector of each neuron under the neighborhood function is modified to
+       control the magnification properties of the feature map.In Bauer et al.(1996),it is shown
+        that through the addition of an adjustable step-size parameter to the update rule, it is
+       possible for the feature map to provide a faithful representation of the input distribu-
+        tion. Lin et al. (1997) follow a similar path by introducing two modifications to the SOM
+       algorithm:
+
+      • The update rule is modified to extract direct dependence on the input vector x and
+          weight vector wj of neuron j in question.
+      • The Voronoi partition is replaced with an equivariant partition designed specially for
+          separable input distributions.
+===== PDF PAGE 501 (book page 470) =====
+       470   Chapter 9  Self-Organizing Maps
+
+
+                 This second modification enables the SOM algorithm to perform blind source separa-
+                    tion. (Blind source separation is explained in detail in Chapter 10.)
+              The modifications mentioned build on the standard SOM algorithm in one form or
+               another. In Linsker (1989b), a completely different approach is taken. Specifically, a global
+               learning rule for topographic map formation is derived by maximizing the mutual infor-
+             mation between the output signal and the signal part of the input corrupted by additive
+                noise. (The notion of mutual information, rooted in Shannon’s information theory, is
+               discussed in Chapter 10.) Linsker’s model yields a distribution of neurons that matches the
+              input distribution exactly. The use of an information-theoretic approach to topographic
+           map formation in a self-organized manner is also pursued in Van Hulle (1996, 1997).
+           11. In Van Hulle (2002), ignoring the second term on the right-hand side of Eq. (9.52) is based
+            on the following arguments:
+            • The expected value of x - wi 2 obtained for a Gaussian-distributed input vector x is
+                 defined in Eq. (9.53).
+            •  In an m-dimensional radially symmetric Gaussian distribution, the distribution can be
+                    built up by taking m samples, with one sample for each input dimension.Then, in a one-
+                 dimensional Gaussian distribution with the same radius, when the weight updates ! wij
+                 are small (which presumes the use of a small learning-rate parameter  w) and when the
+                update is performed along each input dimension separately (i.e., in random order), the
+                second term of Eq. (9.52) may be ignored.
+
+PROBLEMS
+
+     SOM algorithm
+           9.1 The function g(yj) denotes a nonlinear function of the response yj, which is used in the SOM
+             algorithm as described in Eq. (9.9). Discuss the implication of what could happen if the con-
+               stant term in the Taylor series of g( yj) is nonzero.
+           9.2 Assume that  (v) is a smooth function of the noise v in the model of Fig. 9.6. Using a Tay-
+               lor expansion of the distortion measure of Eq. (9.19), determine the curvature term that
+               arises from the noise model  (v).
+           9.3 It is sometimes said that the SOM algorithm preserves the topological relationships that
+                exist in the input space. Strictly speaking, this property can be guaranteed only for an input
+             space of equal or lower dimensionality than that of the neural lattice. Discuss the validity of
+                this latter statement.
+           9.4 It is said that the SOM algorithm based on competitive learning lacks any tolerance against
+             hardware failure.However,the algorithm is error-tolerant in that a small perturbation applied
+              to the input vector causes the output to jump from the winning neuron to a neighboring
+              one. Discuss the implications of these two statements.
+           9.5 Consider the batch version of the SOM algorithm obtained by expressing Eq.(9.23) in its dis-
+               crete form, leading to the formula
+
+                    a    j,ixi
+                                       wj =      i           ,      j = 1, 2, ..., l
+                     a    j,i
+                                                                                                                     i
+
+          Show that this version of the SOM algorithm can be expressed in a form similar to the
+            Nadaraya–Watson regression estimator (Cherkassky and Mulier, 1995); this estimator was
+              discussed in Chapter 5.
+===== PDF PAGE 502 (book page 471) =====
+                                                               Problems   471
+
+
+
+ TABLE P9.7  Summary of the Conscience Algorithm
+
+   1. Find the synaptic-weight vector wi closest to the input vector x:
+                             x -   = min x -         j = 1, 2, ..., N                                                                              7      wi7           j      7      wj7,
+   2. Keep a running total of the fraction of time, pj, that neuron j wins the competition, given as
+                                       pnewj  = poldj  + B(yj - poldj  )
+
+    where B is a small positive number, and
+
+                                  1    if neuron j is the winning neuron
+                                   yj =                                          e 0   otherwise
+
+    The pj are initialized to zero at the beginning of the algorithm.
+   3. Find the new winning neuron, using the conscience mechanism
+                                 x -   = min   -   - bj)                                                                                         7      wi7           j  (7x    wj7
+    where bj is a bias term introduced to modify the competition; it is defined as
+
+                                               1
+                                                   bj = C   - pj                                                         a N       b
+
+    where C is a bias factor and N is the total number of neurons in the network.
+
+   4. Update the synaptic-weight vector of the winning neuron to obtain
+                                     wnewi  = woldi  +  (x - woldi  )
+
+    where    is the usual learning-rate parameter used in the SOM algorithm.
+
+
+
+Learning vector quantization
+ 9.6 The update rules for both the maximum eigenfilter discussed in Chapter 8 and the self-
+     organizing map employ modifications of Hebb’s postulate of learning. Compare these two
+     modifications, highlighting the differences and similarities between them.
+ 9.7 The conscience algorithm is a modification of the SOM algorithm that forces the density
+     matching to be exact (DeSieno, 1988). In the conscience algorithm, summarized in Table
+     P9.7, each neuron keeps track of how many times it has won the competition (i.e., how many
+     times its synaptic-weight vector has been the neuron closest to the input vector in Euclid-
+    ean distance). The notion used here is that if a neuron wins too often, it “feels guilty” and
+     therefore pulls itself out of the competition.
+         To investigate the improvement produced in density matching by the use of the con-
+     science algorithm, consider a one-dimensional lattice (i.e., linear array) made up of 20 neu-
+     rons that is trained with the linear input density plotted in Fig. P9.7.
+     (a) Using computer simulations, compare the density matching produced by the conscience
+         algorithm with that produced by the SOM algorithm.For the SOM algorithm use  = 0.05,
+        and for the conscience algorithm use B = 0.0001, C = 1.0, and  = 0.05.
+     (b) As frames of reference for this comparison,include the “exact”match to the input density.
+     Discuss the results of your computer simulations.
+
+Kernel self-organizing map
+ 9.8 Using the transformation formula of Eq. (9.40) applied to Eq. (9.37), derive the probability
+     density function of Eq. (9.41).
+===== PDF PAGE 503 (book page 472) =====
+472   Chapter 9  Self-Organizing Maps
+
+2.0                                                                              x2
+
+
+
+
+
+ x2
+
+
+
+
+
+0.0                                                                                                     x1
+  1.0                x1                 1.0                                    0
+
+    FIGURE P9.7  For Problem 9.7.                        FIGURE P9.11  For Problem 9.11.
+
+
+ 9.9 This problem is in two parts, addressing the issues involved in deriving couple of equations
+     that pertain to the kernel SOM algorithm:
+     (a) The incomplete gamma distribution of a random variable X, with sample value x, is
+         defined by (Abramowitz and Stegun, 1965, p. 260):
+
+                                        1      x
+                                                                       t -1 exp(-t)dt                           PX(x∑ ) =
+                                             ( ) 30
+
+        where  ( ) is the gamma function.The complement of the incomplete gamma distribution
+            is correspondingly defined by
+                              1    q
+                      (   , x) =                                                        t -1 exp(-t)dt
+                                 ( ) 3x
+
+        Using these two formulas, derive the cumulative distribution function of random vari-
+         able R that is defined in Eq. (9.43).
+     (b) Using the formula of the incomplete gamma distribution as the definition of the aver-
+        aged neural output –yi, derive Eq. (9.51) for the partial derivative 0y–i(r) 0r.
+9.10 In developing the approximate update formula of Eq. (9.55) for the weight vector of the kernel
+   SOM algorithm,we justified ignoring the second term in Eq.(9.52).Yet,in deriving the update for-
+    mula of Eq.(9.58) for the kernel width  i,no approximation was made.Justify this latter choice.
+
+Computer Experiments
+9.11 In this experiment, we use computer simulations to investigate the SOM algorithm applied
+     to a one-dimensional lattice with a two-dimensional input. The lattice consists of 65 neu-
+      rons. The inputs consist of random points uniformly distributed inside the triangular area
+    shown in Fig.P9.11.Compute the map produced by the SOM algorithm after 0,20,100,1,000,
+     10,000, and 25,000 iterations.
+9.12 Consider a two-dimensional lattice of neurons trained with a three-dimensional input dis-
+     tribution.The lattice consists of 10   10 neurons.
+     (a) The input is uniformly distributed in a thin volume defined by
+
+                         {(0 6 x1 6 1), (0 6 x2 6 1), (0 6 x3 6 0.2)}
+===== PDF PAGE 504 (book page 473) =====
+                                                               Problems   473
+
+
+       Use the SOM algorithm to compute a two-dimensional projection of the input space
+          after 50, 1,000, and 10,000 iterations of the algorithm.
+     (b) Repeat your computations for the case when the input is uniformly distributed inside a
+        wider parallelepiped volume defined by
+
+                         {(0 6 x1 6 1), (0 6 x2 6 1), (0 6 x3 6 0.4)}
+
+      (c) Repeat your computations one more time for the case when the input is uniformly dis-
+         tributed inside a cube defined by
+
+                         {(0 6 x1 6 1), (0 6 x2 6 1), (0 6 x3 6 1)}
+
+     Discuss the implications of the results of your computer simulations.
+9.13 A problem that occasionally arises in the application of the SOM algorithm is the failure of
+     topological ordering by creating a “folded”map.This problem arises when the neighborhood
+      size is permitted to decay too rapidly.The creation of a folded map may be viewed as some
+    form of a “local minimum” of the topological-ordering process.
+       To investigate this phenomenon, consider a two-dimensional lattice of a 10   20 net-
+    work of neurons trained on a two-dimensional input uniformly distributed inside the square
+     {(-1   x1      1), (-1   x2      1)}. Compute the map produced by the SOM algorithm, per-
+     mitting the neighborhood function around the winning neuron to decay much faster than that
+     normally used. You may have to repeat the experiment several times in order to see a fail-
+     ure of the ordering process.
+9.14 The topological-ordering property of the SOM algorithm may be used to form an abstract
+     two-dimensional representation of a high-dimensional input space.To investigate this form
+     of a representation, consider a two-dimensional lattice consisting of a 10   10 network of
+     neurons that is trained with an input consisting of four Gaussian clouds c1 , c2 c3 , and c4
+     in an eight-dimensional input space.All the clouds have unit variance, but different centers.
+    The centers are located at the points (0, 0, 0, …, 0), (4, 0, 0, …, 0), (4, 4, 0, …, 0), and (0, 4,
+      0, ..., 0). Compute the map produced by the SOM algorithm, with each neuron in the map
+     being labeled with the particular class most frequently represented by the input points
+    around it.
+9.15 Table P9.15 presents a summary of the renormalized SOM algorithm; a brief description of
+     the algorithm is given in Section 9.3. Compare the conventional and renormalized SOM
+     algorithms, keeping in mind the following two issues:
+      1. the coding complexity involved in algorithmic implementation;
+      2. the computer time taken to do the training.
+      Illustrate the comparison between these two algorithms using data drawn from a uniform dis-
+     tribution inside a square and the following two network configurations:
+     (a) a one-dimensional lattice of 257 neurons;
+     (b) a one-dimensional lattice of 2,049 neurons.
+     In both cases, start with an initial number of code vectors equal to two.
+9.16 Consider the signal-space diagram shown in Fig. P9.16 corresponding to M-level pulse-
+     amplitude modulation (PAM) with M    8. The signal points correspond to Gray-encoded
+     data blocks. Each signal point is represented by a rectangular pulse signal with appropriate
+     amplitude scaling
+
+                                7    5    3    1
+                         p(t) = ;    , ;    , ;    , ;    ,    0    t  T
+                                2    2    2    2
+===== PDF PAGE 505 (book page 474) =====
+474   Chapter 9  Self-Organizing Maps
+
+
+
+ TABLE P9.15  Summary of Renormalized Training Algorithm (One-Dimensional Version)
+
+   1. Initialization. Set the number of code vectors to be some small number (e.g., use two for simplicity,
+     or some other value more representative of the problem at hand). Initialize their positions to be
+     those of a corresponding number of training vectors chosen randomly from the training sample.
+   2. Selection of an input vector. Choose an input vector randomly from the training sample.
+   3. Encoding of the input vector. Determine the “winning” code vector (i.e., the synaptic-weight vector
+     of the winning neuron).To do this, use either the nearest-neighbor or the minimum-distortion
+     encoding prescription as required.
+
+   4. Updating of the code book. Do the usual “winner and its topological neighbors” update.You may
+     find it sufficient to keep the learning-rate parameter   fixed (at 0.125, say) and to update the win-
+     ning neuron by using  and its nearest neighbors by using   /2, for example.
+   5. Splitting of the code book.a Continue with the code-book update (step 4), each time using a new
+     input vector chosen randomly from the training sample, until the number of code-book updates is
+     about 10–30 times the number of code vectors.When this number is reached, the code book has
+     probably settled down, and it is time to split the code book.You may do so by taking the Peano
+      string of code vectors that you have and interpolating their positions to generate a finer grained
+     approximation to the Peano string; you may simply put an extra code vector halfway between each
+    two existing code vectors.
+
+   6. Completion of training. The code-book update and the code-book splitting are continued until the
+      total number of code vectors has reached some predetermined value (e.g., 100), at which time the
+     training is all over.
+
+aThe splitting of the code book approximately doubles the number of code vectors after each epoch, so it
+does not take too many epochs to get to any prescribed number of code vectors.
+
+
+    where T is the signaling interval. At the receiver input, white Gaussian noise of zero mean
+       is added to the transmitted signal with varying signal-to-noise ratio (SNR). The SNR is
+     defined as the ratio of the “average” transmitted signal power to the average noise power.
+     (a) Using a random binary sequence as the transmitter input,generate data representing the
+         received signal for SNR   10, 20, and 30 dB.
+     (b) For each of these SNRs, set up a self-organizing map. For typical values, you may use the
+         following:
+        • An input vector made up of eight elements obtained by sampling the received signal
+             at a rate equal to eight times the signaling rate (i.e.,eight samples per signaling interval).
+        Do not assume knowledge of timing information.
+        • A one-dimensional lattice of 64 neurons (i.e., eight times the size of the input vector).
+    (c) Display the feature maps for each of the three SNRs, and thereby demonstrate the
+        topological-ordering property of the SOM algorithm.
+
+
+
+          Code   000      001      011      010      110      111      101      100
+
+             Pulse      7           5           3           1           1           3           5           7
+          amplitude   2           2           2           2           2           2           2           2
+
+
+
+
+                                               Midpoint
+
+                            FIGURE P9.16  For Problem 9.16.

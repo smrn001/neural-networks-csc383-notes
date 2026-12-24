@@ -1,0 +1,2004 @@
+===== PDF PAGE 261 (book page 230) =====
+    C H A P T E R   5
+
+   Kernel Methods and Radial-
+   Basis Function Networks
+
+
+
+
+ORGANIZATION OF THE CHAPTER
+
+        In this chapter, we study another approach to machine learning : a kernel method based
+      on clustering. After the introductory material presented in Section 5.1, the rest of the
+        chapter is organized as follows:
+
+          1. Section 5.2 deals with Cover’s theorem on the separability of patterns.This theorem
+               is illustrated by revisiting the XOR problem.
+          2. Section 5.3 discusses a solution of the interpolation problem that uses radial-basis
+            functions, setting the stage for the construction of radial-basis function (RBF) net-
+         works in Section 5.4; this latter section also includes practical considerations per-
+           taining to RBF networks.
+          3. The K-means algorithm, discussed in Section 5.5, provides a simple, yet highly popu-
+              lar, algorithm for clustering, which is well suited for training the hidden layer in an
+          unsupervised manner. Section 5.6 follows up on the K-means clustering algorithm
+           to describe a recursive implementation of least-squares estimation (discussed in
+          Chapter 2) for training the output layer of the RBF network in a supervised manner.
+           Section 5.7 addresses practical considerations pertaining to this two-stage procedure
+            for designing RBF networks.This procedure is illustrated in the computer experiment
+          presented in Section 5.8, where comparisons are made with the results of the same
+         computer experiment performed in Chapter 4 using the back-propagation algorithm.
+          4. Section 5.9 examines interpretations of Gaussian hidden units, followed by Section 5.10
+         on the relationship between kernel regression in statistics and RBF networks.
+
+      The chapter concludes with a summary and discussion in Section 5.11.
+
+5.1  INTRODUCTION
+
+      The supervised training of a neural network may be approached in several different
+       ways.The back-propagation learning algorithm for multilayer perceptrons, described in
+       Chapter 4, may be viewed as the application of a recursive technique known in statis-
+          tics as stochastic approximation.
+             In this chapter, we take a completely different approach. Specifically, we solve the
+       problem of classifying nonlinearly separable patterns by proceeding in a hybrid manner,
+        involving two stages:
+
+
+       230
+===== PDF PAGE 262 (book page 231) =====
+                            Section 5.2  Cover’s Theorem on the Separability of Patterns   231
+
+
+          • The first stage transforms a given set of nonlinearly separable patterns into a new
+               set for which, under certain conditions, the likelihood of the transformed patterns
+           becoming linearly separable is high; the mathematical justification of this trans-
+            formation is traced to an early paper by Cover (1965).
+          • The second stage completes the solution to the prescribed classification problem
+           by using least-squares estimation that was discussed in Chapter 2.
+
+           Through a discussion of the interpolation problem, we first describe an imple-
+       mentation of this hybrid approach to pattern classification by using a radial-basis func-
+         tion (RBF) network,1 the structure of which consists of only three layers:
+
+          • The input layer is made up of source nodes (sensory units) that connect the net-
+           work to its environment.
+          • The second layer, consisting of hidden units, applies a nonlinear transformation
+           from the input space to the hidden (feature) space. For most applications, the
+             dimensionality of the only hidden layer of the network is high; this layer is trained
+              in an unsupervised manner using stage 1 of the hybrid learning procedure.
+          • The output layer is linear, designed to supply the response of the network to the
+              activation pattern applied to the input layer; this layer is trained in a supervised
+           manner using stage 2 of the hybrid procedure.
+
+      The nonlinear transformation from the input space to the hidden space and the high
+        dimensionality of the hidden space satisfy the only two conditions of Cover’s theorem.
+          Much of the theory developed on RBF networks builds on the Gaussian function,
+       an important member of the class of radial-basis functions.The Gaussian function may
+        also be viewed as a kernel—hence the designation of the two-stage procedure based on
+        the Gaussian function as a kernel method.
+            Speaking of kernels, in the latter part of the chapter, we also discuss the relation-
+        ship between kernel regression in statistics and radial-basis function networks.
+
+
+
+5.2  COVER’S THEOREM ON THE SEPARABILITY OF PATTERNS
+
+      When a radial-basis function (RBF) network is used to perform a complex pattern-
+         classification task, the problem is basically solved by first transforming it into a high-
+       dimensional space in a nonlinear manner and then separating the classes in the output
+         layer. The underlying justification is found in Cover’s theorem on the separability of
+         patterns, which, in qualitative terms, may be stated as follows (Cover, 1965):
+
+         A complex pattern-classification problem, cast in a high-dimensional space nonlinearly,
+                   is more likely to be linearly separable than in a low-dimensional space, provided that the
+              space is not densely populated.
+
+      From the work we did on single-layer structures in Chapter 1 through 3, we know that
+       once we have linearly separable patterns, the classification problem is easy to solve.
+        Accordingly, we may develop a great deal of insight into the operation of an RBF net-
+      work as a pattern classifier by studying the critical issue of separability of patterns.
+===== PDF PAGE 263 (book page 232) =====
+232   Chapter 5  Kernel Methods and Radial-Basis Function Networks
+
+
+     Consider a family of surfaces where each naturally divides an input space into two
+regions. Let x denote a set of N patterns (vectors) x1, x2,..., xN, each of which is assigned
+to one of two classes x1 and x2. This dichotomy (binary partition) of the points is said
+to be separable with respect to the family of surfaces if a surface exists in the family that
+separates the points in the class x1 from those in the class x2. For each pattern x  x,
+define a vector made up of a set of real-valued functions {  i(x)|i    1, 2,..., m1}, as
+shown by
+                          (x) = [  1(x),  2(x), p ,  m1(x)]T                      (5.1)
+
+Suppose that the pattern x is a vector in an m0-dimensional input space.The vector  (x)
+then maps the points in the m0-dimensional input space into corresponding points in a new
+space of dimension m1.We refer to  i(x) as a hidden function,because it plays a role sim-
+ilar to that of a hidden unit in a feedforward neural network. Correspondingly, the space
+spanned by the set of hidden functions {  i(x)}m1i=1 is referred to as the feature space.
+   A dichotomy {x1, x2} of x is said to be  separable if there exists an m1-dimensional
+vector w such that we may write the following (Cover, 1965):
+                       wT  (x) 7 0,    x   x1                            (5.2)
+                       wT  (x) 6 0,    x   x2
+
+The hyperplane defined by the equation
+
+                           wT  (x) = 0
+
+describes the separating surface in the  -space (i.e., feature space). The inverse image
+of this hyperplane, that is,
+                                        x:  wT  (x) = 0                                (5.3)
+
+defines the separating surface (i.e., decision boundary)in the input space.
+     Consider a natural class of mappings obtained by using a linear combination of
+r-wise products of the pattern vector coordinates.The separating surfaces correspond-
+ing to such mappings are referred to as rth-order rational varieties. A rational variety of
+order r in a space of dimension m0 is described by an rth-degree homogeneous equation
+in the coordinates of the input vector x, as shown by
+
+                                                         ai1i2pirxi1xi2 p xir = 0                       (5.4)             ap                                  0   i1   i2                                                                                    ir  m0
+
+where xi is the ith component of input vector x and x0 is set equal to unity in order
+to express the equation in a homogeneous form. An rth-order product of entries xi of
+x—that is, xi1xi2 p xir —is called a monomial. For an input space of dimensionality m0,
+there are
+
+                                     m0!
+                               (m0 - r)! r!
+
+monomials in Eq.(5.4).Examples of the type of separating surfaces described by Eq.(5.4)
+are hyperplanes (first-order rational varieties), quadrices (second-order rational vari-
+eties), and hyperspheres (quadrics with certain linear constraints on the coefficients).
+===== PDF PAGE 264 (book page 233) =====
+                    Section 5.2  Cover’s Theorem on the Separability of Patterns   233
+
+
+These examples are illustrated in Fig. 5.1 for a configuration of five points in a two-
+dimensional input space. In general, linear separability implies spherical separability,
+which implies quadric separability; however, the converses are not necessarily true.
+     In a probabilistic experiment, the separability of a set of patterns becomes a ran-
+dom event that depends on the dichotomy chosen and the distribution of the patterns
+in the input space. Suppose that the activation patterns x1, x2, ..., xN are chosen inde-
+pendently, according to a probability measure imposed on the input space. Suppose also
+that all the possible dichotomies of x = {xi}Ni=1 are equiprobable. Let P(N, m1) denote
+the probability that a particular dichotomy picked at random is   separable, where the
+class of separating surfaces chosen has m1 degrees of freedom. Following Cover (1965),
+we may then state that
+                                    m1-1   - 1
+                           (21-N) a                for N 7 m1 - 1                        aN m   b                                  (5.5)           P(N, m1) =       m=0                           •
+                         1                        for N  m1 - 1
+
+where the binomial coefficients composing N -1 and m are themselves defined for all
+integers l and m by
+
+                                                l               l!                        =                                    a m b     (l - m)!m!
+
+     For a graphical interpretation of Eq. (5.5), it is best to normalize the equation by
+setting N   m1 and plotting the probability P( m1, m1) versus   for various values of
+m1.This plot reveals two interesting characteristics (Nilsson, 1965):
+
+   • a pronounced threshold effect around      2;
+   • the value P(2m1, m1)   1/2 for each value of m1.
+
+     Equation (5.5) embodies the essence of Cover’s separability theorem for random pat-
+terns.2 It is a statement of the fact that the cumulative binomial distribution corresponding
+to the probability that (N - 1) flips of a fair coin will result in (m1 - 1) or fewer heads.
+
+
+
+                 FIGURE 5.1  Three examples
+                      of  -separable dichotomies of
+                       different sets of five points in
+        (a)         two dimensions: (a) linearly
+                     separable dichotomy;
+                      (b) spherically separable
+                    dichotomy; (c) quadrically
+                     separable dichotomy.
+
+
+        (b)
+
+
+
+
+
+        (c)
+===== PDF PAGE 265 (book page 234) =====
+234   Chapter 5  Kernel Methods and Radial-Basis Function Networks
+
+
+     Although the hidden-unit surfaces envisioned in the derivation of Eq. (5.5) are
+of a polynomial form and therefore different from those commonly used in radial-
+basis-function networks, the essential content of the equation has general applicability.
+Specifically, the higher we make the dimension m1 of the hidden space, the closer the
+probability P(N, m1) will be to unity.To sum up, Cover’s theorem on the separability of
+patterns encompasses two basic ingredients:
+
+   1. nonlinear formulation of the hidden function defined by   i(x), where x is the input vector
+     and i    1, 2, ..., m1;
+   2. high dimensionality of the hidden (feature) space compared with the input space, where the
+      dimensionality of the hidden space is determined by the value assigned to m1 (i.e., the num-
+      ber of hidden units).
+
+In general, as stated previously, a complex pattern-classification problem cast in high-
+dimensional space nonlinearly is more likely to be linearly separable than in a low-
+dimensional space. We emphasize, however, that in some cases the use of nonlinear
+mapping (i.e., point 1) may be sufficient to produce linear separability without having
+to increase the dimensionality of the hidden-unit space, as illustrated in the following
+example.
+
+
+
+EXAMPLE 1  The XOR Problem
+
+To illustrate the significance of the idea of   separability of patterns, consider the simple, yet
+important, XOR problem. In the XOR problem, there are four points (patterns)—(1, 1), (0, 1),
+(0, 0), and (1, 0)—in a two-dimensional input space, as depicted in Fig. 5.2a. The requirement is
+to construct a pattern classifier that produces the binary output 0 in response to the input pat-
+tern (1, 1), or (0, 0), and the binary output 1 in response to the input pattern (0, 1) or (1, 0).Thus,
+points that are closest in the input space, in terms of the Hamming distance, map to regions that
+are maximally apart in the output space. The Hamming distance of a sequence as defined is the
+number of changes from symbol 1 to symbol 0, and vice versa, that are found in a binary sequence.
+Thus, the Hamming distance of both 11 and 00 is zero, whereas the Hamming distance of both
+01 and 10 is one.
+     Define a pair of Gaussian hidden functions as follows:
+                            1(x) = exp(-  -     2),      t1 = [1, 1]T                                            7x     t17
+                            2(x) = exp(-  -     2),      t2 = [0, 0]T                                            7x     t27
+We may then construct the results summarized in Table 5.1 for the four different input patterns
+of interest.The input patterns are mapped onto the (  1,  2) plane as shown in Fig. 5.2b. Here, we
+now see that the input patterns (0, 1) and (1, 0) are linearly separable from the remaining input
+patterns (1, 1) and (0, 0).Thereafter, the XOR problem may be readily solved by using the func-
+tions  1(x) and  2(x) as the inputs to a linear classifier such as the perceptron.         ■
+
+
+
+     In this example, there is no increase in the dimensionality of the hidden space
+compared with the input space. In other words, nonlinearity exemplified by the use of
+Gaussian hidden functions is sufficient to transform the XOR problem into a linearly
+separable one.
+===== PDF PAGE 266 (book page 235) =====
+                            Section 5.2  Cover’s Theorem on the Separability of Patterns   235
+
+
+                                     (0, 1)      (1, 1)                       FIGURE 5.2  (a) The four patterns of
+                                                                         the XOR problem; (b) decision-making
+                                                                       diagram.
+
+                                     (0, 0)      (1, 0)
+
+
+                                       (a)
+
+
+    1.0         (0, 0)
+
+
+
+    0.8
+
+
+                        Decision
+    0.6
+w2                       boundary
+
+
+    0.4
+
+                              (0, 1)
+                              (1, 0)
+    0.2
+                                                                        (1, 1)
+
+
+
+     0           0.2        0.4        0.6        0.8        1.0        1.2
+                                   w1
+
+                                     (b)
+
+
+                      TABLE 5.1  Specification of the Hidden Functions for the XOR
+                                  Problem of Example 1
+
+                           Input Pattern     First Hidden Function   Second Hidden Function
+                               x                      1(x)                          2(x)
+
+                                    (1,1)               1                         0.1353
+                                    (0,1)                0.3678                    0.3678
+                                    (0,0)                0.1353                   1
+                                    (1,0)                0.3678                    0.3678
+
+
+Separating Capacity of a Surface
+
+       Equation (5.5) has an important bearing on the expected maximum number of ran-
+       domly assigned patterns that are linearly separable in a multidimensional space. To
+        explore this issue, let x1, x2,..., xN be a sequence of random patterns (vectors) as previ-
+        ously described. Let N be a random variable defined as the largest integer such that this
+       sequence is   separable, where   has m1 degrees of freedom. Then, from Eq. (5.5), we
+       deduce that the probability that N  n is given by
+                   Prob(N = n) = P(n, m1) - P(n + 1, m1)
+                                       1  n  n - 1                                   (5.6)
+                         =                              ,  n = 0, 1, 2, p                                 - 1 b                                                a 2 b  a m1
+===== PDF PAGE 267 (book page 236) =====
+       236   Chapter 5  Kernel Methods and Radial-Basis Function Networks
+
+
+            For an interpretation of this result, recall the definition of a negative binomial dis-
+         tribution. This distribution equals the probability that k failures precede the rth success
+         in a long, repeated sequence of Bernoulli trials. In such a probabilistic experiment, there
+        are only two possible outcomes for each trial—success or failure—and their probabili-
+          ties remain the same throughout the experiment. Let p and q denote the probabilities
+        of success and failure, respectively, with p  q    1. The negative binomial distribution
+           is defined by the following (Feller, 1968):
+                                                        r + k - 1
+                                  f(k; r, p) = prqk                                                           a   k     b
+       For the special case of p  q    12 (i.e.,success and failure are equiprobable) and k   r   n,
+        the negative binomial distribution reduces to
+                                 1      1  n  - 1
+                    f   n - k,   =                           ,  n = 0, 1, 2, p                         ak;       2 b     a 2 b an k   b
+
+       With this definition, we now see that the result described in Eq. (5.6) is just the nega-
+         tive binomial distribution, shifted by m1 units to the right, and with parameters m1 and
+           1 .Thus, N corresponds to the “waiting time” for the m1-th failure in a sequence of tosses           2
+        of a fair coin.The expectation of the random variable N and its median are, respectively,
+                                    [N] = 2m1                                  (5.7)
+
+       and
+                                 median[N] = 2m1                               (5.8)
+
+        We therefore have a corollary to Cover’s theorem in the form of a celebrated
+        asymptotic result that may be stated as follows (Cover, 1965):
+
+            The expected maximum number of randomly assigned patterns (vectors) that are linearly
+               separable in a space of dimensionality m1 is equal to 2m1.
+        This result suggests that 2m1 is a natural definition of the separating capacity of a family of
+         decision surfaces having m1 degrees of freedom. In a loose-sense,it can be argued that Cover’s
+        separating capacity is related to the VC-dimension, discussed previously in Chapter 4.
+
+5.3  THE INTERPOLATION PROBLEM
+
+      The important point that emerges from Cover’s theorem on the separability of patterns
+           is that in solving a nonlinearly separable pattern-classification problem, there is usually
+        practical benefit to be gained by mapping the input space into a new space of high
+       enough dimension. Basically, a nonlinear mapping is used to transform a nonlinearly
+        separable classification problem into a linearly separable one with high probability. In
+       a similar way,we may use a nonlinear mapping to transform a difficult nonlinear filtering
+       problem into an easier one that involves linear filtering.
+            Consider then a feedforward network with an input layer,a single hidden layer,and
+       an output layer consisting of a single unit. We have purposely chosen a single output
+        unit to simplify the exposition without loss of generality. The network is designed to
+       perform a nonlinear mapping from the input space to the hidden space, followed by a
+         linear mapping from the hidden space to the output space. Let mo denote the dimension
+===== PDF PAGE 268 (book page 237) =====
+                                        Section 5.3  The Interpolation Problem   237
+
+
+of the input space.Then, in an overall fashion, the network represents a map from the
+mo-dimensional input space to the single-dimensional output space, written as
+                                               s:   m0 S    1                                  (5.9)
+We may think of the map s as a hypersurface (graph)  (  m0+1, just as we think of the
+elementary map s:   1 S    1 , where s(x)    x2, as a parabola drawn in   2 space.The sur-
+face   is a multidimensional plot of the output as a function of the input. In a practical
+situation, the surface   is unknown and the training data are usually contaminated with
+noise.The training phase and generalization phase of the learning process may be respec-
+tively viewed as follows (Broomhead and Lowe, 1988):
+
+   • The training phase constitutes the optimization of a fitting procedure for the sur-
+     face    , based on known data points presented to the network in the form of
+     input–output examples (patterns).
+   • The generalization phase is synonymous with interpolation between the data points,
+     with the interpolation being performed along the constrained surface generated
+     by the fitting procedure as the optimum approximation to the true surface   .
+
+Thus, we are led to the theory of multivariable interpolation in high-dimensional space,
+which has a long history (Davis, 1963).The interpolation problem, in its strict sense, may
+be stated as follows:
+
+     Given a set of N different points {xi      m0 i = 1, 2, ..., N} and a corresponding set of N
+       real numbers {diH  1 i = 1, 2, ..., N} , find a function F:  N S    1 that satisfies the interpo-
+       lation condition:
+
+                              F(xi) = di,       i = 1, 2, ..., N                            (5.10)
+
+For strict interpolation as specified here, the interpolating surface (i.e., function F) is
+constrained to pass through all the training data points.
+    The radial-basis-functions (RBF) technique consists of choosing a function F that
+has the form
+
+
+                              N
+                        F(x) = a wi    -                             (5.11)                                            i=1      (@ @x      xi@ @)
+
+where {    -    = 1, 2, ..., N} is a set of N arbitrary (generally nonlinear) func-              (@ @x      xi@ @)@i
+tions, known as radial-basis functions, and    denotes a norm that is usually Euclidean                                                                                                      7    7
+(Powell,1988).The known data points xi      mO, i = 1, 2, ..., N are taken to be the centers
+of the radial-basis functions.
+      Inserting the interpolation conditions of Eq. (5.10) into Eq. (5.11), we obtain a set
+of simultaneous linear equations for the unknown coefficients (weights) of the expan-
+sion {wi} given by
+                   p                                 11      12          1N    w1       d1
+                   p                                 21      22          2N    w2       d2                                   =                       (5.12)                 ≥        o                        o                       o                         o  ¥ ≥       o ¥   ≥      o ¥
+                   p                       N1    N2        NN   wN     dN
+===== PDF PAGE 269 (book page 238) =====
+       238   Chapter 5  Kernel Methods and Radial-Basis Function Networks
+
+
+       where
+                      =     -            i, j = 1, 2, ..., N                                                                     ij                                                           (@ @xj     xj@ @),
+       Let
+                                d = [d1, d2, ..., dN]T
+                        w = [w1, w2, ..., wN]T
+
+       The N-by-1 vectors d and w represent the desired response vector and linear weight vector,
+         respectively, where N is the size of the training sample. Let   denote an N-by-N matrix
+        with elements    ij:
+                             = {  ij}i,j=1N                                 (5.14)
+
+     We call this matrix the interpolation matrix. We may then rewrite Eq. (5.12) in the com-
+        pact form
+                             w = x                                  (5.15)
+       Assuming that    is nonsingular, and therefore that the inverse matrix   -1 exists, we
+      may go on to solve Eq. (5.15) for the weight vector w, obtaining
+                            w =   -1x                                 (5.16)
+
+      The vital question is:How can we be sure that the interpolation matrix    is nonsingular?
+                 It turns out that for a large class of radial-basis functions and under certain condi-
+         tions, the answer to this basic question is given in an important theorem discussed next.
+
+Micchelli’s Theorem
+
+        In Micchelli (1986), the following theorem is proved:
+
+              Let {xi}Ni=1 be a set of distinct points in   m0 . Then the N-by-N interpolation matrix    , whose
+                   ij-th element is    ij =    -        , is nonsingular.                                          (7xi    xj7)
+       There is a large class of radial-basis functions that is covered by Micchelli’s theorem; it
+        includes the following functions that are of particular interest in the study of RBF networks:
+
+            1. Multiquadrics:
+                            (r) = (r2 + c2)1 2   for some c 7 0 and r                  (5.17)
+
+            2. Inverse multiquadrics:
+
+                                   1
+                            (r) =                                                  for some c 7 0 and r                  (5.18)
+                                      (r2 + c2)1 2
+
+            3. Gaussian functions:
+
+                                                  r2                         -                            (r) = exp                                                  for some  7 0 and r                  (5.19)                                           a                                     2  2 b
+
+      The multiquadrics and inverse multiquadrics are both due to Hardy (1971).
+===== PDF PAGE 270 (book page 239) =====
+                                            Section 5.4  Radial-Basis-Function Networks   239
+
+
+            For the radial-basis functions listed in Eqs. (5.17) to (5.19) to be nonsingular, the
+        points {xi}i=1N  must all be different (i.e., distinct). This is all that is required for nonsin-
+         gularity of the interpolation matrix    , whatever the values of size N of the data points
+        or dimensionality mo of the vectors (points) xi happen to be.
+           The inverse multiquadrics of Eq. (5.18) and the Gaussian functions of Eq. (5.19)
+        share a common property: They are both localized functions, in the sense that  (r) S 0
+        as r S q . In both of these cases, the interpolation matrix    is positive definite. By
+         contrast, the multiquadrics of Eq. (5.17) are nonlocal, in that  (r) becomes unbounded as
+        r S q , and the corresponding interpolation matrix   has N  1 negative eigenvalues
+       and only one positive eigenvalue, with the result that it is not positive definite (Mic-
+          chelli, 1986). What is remarkable, however, is that an interpolation matrix   based on
+       Hardy’s multiquadrics is nonsingular and therefore suitable for use in the design of RBF
+        networks.
+          What is even more remarkable is that radial-basis functions that grow at infinity,
+       such as multiquadrics, can be used to approximate a smooth input–output mapping with
+        greater accuracy than those that yield a positive-definite interpolation matrix. This
+        surprising result is discussed in Powell (1988).
+
+5.4  RADIAL-BASIS-FUNCTION NETWORKS
+
+        In light of Eqs. (5.10) through (5.16), we may now envision a radial-basis-function (RBF)
+       network in the form of a layered structure, as illustrated in Fig. 5.3; specifically, we have
+        three layers:
+
+            1. Input layer, which consists of mo source nodes, where mo is the dimensionality of
+             the input vector x.
+            2. Hidden layer, which consists of the same number of computation units as the size
+              of the training sample,namely,N;each unit is mathematically described by a radial-
+              basis function
+                                   j(x) =    -            j = 1, 2, ... , N                                       (7x    xj7),
+           The jth input data point xj defines the center of the radial-basis function, and the
+             vector x is the signal (pattern) applied to the input layer.Thus, unlike a multilayer
+             perceptron,the links connecting the source nodes to the hidden units are direct con-
+             nections with no weights.
+            3. Output layer, which,in the RBF structure of Fig.5.3,consists of a single computational
+              unit.Clearly,there is no restriction on the size of the output layer,except to say that
+               typically the size of the output layer is much smaller than that of the hidden layer.
+
+             Henceforth, we focus on the use of a Gaussian function as the radial-basis func-
+         tion,in which case each computational unit in the hidden layer of the network of Fig. 5.3
+           is defined by
+                              j(x) =  (x - xj)
+
+
+                                                                          2                               -                    = exp                                                                                                    ,      j = 1, 2, ..., N            (5.20)                                                             2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         @ @x                                                                              xj@     @                                                              b                            a- 21                                                                                    j
+===== PDF PAGE 271 (book page 240) =====
+       240   Chapter 5  Kernel Methods and Radial-Basis Function Networks
+
+
+                                                   w1( )
+                                                 center x1
+                        x1
+
+
+
+                            •
+                            •
+                             •                        w1
+
+
+           Input                                  w2( )               w2                      Output           vector      x2                                           Σ                                                                                              y   F(x)                            •      center x2                       •
+            x                  •                                       •
+                             •                                      •
+                                                 wN
+                               •
+                               •
+                               •                                •
+                                                                •
+                                                                •
+
+                             •
+                            •
+                     xm0            •
+                                            wN( )
+                                                 center xN
+
+
+                    Input layer             Hidden layer                     Output layer
+                      of size m0                   of size N                            of size one
+                     FIGURE 5.3  Structure of an RBF network, based on interpolation theory.
+
+
+
+       where     j is a measure of the width of the jth Gaussian function with center xj.Typically,
+       but not always, all the Gaussian hidden units are assigned a common width   . In situa-
+         tions of this kind, the parameter that distinguishes one hidden unit from another is the
+        center xj. The rationale behind the choice of the Gaussian function as the radial-basis
+        function in building RBF networks is that it has many desirable properties, which will
+      become evident as the discussion progresses.
+
+Practical Modifications to the RBF Network
+
+       Formulation of the RBF network of Fig. 5.3 via interpolation theory is rather neat. In
+         practice, however, we find that the training sample {xi, di}Ni=1 is typically noisy, be that
+         in the context of pattern classification or nonlinear regression. Unfortunately, the use of
+        interpolation based on noisy data could lead to misleading results—hence the need for
+       a different approach to the design of an RBF network.
+            There is another practical issue that needs attention: Having a hidden layer of the
+      same size as the input layer could be wasteful of computational resources, particularly
+      when dealing with large training samples. When the hidden layer of the RBF network
+           is specified in the manner described in Eq. (5.20), we find that any correlation existing
+       between adjacent data points in the training sample is correspondingly transplanted
+        into adjacent units in the hidden layer. Stated in another way, there is redundancy of
+       neurons in the hidden layer when they are chosen in accordance with Eq. (5.20) by
+===== PDF PAGE 272 (book page 241) =====
+                                    Section 5.4  Radial-Basis-Function Networks   241
+
+
+virtue of the redundancy that may inherently exist in the training sample. In situations
+of this kind, it is therefore good design practice to make the size of the hidden layer a
+fraction of the size of the training sample, as illustrated in Fig. 5.4. Note that although
+the RBF networks of Figs. 5.3 and 5.4 are indeed different, they do share a common fea-
+ture: Unlike the case for a multilayer perceptron, the training of an RBF network does
+not involve the back propagation of error signals.
+     Moreover, the approximating function realized by both of these two RBF struc-
+tures has the same mathematical form,
+
+
+                                K
+                          F(x) = a wj  (x, xj)                           (5.21)
+                                             j=1
+
+where the dimensionality of the input vector x (and therefore that of the input layer) is
+m0 and each hidden unit is characterized by the radial-basis function  (x, xj), where
+j    1, 2, ..., K, with K being smaller than N. The output layer, assumed to consist of a sin-
+gle unit, is characterized by the weight vector w, whose dimensionality is also K. The
+structure of Fig. 5.3 differs from that of Fig. 5.4 in two respects:
+
+   1. In Fig. 5.3, the dimensionality of the hidden layer is N, where N is the size of the
+      training set, whereas that of Fig. 5.4 is K   N.
+
+
+
+                                         w1( )
+                                       center x1
+             x1
+
+
+                      •
+                      •
+                       •
+                                                   w1
+
+
+ Input                                  w2( )               w2                      Output vector             x2                                       Σ                                                                                    y   F(x)                                       center x2                       •                                        •   x                                                                                •                                        •
+                                        •                                        •
+                                           wK
+                   •
+                   •
+                   •                                •
+                                                    •
+                                                    •
+
+                      •
+                      •
+            xm0            •
+                                    wK( )
+                                       center xK
+
+
+          Input layer             Hidden layer                     Output layer
+            of size m0                 of size K  N                          of size one
+     FIGURE 5.4  Structure of a practical RBF network. Note that this network is similar in
+       structure to that of Fig. 5.3.The two networks are different, however, in that the size of the
+      hidden layer in Fig. 5.4 is smaller than that in Fig. 5.3.
+===== PDF PAGE 273 (book page 242) =====
+       242   Chapter 5  Kernel Methods and Radial-Basis Function Networks
+
+            2. Assuming that the training sample {xi, di}i=1N  is noiseless, the design of the hidden
+              layer in Fig. 5.3 is solved simply by using the input vector xj to define the center of
+             the radial-basis function  (x, xj) for j   1, 2, ..., N. On the other hand, to design the
+            hidden layer in Fig. 5.4, we have to come up with a new procedure.
+
+      The material covered in the next section addresses this latter point in a practical way for
+        the case when the hidden units use Gaussian functions.
+
+
+
+5.5  K-MEANS CLUSTERING
+
+        In designing the RBF network of Fig. 5.4, a key issue that needs to be addressed is how
+        to compute the parameters of the Gaussian units that constitute the hidden layer by
+        using unlabeled data. In other words, the computation is to be performed in an unsu-
+        pervised manner. In this section, we describe a solution to this problem that is rooted in
+         clustering, by which we mean the following:
+
+               Clustering is a form of unsupervised learning whereby a set of observations (i.e., data points)
+                    is partitioned into natural groupings or clusters of patterns in such a way that the measure of
+                 similarity between any pair of observations assigned to each cluster minimizes a specified
+                cost function.
+
+       There is a plethora of clustering techniques to choose from.We have chosen to focus on
+        the so-called K-means algorithm,3 because it is simple to implement, yet effective in per-
+       formance, two features that have made it highly popular.
+            Let {xi}Ni=1 denote a set of multidimensional observations that is to be partitioned
+        into a proposed set of K clusters, where K is smaller than the number of observations,
+       N. Let the relationship.
+                                             j = C(i),       i = 1, 2, ..., N                        (5.22)
+
+       denote a many-to-one mapper, called the encoder, which assigns the ith observation xi
+        to the jth cluster according to a rule yet to be defined. (The alert reader could wonder
+      why it is we have chosen the index j to refer to a cluster when the logical choice would
+       have been k; the reason for this choice is that the symbol k is used to refer to a kernel
+        function that will be discussed later in the chapter.) To do this encoding,we need a measure
+        of similarity between every pair of vectors xi and xi¿ , which is denoted by d(xi, xi¿ ).When
+        the measure d(xi, xi¿ ) is small enough, both xi and xi¿ are assigned to the same cluster;
+        otherwise, they are assigned to different clusters.
+           To optimize the clustering process,we introduce the following cost function (Hastie
+         et al., 2001):
+
+                                      1 K
+                           J(C) = a a a  d(xi, xi¿)                     (5.23)                                      2 j=1 C(i)=j C(i¿)=j
+
+       For a prescribed K, the requirement is to find the encoder C(i)    j for which the cost func-
+        tion J(C) is minimized. At this point in the discussion, we note that the encoder C is
+      unknown—hence the functional dependence of the cost function J on C.
+===== PDF PAGE 274 (book page 243) =====
+                                               Section 5.5  K-Means Clustering   243
+
+
+     In K-means clustering, the squared Euclidean norm is used to define the measure
+of similarity between the observations xi and xi¿ , as shown by
+                                   d(xi, xi¿) =   -     2                           (5.24)                                                        7xi      xi¿7
+Hence, substituting Eq. (5.24) into Eq. (5.23), we get
+
+
+                            K                              1
+                                                                                2                    (5.25)                    J(C) =                                 - xi               a                 a                   a                                                                                                                                              7                              2                                                 C(i)=j                                                              C(i                                                     )=j 7xi                                       j=1
+
+We now make two points:
+
+   1. The squared Euclidean distance between the observations xi and xi¿ is symmetric;
+      that is,
+
+                      -     2 =   -     2                                        7xi      xi¿7       7xi¿     xi7
+   2. The inner summation in Eq. (5.25) reads as follows: For a given xi¿ , the encoder C
+      assigns to cluster j all the observations xi¿ that are closest to xi. Except for a scal-
+     ing factor, the sum of the observations xi¿ so assigned is an estimate of the mean vec-
+      tor pertaining to cluster j; the scaling factor in question is 1/Nj, where Nj is the
+    number of data points within cluster j.
+On account of these two points,we may therefore reduce Eq.(5.25) to the simplified form
+
+                             K
+                       J(C) = a a   -  ˆ   2                         (5.26)                                        j=1 C(i)=j 7xi         j7
+
+where  ˆ j denotes the “estimated” mean vector associated with cluster j.4 In effect, the
+mean  ˆ j may be viewed as the center of cluster j. In light of Eq. (5.26), we may now
+restate the clustering problem as follows:
+
+     Given a set of N observations, find the encoder C that assigns these observations to the K
+       clusters in such a way that, within each cluster, the average measure of dissimilarity of the
+      assigned observations from the cluster mean is minimized.
+
+Indeed, it is because of the essence of this statement that the clustering technique
+described herein is commonly known as the K-means algorithm.
+     For an interpretation of the cost function J(C) defined in Eq. (5.26), we may say
+that, except for a scaling factor 1/Nj, the inner summation in this equation is an estimate
+of the variance of the observations associated with cluster j for a given encoder C, as
+shown by
+
+                                             ˆ 2j = a   -  ˆ   2                           (5.27)                                               C(i)=j 7xi         j7
+
+Accordingly, we may view the cost function J(C) as a measure of the total cluster vari-
+ance resulting from the assignments of all the N observations to the K clusters that are
+made by encoder C.
+     With encoder C being unknown, how do we minimize the cost function J(C)? To
+address this key question, we use an iterative descent algorithm, each iteration of which
+===== PDF PAGE 275 (book page 244) =====
+       244   Chapter 5  Kernel Methods and Radial-Basis Function Networks
+
+
+        involves a two-step optimization. The first step uses the nearest neighbor rule to mini-
+       mize the cost function J(C) of Eq. (5.26) with respect to the mean vector  ˆ j for a given
+       encoder C. The second step minimizes the inner summation of Eq. (5.26) with respect
+        to the encoder C for a given mean vector  ˆ j . This two-step iterative procedure is con-
+        tinued until convergence is attained.
+             Thus, in mathematical terms, the K-means algorithm proceeds in two steps:5
+
+       Step 1. For a given encoder C, the total cluster variance is minimized with respect to the
+               assigned set of cluster means { ˆ j}Kj=1 ; that is, we perform, the following
+                minimization:
+
+
+                            K
+                       min a a   xi -  ˆ j 2     for a given C                (5.28)                                                                                                           7                    7                                     { ˆ }Kj=1 j=i C(i)=j
+       Step 2. Having computed the optimized cluster means { ˆ j}Kj=1 in step 1, we next opti-
+              mize the encoder as follows:
+
+                                 C(i) = arg min  x(i) -  ˆ   2                        (5.29)                                                               1   j K 7                j7
+
+        Starting from some initial choice of the encoder C, the algorithm goes back and forth
+       between these two steps until there is no further change in the cluster assignments.
+           Each of these two steps is designed to reduce the cost function J(C) in its own
+       way; hence, convergence of the algorithm is assured. However, because the algorithm
+        lacks a global optimality criterion, the result may converge to a local minimum, result-
+        ing in a suboptimal solution to the clustering assignment.Nevertheless,the algorithm has
+         practical advantages:
+
+            1. The K-means algorithm is computationally efficient, in that its complexity is linear
+              in the number of clusters.
+            2. When the clusters are compactly distributed in data space, they are faithfully
+             recovered by the algorithm.
+
+         One last comment is in order: To initialize the K-means algorithm, the recom-
+      mended procedure is to start the algorithm with many different random choices for the
+      means { ˆ j}Kj=i for the proposed size K and then choose the particular set for which the
+       double summation in Eq. (5.26) assumes the smallest value (Hastie et al., 2001).
+
+
+
+The K-Means Algorithm Fits within the Framework of Cover’s Theorem
+
+      The K-means algorithm applies a nonlinear transformation to the input signal x. We say
+       so because the measure of dissimilarity—namely, the squared Euclidean distance
+        x -     2, on which it is based—is a nonlinear function of the input signal x for a given                     7       xj7
+         cluster center xj. Furthermore, with each cluster discovered by the K-means algorithm
+        defining a particular computational unit in the hidden layer,it follows that if the number
+        of clusters, K, is large enough, the K-means algorithm will satisfy the other requirement
+===== PDF PAGE 276 (book page 245) =====
+                    Section 5.6  Recursive Least-Squares Estimation of the Weight Vector   245
+
+
+        of Cover’s theorem—that is, that the dimensionality of the hidden layer is high enough.
+     We therefore conclude that the K-means algorithm is indeed computationally powerful
+       enough to transform a set of nonlinearly separable patterns into separable ones in accor-
+       dance with this theorem.
+         Now that this objective has been satisfied, we are ready to consider designing the
+         linear output layer of the RBF network.
+
+
+
+5.6  RECURSIVE LEAST-SQUARES ESTIMATION OF THE WEIGHT VECTOR
+
+       The K-means algorithm performs computation in a recursive manner. It would therefore
+       be desirable to recast the method of least squares—discussed in Chapter 2—for computing
+        the weight vector in the output layer of the RBF network to perform this computation in
+       a recursive manner, too.With this objective in mind, we recast Eq. (2.33) in the form
+                             R(n)wˆ (n) = r(n),    n = 1, 2, ...,                    (5.30)
+
+       where all three quantities are expressed as functions of discrete time n. In writing this
+        equation, called the normal equation in statistics, we have introduced three terms:
+
+            1. the K-by-K correlation function of the hidden-unit outputs, which is defined by
+
+
+                                                          n
+                              R(n) = a   (xi)  T(xi)                          (5.31)
+                                                       i=1
+
+           where
+                                   (xi) = [  (xi,   1),   (xi,   2), ...,   (xi,  K)]T               (5.32)
+
+           and
+
+
+                                                                            2                                                                              j = 1, 2, ..., K          (5.33)                                (xi,   j) = exp                                                             xi -                                                             2                                                                                                                   7                                                                                              j7                                                                b,                            a- 21                                                                                     j
+
+            2. the K-by-1 cross-correlation vector between the desired response at the output of
+             the RBF network and the hidden-unit outputs, which is defined by
+
+                                                           n
+                                      r(n) = a   (xi)d(i)                           (5.34)
+                                                        i=1
+
+            3. the unknown weight vector wˆ (n) , which is optimized in the least-squares sense.
+
+           The requirement is to solve the normal equation in Eq. (5.30) for the weight vec-
+         tor w(n).Of course,we could do this computation by first inverting the correlation matrix
+       R(n) and then multiplying the resulting inverse matrix R-1(n) by the cross-correlation
+        vector r(n), which is what is done in the method of least squares. However, when the size
+        of the hidden layer, K, is large, which is often the case, computation of the inverse matrix
+        R-1(n) for n  K can be a demanding task.The proposed use of a recursive implemen-
+        tation of the method of least squares takes care of this computational difficulty. The
+===== PDF PAGE 277 (book page 246) =====
+       246   Chapter 5  Kernel Methods and Radial-Basis Function Networks
+
+         resulting algorithm is called the recursive least-squares (RLS) algorithm,6 the derivation
+        of which is discussed next.
+
+
+The RLS algorithm
+
+     We begin the derivation of the RLS algorithm by reformulating Eq. (5.34) for the cross-
+        correlation vector r(n), as shown by
+
+                                      n-1
+                            r(n) = a   (xi)d(i) +   (xn)d(n)
+                                            i=1
+                      = r(n - 1) +   (xn)d(n)
+                      = R(n - 1)wˆ (n - 1) +  (xn)d(n)                 (5.35)
+
+        where, in the first line, we isolated the term corresponding to i  n from the summation
+         in Eq. (5.34), and in the last line we used Eq. (5.30), replacing n with n - 1. Next, we add
+        the term  (n)  T(n)wˆ (n - 1) to the right-hand side of Eq. (5.35) in a purposeful way
+       and subtract the same term from it in another part of the equation, leaving the equation
+          itself unchanged; we thus write (after factoring common terms)
+        r(n) = [R(n - 1) +   (n)  T(n)]wˆ(n - 1) +  (n)[d(n) -   T(n)wˆ (n - 1)]  (5.36)
+
+      The expression inside the first set of brackets on the right-hand side of Eq. (5.36) is
+        recognized as the correlation function
+                           R(n) = R(n - 1) +   (n)  T(n)                     (5.37)
+
+       For the expression inside the second set of brackets on the right-hand side of Eq. (5.36),
+      we introduce the new term
+                                 (n) = d(n) -  T(n)w(n - 1)
+                         = d(n) - wT(n - 1)  (n)                     (5.38)
+
+        This new term is called the prior estimation error, where the use of “prior” is intended
+        to emphasize the fact that the estimation error  (n) is based on the old estimate
+         wˆ(n - 1) of the weight vector—that is,“before” the weight estimate was updated.The
+         (n) is also referred to as the innovation, because the input vector x(n) embedded in
+        the  (n) and the corresponding desired response d(n) represent “new” information
+        available to the algorithm for estimation at time n.
+            Returning to Eq. (5.36), we may now make use of Eqs. (5.37) and (5.38) to simplify
+        matters as follows:
+                               r(n) = R(n)wˆ(n - 1) +   (n) (n)                    (5.39)
+
+        Accordingly, the use of this equation in Eq. (5.30) yields
+                          R(n)wˆ(n) = R(n)wˆ(n - 1) +   (n) (n)                 (5.40)
+
+       which may be expressed in the desired form for updating the weight vector, as shown by
+                                      wˆ(n) = wˆ(n - 1) + R-1(n)  (n) (n)                  (5.41)
+===== PDF PAGE 278 (book page 247) =====
+                    Section 5.6  Recursive Least-Squares Estimation of the Weight Vector   247
+
+       where we have multiplied both sides of Eq. (5.40) by the inverse matrix R-1(n). To do
+        the update in a computationally efficient manner,however,we need a corresponding for-
+       mula for computing the inverse matrix R-1(n), given its past value R-1(n - 1); this issue
+           is discussed next.
+
+Recursive Formula for Computing R-1 (n)
+
+        Referring back to Eq. (5.37), we see that we do have a formula for recursively updating
+        the correlation matrix R(n).We capitalize on this recursion for the purpose of a recur-
+         sive formula for the inverse matrix R-1(n) by using the matrix inverse lemma,which was
+        discussed in Section 4.14.
+           To recap, consider the matrix
+                      A = B-1 + CDCT                            (5.42)
+
+       where it is assumed that matrix B is nonsingular and matrix B-1 therefore exists. Matri-
+        ces A and B are of similar dimensions, matrix D is another nonsingular matrix with dif-
+        ferent dimensions, and matrix C is a rectangular matrix of appropriate dimensions.
+       According to the matrix inversion lemma, we have
+                        A-1 = B - BC(D + CTBC)-1 CTB                   (5.43)
+
+       For the problem at hand, we use Eq. (5.37) to make the following identifications:
+                        A = R(n)
+                                      B-1 = R(n - 1)
+                            C =   (n)
+                        D = 1
+
+        Accordingly, the application of Eq. (5.43) to this special set of matrices yields
+
+                                     R-1(n - 1)  (n)  T(n)R-1T(n - 1)
+                R-1(n) = R-1(n - 1) -                                            (5.44)
+                                            1 +  T(n)R-1(n - 1)  (n)
+
+        where, in the second term on the right-hand side of the equation, we have made use of
+        the symmetry property of the correlation matrix; that is,
+                              RT(n - 1) = R(n - 1)
+
+           To simplify the formulation of the RLS algorithm, we now introduce two new
+         definitions:
+
+            1. R-1(n)   P(n)
+
+       Hence, we may reformulate Eq. (5.44) as
+                                     P(n - 1)  (n)  T(n)P(n - 1)
+                    P(n) = P(n - 1) -                                            (5.45)
+                                    P(n - 1)  (n)  T(n)PT(n - 1)
+
+       where the denominator on the right-hand side of the equation is a quadratic form and
+        therefore a scalar.
+===== PDF PAGE 279 (book page 248) =====
+       248   Chapter 5  Kernel Methods and Radial-Basis Function Networks
+
+
+           To provide an interpretation for P(n), consider the linear regression model
+                                 d(n) = wT  (n) +  (n)
+
+        as the generative model for the desired response d(n), with  (n) as the regressor. The
+        additive noise term  (n) is assumed to be white with zero mean and variance   2 .Then,
+        viewing the unknown weight vector w as the state of the model and wˆ (n) as the estimate
+       produced by the RLS algorithm, we define the state-error covariance matrix as follows:
+                            [(w - wˆ (n))(w - wˆ (n))T] =   2 P(n)                  (5.46)
+
+        Verification of this result is addressed in Problem 5.5.
+            2.  g(n) = R-1(n)  (n)
+                                                                                           (5.47)
+            = P(n)  (n)
+
+      The new term g(n) is called the gain vector of the RLS algorithm, because, in light
+        of Eq. (5.41), we may view the prior estimation error  (n) multiplied by g(n) as the cor-
+        rection needed for updating the old estimate wˆ (n - 1) to its new value wˆ (n) , as
+      shown by
+                                          wˆ (n) = wˆ (n - 1) + g(n) (n)                      (5.48)
+
+Summary of the RLS Algorithm7
+
+       With Eqs. (5.45), (5.47), (5.38) and (5.48) at hand, in that order, we may now summarize
+        the RLS algorithm as follows:
+           Given the training sample {  (i), d(i)}i=1N  , do the following computations for
+      n    1, 2, ..., N:
+                                    P(n - 1)  (n)  T(n)P(n - 1)
+                    P(n) = P(n - 1) -
+                                           1 +  T(n)P(n - 1)  (n)
+                      g(n) = P(n)  (n)
+                        (n) = d(n) - wˆ T(n - 1)  (n)
+                             wˆ (n) = wˆ (n - 1) + g(n) (n)
+
+      To initialize the algorithm, set
+                                  wˆ (0) = 0
+
+       and
+                        P(0) =   -1I,        is a small positive constant
+
+           Note that the  used in the initialization of the algorithm performs the role of a reg-
+         ularizing parameter in the cost function
+
+                                N                                  1                                                         1                                                                                                 2                                            (d(i) - wT  (i))2 +                          eav(w) =                 a                                  2                                                         2  7w7                                               i=1
+
+      When    is chosen relatively small, which is typically the case, then, indirectly, we are
+        confirming confidence in the quality of the training sample {x(i), d(i)}i=1N  .
+===== PDF PAGE 280 (book page 249) =====
+                               Section 5.7  Hybrid Learning Procedure for RBF Networks   249
+
+5.7  HYBRID LEARNING PROCEDURE FOR RBF NETWORKS
+
+       Equipped with the K-means clustering algorithm described in Section 5.5 and the recur-
+         sive least-squares (RLS) algorithm derived in Section 5.6, we are now ready to describe
+       a hybrid learning procedure8 for the RBF network of Fig. 5.4. The K-means algorithm
+        for training the hidden layer is applied first; it is then followed by the RLS algorithm for
+         training the output layer.Hereafter,we refer to this hybrid learning procedure as the “K-
+       means, RLS” algorithm, aimed at training an RBF network with the following compo-
+          sition:
+
+        Input layer. The size of the input layer is determined by the dimensionality of the input
+        vector x, which is denoted by m0.
+
+
+       Hidden layer.
+            1. The size of the hidden layer, m1, is determined by the proposed number of clusters,
+            K. Indeed, the parameter K may by viewed as a degree of freedom under the
+              designer’s control.As such, the parameter K holds the key to the model-selection
+           problem and thereby controls not only the performance, but also the computa-
+              tional complexity of the network.
+            2. The cluster mean ˆ j , computed by the K-means algorithm working on the unla-
+             beled sample {xi}i=1N  of input vectors,determines the center xj in the Gaussian func-
+              tion   (.,xj) assigned to the hidden unit j    1, 2, ..., K.
+            3. To simplify the design, the same width, denoted by   , is assigned to all the Gaussian
+              functions in accordance with the spread of the centers discovered by the K-means
+             algorithm, as shown by
+
+                                                 dmax
+                             =                                          (5.49)
+                           22K
+
+           where K is the number of centers and dmax is the maximum distance between them
+            (Lowe, 1989).This formula ensures that the individual Gaussian units are not too
+           peaked or too flat; both extreme conditions should be avoided in practice.
+
+       Output layer. Once the training of the hidden layer is completed, the training of the out-
+       put layer can begin. Let the K-by-1 vector
+
+                                                              (xi,   1)
+                                                              (xi,   2)
+                                          (xi) =                                     ≥                   o    ¥
+                                                             (xi,  K)
+
+       denote the outputs of the K units in the hidden layer.This vector is produced in response
+        to the stimulus xi,i   1,2,...,N.Thus,insofar as the supervised training of the output layer
+           is concerned, the training sample is defined by {  (xi), di}Ni  1, where di is the desired
+        response at the overall output of the RBF network for input xi. This training is carried
+       out using the RLS algorithm. Once the network training is completed, testing of the
+       whole network with data not seen before can begin.
+===== PDF PAGE 281 (book page 250) =====
+       250   Chapter 5  Kernel Methods and Radial-Basis Function Networks
+
+
+         An attractive feature of the “K-means, RLS” algorithm is its computational effi-
+         ciency, which follows from the fact that the K-means and RLS algorithms are both com-
+        putationally efficient in their own individual ways.The only questionable feature of the
+        algorithm is the absence of an overall optimality criterion that combines the training of
+        the hidden and output layers, assuring the whole system of optimality in some statisti-
+         cal sense.
+
+
+
+5.8  COMPUTER EXPERIMENT: PATTERN CLASSIFICATION
+
+        In this section, we use a computer experiment to evaluate the pattern-classification per-
+       formance of the “K-means, RLS” algorithm used to train an RBF network.The exper-
+       iment uses data obtained by randomly sampling the double-moon configuration of
+         Fig. 1.8. A specific aim of the experiment is to compare the performance of the RBF
+       network trained in this way with that of the multilayer perceptron (MLP) trained using
+        the back-propagation algorithm, which was the focus of attention in the experiment
+       performed in Section 4.7.
+           The hidden layer of the RBF network was chosen to consist of 20 Gaussian units,
+        thereby making it of the same size as the hidden layer of the MLP that was investigated
+         in Section 4.7. For training of the RBF network, 1,000 data points were used; and for
+         testing, 2,000 data points were used. In a manner similar to that for the MLP experi-
+        ments, the RBF experiments were performed for two different settings of the double-
+      moon figure, d  - 5 and d  - 6, with the latter setting being the more difficult one of
+        the two.
+
+        (a) Vertical separation: d  - 5
+
+       For this vertical separation between the two moons, K   20 was assigned as the num-
+       ber of clusters (i.e., number of hidden units). By applying the K-means algorithm to
+        the unlabeled part of the training sample, the centers of the clusters, and therefore the
+        centers of the Gaussian units in the hidden layer, were determined. With the spread
+        of the centers known, the formula of Eq. (5.49) was then used to compute the com-
+     mon width     2.6 assigned to all the Gaussian units. The design of the hidden layer
+        of the RBF network was thus completed. Finally, the RLS algorithm was used to train
+        the output layer and thereby compute the decision boundary, preparing the way for
+        the testing session.
+           The results of the first part of the experiment are presented in Fig. 5.5. Part (a) of
+        the figure shows the learning curve of the RLS algorithm and part (b) shows the deci-
+        sion boundary learned by the RBF network. As can be seen from Fig. 5.5a, within two
+       epochs of training, the design of the output layer is completed. Part (b) of the figure
+        confirms almost perfect separability of the two moon-shaped patterns by the RBF network.
+
+        (b) Vertical separation: d  - 6
+
+      The pattern-classification experiment on the RBF network was then repeated for this
+      more difficult setting of the double-moon configuration of Fig. 1.8. This time, the com-
+      mon width     2.4 was assigned to the 20 Gaussian units,the assignment again being per-
+       formed in accordance with the formula of Eq. (5.49).
+===== PDF PAGE 282 (book page 251) =====
+                  Section 5.8  Computer Experiment: Pattern Classification   251
+
+
+                                       Learning curve
+         0.024
+
+         0.022
+
+          0.02
+
+         0.018
+
+         0.016
+
+         0.014        MSE
+
+         0.012
+
+          0.01
+
+         0.008
+
+         0.006
+
+         0.004
+             0           10           20           30           40           50
+                               Number of epochs
+                                           (a) Learning curve
+
+
+
+
+
+               Classification using RBF with distance      5, radius   10, and width   6
+
+          12
+
+          10
+
+           8
+
+           6
+
+           4
+
+
+   y
+           2
+
+           0
+
+           2
+
+           4
+
+           6
+
+
+                 10       5        0        5       10       15       20
+                                           x
+                                         (b) Testing result
+
+FIGURE 5.5 RBF network trained with K-means and RLS algorithms for distance d   -5.
+The MSE in part (a) of the figure stands for mean-square error.
+===== PDF PAGE 283 (book page 252) =====
+       252   Chapter 5  Kernel Methods and Radial-Basis Function Networks
+
+
+           The results of the second part of the experiment are presented in Fig. 5.6, with
+        part (a) of the figure showing the learning curve of the RLS algorithm, and part (b)
+       showing the decision boundary learned by the RBF network as a result of training under
+        the “K-means, RLS” algorithm.A total of ten classification errors out of 2,000 test data
+        points were recorded, yielding a classification error rate of 0.5%.
+            For both parts (a) and (b) of the experiment, the classification threshold was set
+         at zero at the single output of the RBF network.
+
+
+
+Comparison of the MLP and RBF Results
+
+       Comparing the results of experiments (a) and (b) performed on the RBF network in this
+         section with those of the corresponding experiment performed on the MLP in Section 4.7,
+      we draw the following conclusions:
+
+            1. The RBF network trained with the “K-means, RLS” algorithm outperforms the
+        MLP trained with the back-propagation algorithm.Specifically,the MLP failed per-
+               fect classification for the setting d  - 5 of the double moon,whereas the RBF net-
+           work reported almost perfect classification. The misclassification rate of 0.5%
+            produced by the RBF network for the difficult setting d  - 6 was slightly greater
+            than the 0.15% produced by the MLP for the easier setting d  - 5. Surely, the
+        MLP design could have been improved;however,the same thing could also be said
+              for the RBF network.
+            2. The training process performed on the RBF network was significantly faster than
+              that performed on the MLP.
+
+
+
+
+5.9  INTERPRETATIONS OF THE GAUSSIAN HIDDEN UNITS
+
+The Idea of Receptive Field
+
+        In a neurobiological context, a receptive field is defined as “that region of a sensory field
+       from which an adequate sensory stimulus will elicit a response” (Churchland and
+        Sejnowski, 1992). What is interesting to realize is that the receptive fields of cells in
+        higher areas of the visual cortex tend to be much larger than those of cells in the earlier
+        stages of the visual system.
+             Following this neurobiological definition of a receptive field,we may envision each
+       hidden unit of a neural network to have a receptive field of its own. Indeed, we may go
+      on to make the following corresponding statement:
+
+            The receptive field of a computational unit (e.g., hidden unit) in a neural network is, in gen-
+                  eral, that region of the sensory field (e.g., input layer of source nodes) from which an adequate
+              sensory stimulus (e.g., pattern) will elicit a response.
+
+        This definition applies equally well to multilayer perceptrons and RBF networks. How-
+        ever, the mathematical delineation of the receptive field in an RBF network is easier to
+       determine than that in a multilayer perceptron.
+===== PDF PAGE 284 (book page 253) =====
+                 Section 5.9  Interpretations of the Gaussian Hidden Units   253
+
+
+                                      Learning curve
+          0.05
+
+
+        0.045
+
+
+          0.04
+
+
+        0.035
+
+
+          0.03
+       MSE
+        0.025
+
+
+          0.02
+
+
+        0.015
+
+
+          0.01
+
+
+        0.005
+            0           10           20           30           40           50
+                              Number of epochs
+
+                                          (a) Learning curve
+
+
+
+              Classification using RBF with distance      6, radius   10, and width   6
+
+         12
+
+         10
+
+          8
+
+          6
+
+          4
+
+   y
+
+          2
+
+          0
+
+          2
+
+          4
+
+          6
+
+                10       5        0        5       10       15       20
+                                           x
+                                        (b) Testing result
+
+FIGURE 5.6 RBF network trained with K-means and RLS algorithms for distanced d   -6.
+The MSE in part (a) stands for mean-square error.
+===== PDF PAGE 285 (book page 254) =====
+254   Chapter 5  Kernel Methods and Radial-Basis Function Networks
+
+     Let  (x, xj) denote the functional dependence of a computational unit on the input
+vector x, given that the unit is centered on the point xj.According to Xu et al. (1994), the
+receptive field of this computational unit is defined by
+                                (x) =   (x, xj) - a                            (5.50)
+
+where a is some positive constant. In words, this equation states that the receptive field
+of the function  (x, xj) is that particular subset of the domain of the input vector x for
+which the function  (x, xj) takes sufficiently large values, all of them being equal to or
+greater than the prescribed level a.
+
+EXAMPLE 2  Receptive field of a Gaussian hidden unit
+
+Consider a Gaussian computational unit defined by
+
+
+                                                                                   2                                               x -                                   (x, xj) = exp                                                                      2  7                                                                            xj7                                                                      b                                a- 2 1
+
+According to Eq. (5.50), the receptive field of this unit is
+
+
+                                                                              2                                            x -                             (x) = exp                                      - a                                                                 2  7                                                                       xj7                                                                 b                             a- 21
+
+where a < 1.The minimum permissible value of  (x) is zero, for which this equation yields
+
+                               x -   =   2 log( 1a )                                                                                   7       xj7
+
+It follows therefore that the receptive field of the Gaussian function  (x,xj) is defined by a mul-
+tidimensional surface, which is symmetrically centered around the point xj in a spheroidal man-
+ner. The spheroidal symmetric property of the receptive field is inherited naturally from the
+Gaussian function itself.
+      Figure 5.7 depicts two special cases of this surface:
+
+   1. One-dimensional receptive field,  (x), for which the domain of the input x is confined to the
+      closed interval [(xi -  22 log(1 a)), (xi +  22 log(1 a))], as shown in part (a) of the
+       figure.
+   2. Two-dimensional receptive field,  (x), for which the domain of the input x is confined to a
+       circular disc of center xi = [xi,1, xi,2]T and radius 22 log(1 a), as shown in part (b) of the
+       figure.                                              ■
+
+
+                                                 x2
+                                                       ˙2 log(1/a)
+
+
+
+
+                                                                                      xi
+                      2 ˙2 log(1/a)                                              x1
+                                    x          0
+                   0
+                               (a)                                   (b)
+
+               FIGURE 5.7   Illustrating the notion of receptive field for two special
+                    cases: (a) one-dimensional, and (b) two-dimensional.
+===== PDF PAGE 286 (book page 255) =====
+                        Section 5.10  Kernel Regression and Its Relation to RBF Networks   255
+
+Interpretation of the Gaussian Function as a Kernel
+
+      One other important facet of the Gaussian function  (x, xj) is that it may be interpreted
+        as a kernel, a term that is widely used in the statistics literature; it is also being increas-
+         ingly used in the machine-learning literature.
+            Consider a function dependent on an input vector x, with its center located at the
+        origin of the Euclidean space. Basic to the formulation of this function as a kernel,
+       denoted by k(x), is that the function has properties similar to those associated with the
+        probability density function of a random variable:
+
+              Property 1. The kernel k(x) is a continuous, bounded, and real function of x and
+       symmetric about the origin, where it attains its maximum value.
+
+              Property 2. The total volume under the surface of the kernel k(x) is unity; that is,
+        for an m-dimensional vector x, we have
+
+                                         mk(x)dx = 1                   3
+       Except for a scaling factor, the Gaussian function  (x, xj) satisfies both of these prop-
+         erties for the center xj located at the origin. For a nonzero value of xj, properties 1 and 2
+            still hold except for the fact that xj replaces the origin.
+
+                 It is because of the interpretation of the Gaussian function as a kernel that we
+       have used the term “kernel methods” in the title of this chapter.
+
+
+5.10  KERNEL REGRESSION AND ITS RELATION TO RBF NETWORKS
+
+      The theory of RBF networks, presented in Section 5.3, is built on the notion of inter-
+        polation. In this section, we take another viewpoint—namely, kernel regression, which
+        builds on the notion of density estimation.
+           To be specific, consider a nonlinear regression model defined by
+                                       yi = f(xi) +   (i),       i = 1, 2, ..., N                   (5.51)
+
+       where  (i) is an additive white-noise term of zero mean and variance   2. To avoid con-
+         fusion, we have used the symbol yi (instead of di as previously) to denote the model out-
+       put.As a reasonable estimate of the unknown regression function f (x), we may take the
+      mean of observables (i.e., values of the model output y) near a point x. For this approach
+        to be successful, however, the local average should be confined to observations in a
+        small neighborhood (i.e., receptive field) around the point x because, in general, obser-
+        vations corresponding to points away from x will have different mean values. More pre-
+          cisely, we find that the unknown function f(x) is equal to the conditional mean of the
+        observable y given the regressor x, as shown by
+
+                                   f(x) =  [y x]
+                                     q
+                           =    ypY X(y x)dy                         (5.52)
+                     3-q
+===== PDF PAGE 287 (book page 256) =====
+256   Chapter 5  Kernel Methods and Radial-Basis Function Networks
+
+where pY|X(y|x) is the conditional probability density function (pdf) of the random vari-
+able Y given that the random vector X is assigned the value x.9 From probability theory,
+we have
+
+                                  pX Y(x y)
+                         pY X(y x) =                                     (5.53)
+                                        pX(x)
+
+where pX(x) is the pdf of X and px, y(x, y) is the joint pdf of X and Y. Hence, using
+Eq. (5.53) in Eq. (5.52), we obtain the following formula for the regression function:
+
+                               q
+                                        ypX, Y(x, y)dy
+                 3-q                           f(x) =                                            (5.54)
+                                      pX(x)
+
+    Our particular interest is in a situation where the joint probability density func-
+tion pX,Y(x, y) is unknown and all that we have available is the training sample
+{(xi, yi)}Ni=1 . To estimate pX,Y(x,y), and therefore pX(x), we may use a nonparametric
+estimator known as the Parzen–Rosenblatt density estimator (Rosenblatt, 1956, 1970;
+Parzen, 1962). Basic to the formulation of this estimator is the availability of a kernel
+k(x). Assuming that the observations x1, x2, ..., xN are statistically independent and
+identically distributed (iid), we may formally define the Parzen–Rosenblatt density
+estimate of fX(x) as
+
+                           N                            1
+                                                        for x      m0              (5.55)                             k                            pˆ X(x) =               a                       Nhm0                                             a x -h xi b                                        i=1
+
+where the smoothing parameter h is a positive number called bandwidth, or simply
+width; h controls the size of the kernel.An important property of the Parzen–Rosenblatt
+density estimator is that it is a consistent estimator10 (i.e., asymptotically unbiased) in
+the sense that if h   h(N) is chosen as a function of N such that
+                                 lim h(N) = 0,
+                       NS q
+then
+
+                              lim   [pˆ X(x)] = pX(x)
+                    NS q
+
+For this latter equation to hold, x should be a point of continuity for pˆ X(x) .
+     In a manner similar to that described in Eq. (5.55), we may formulate the Parzen–
+Rosenblatt density estimate of the joint probability density function pX,Y(x, y) as
+
+                    N                  1
+                     k                              k                                                       for x      m0 and y         (5.56)     pˆ X, Y(x, y) =           a                                  a x -h xi b                                              a y -h yi b              Nhm0+1                             i=1
+
+Integrating pˆ X, Y(x, y) with respect to y, we get the pˆ X(x) of Eq. (5.55), as we should.
+Moreover,
+          q                  1   N    x - xi   q   y - yi
+                 ypˆ X, Y(x, y)dy =    a k           yk     3-q               Nhm0+1 i=1  a  h   b 3-q   a  h  bdy
+===== PDF PAGE 288 (book page 257) =====
+               Section 5.10  Kernel Regression and Its Relation to RBF Networks   257
+
+Changing the variable of integration by setting     (y 2 yi)/h, and using Property 2 of
+the kernel k(.), we obtain the result
+                  q                  1  N     x - xi
+                            ypˆ X, Y(x, y) dy =   a yik                         (5.57)         3-q               Nhm0 i=1    a  h   b
+
+Thus, using Eqs. (5.57) and (5.55) as estimates of the quantities in the numerator and
+denominator of Eq. (5.54), respectively, we obtain the following estimate of the regres-
+sion function f(x), after canceling common terms:
+                         F(x) = fˆ(x)
+                              N     x - xi
+                a yik                                             i=1    a  h   b                      =
+                               N    x - xj                            (5.58)
+                a k                                            j=1  a  h   b
+
+Here, in the denominator, for clarity of presentation, we have used j instead of i as the
+index of summation.
+     There are two ways in which the approximating function F(x) of Eq. (5.58) may be
+viewed:
+
+   1. Nadaraya–Watson regression estimator. For the  first viewpoint, define the
+     normalized weighting function
+                                x - xi
+                         k                                       a  h   b
+               WN, i(x) =  N    x - xj   ,       i = 1, 2, ..., N               (5.59)
+             a k                                   j=1  a  h   b
+
+     with
+
+                      N
+            a WN, i(x) = 1     for all x                       (5.60)
+                                 i=1
+
+   We may then rewrite the kernel regression estimator of Eq.(5.58) in the simplified form
+
+                               N
+                          F(x) = a WN, i(x)yi                           (5.61)
+                                               i=1
+
+     which describes F(x) as a weighted average of the observables {yi}Ni 1.The particu-
+      lar form of weighting function WN(x, i) given in Eq. (5.61) was independently pro-
+     posed by Nadaraya (1964) and Watson (1964).Accordingly,the approximating function
+      of Eq. (5.61) is often called the Nadaraya–Watson regression estimator (NWRE).11
+   2. Normalized RBF network. For the second viewpoint, we assume spherical sym-
+     metry of the kernel k(x), in which case we may set
+                       x - xi       -                 k       = k  7x     xi7       for all i                  (5.62)                           a  h   b      a   h    b
+===== PDF PAGE 289 (book page 258) =====
+       258   Chapter 5  Kernel Methods and Radial-Basis Function Networks
+
+             where, as usual,    .  denotes the Euclidean norm of the enclosed vector (Krzyzak                                                                        7       7
+              et al., 1996). Correspondingly, we define the normalized radial basis function
+
+                             -                               k  7x     xi7                                               a   h    b
+                               -                        %N(x, xi) =  N     7x                                                                   xj7    ,       i = 1, 2, ..., N             (5.63)                a k                                           j=1  a   h    b
+
+             with
+
+                            N
+               a %N(x, xi) = 1     for all x                       (5.64)
+                                          i=1
+
+           The subscript N in %N(x, xi) signifies the use of normalization.
+                 For the regression problem considered under the second viewpoint, we rec-
+             ognize that the “linear weights,” wi, applied to the basic functions %N(x, xi) are sim-
+              ply the observables, yi of the regression model for the input data xi.Thus, letting
+                                             yi = wi,       i = 1, 2, ..., N
+
+          we may reformulate the approximating function of Eq. (5.58) in the general
+           form
+
+                                     N
+                                F(x) = a wi%N(x, xi)                          (5.65)
+                                                       i=1
+
+            Equation (5.65) represents the input–output mapping of a normalized radial-
+              basis-function (RBF) network (Moody and Darken,1989;Xu et al.,1994).Note that
+
+                             0   %N(x, xi)   1     for all x and xi                   (5.66)
+
+             Accordingly, %N(x, xi) may be interpreted as the probability of an event described
+           by the input vector x, conditional on xi.
+
+           The basic difference between the normalized radial-basis function %N(x, xi) of
+       Eq. (5.63) and an ordinary radial-basis function is a denominator term that constitutes
+        the normalization factor. This normalization factor is an estimate of the underlying prob-
+         ability density function of the input vector x. Consequently, the basis functions %N(x, xi)
+        for i    1, 2,..., N sum to unity for all x, as described in Eq. (5.64).
+
+
+Multivariate Gaussian Distribution
+
+    A variety of kernel functions is possible in general. However, both theoretical and prac-
+          tical considerations limit the choice.A widely used kernel is the multivariate Gaussian
+         distribution
+
+                                          1                    2                                                                       7x7                                                                                           (5.67)                                            exp                                k(x) =                                        a-                                                      2  b                                         (2  )m0 2
+
+       where m0 is the dimension of the input vector x. The spherical symmetry of the kernel
+        k(x) is clearly apparent in Eq. (5.67).Assuming the use of a common bandwidth   that
+===== PDF PAGE 290 (book page 259) =====
+                                                 Section 5.11  Summary and Discussion   259
+
+
+        plays the role of smoothing parameter h for a Gaussian distribution, and centering the
+        kernel on a data point xi, we may write
+                                  -                                  1                    =                                      exp                               - 7x                                                                              xi7                                                                                                              ,       i = 1, 2, ..., N      (5.68)               k                                                                             2                                                      a                                                                                 2 b                        a x -h xi b                                                2                                (2                                              2)m0 2
+
+        Thus, using Eq. (5.68), we find that the Nadaraya–Watson regression estimator takes
+        the form
+
+                                  N         -     2                                                           7x                                                                                    xi7                  a yi exp                                     a-                                                                         b                                                    2  2                                                  i=1
+                             F(x) =                                                                                     2                        (5.69)                                    -                                  N                                                          7x                                                                               xj7                  a exp                                                                                 2    b                                    a-   2                                                 j=1
+
+       where the denominator term, representing the Parzen–Rosenblatt density estimator,
+         consists of the sum of N multivariate Gaussian distributions centered on the data points
+          x1, x2, ..., xN (Specht, 1991).
+             Correspondingly, using Eq. (5.68) in Eq. (5.63) and then Eq. (5.65), we find that the
+        input–output mapping function of the normalized RBF network takes the form
+
+                                 N         -     2                                  - 7x                                                                                    xi7                  a wi exp                                                           a                                                                         b                                                    2  2                                                 i=1
+                            F(x) =                                                                                     2                        (5.70)                                    -                                  N                                                          7x                                                                               xj7                  a exp                                                                                 2    b                                    a-   2                                                 j=1
+
+             In Eqs. (5.69) and (5.70), the centers of the normalized radial-basis functions coin-
+        cide with the data points {xi}Ni  1.As with ordinary radial-basis functions, a smaller num-
+       ber of normalized radial-basis functions can be used, with their centers treated as free
+       parameters to be chosen according to some heuristic (Moody and Darken, 1989), or
+       determined in a principled manner as discussed in Chapter 7.
+
+
+5.11  SUMMARY AND DISCUSSION
+
+        In this chapter, we focused on radial-basis-function (RBF) networks as an alternative to
+        multilayer perceptrons. Like the multilayer perceptron, discussed in Chapter 4, the RBF
+       network is a universal approximator in its own right (Sandberg and Xu, 1997a, 1997b).
+      The basic structural difference between them is summed up as follows:
+
+              In a multilayer perceptron,function approximation is defined by a nested set of weighted sum-
+               mations, whereas in an RBF network, the approximation is defined by a single weighted sum.
+
+
+Design Considerations
+
+      The design of an RBF network may follow interpolation theory, which, in mathemati-
+         cal terms, is elegant. However, from a practical perspective, this design approach has
+       two shortcomings. First, the training sample may be noisy, which could yield misleading
+         results by the RBF network. Second, when the size of the training sample is large, using
+===== PDF PAGE 291 (book page 260) =====
+       260   Chapter 5  Kernel Methods and Radial-Basis Function Networks
+
+
+       an RBF network with a hidden layer of the same size as the training sample is wasteful
+        of computational resources.
+       A more practical approach to the design of RBF networks is to follow the hybrid
+        learning procedure described in Section 5.5 through 5.7. Basically, the procedure oper-
+        ates in two stages:
+
+          • Stage 1 applies the K-means clustering algorithm to train the hidden layer in an
+             unsupervised manner.Typically, the number of clusters, and therefore the number
+             of computational units in the hidden layer, is significantly smaller than the size of
+             the training sample.
+          • Stage 2 applies the recursive least-squares (RLS) algorithm to compute the weight
+             vector of the linear output layer.
+
+        This two-stage design procedure has a couple of desirable features: computational sim-
+         plicity and accelerated convergence.
+
+
+Experimental Results
+
+      The results of the computer experiment on the double-moon “toy” problem, presented
+         in Section 5.8, reveal that the hybrid “K-means, RLS” classifier is capable of delivering
+       an impressive performance. When the results of this experiment are compared with
+        those of the same experiment using the support vector machine (SVM), to be discussed
+         in the next chapter, we find that the two classifiers perform very similarly. However, the
+       “K-means, RLS” classifier is much faster to converge and less demanding in computa-
+         tional effort than the SVM.
+                 It is noteworthy that Rifkin (2002), in his doctoral thesis, made a detailed compari-
+       son between the RLS and the SVM for the classification of linearly separable patterns,
+        using a collection of toy examples.Here is a summary of this part of his experimental results:
+
+          • The RLS and SVM classifiers exhibit nearly identical performance.
+          • They are both susceptible to the presence of outliers in the training sample.
+
+             Rifkin (2002) also performed experiments on image classification, using two dif-
+        ferent data sets:
+
+          • The U.S. Postal Service (USPS) handwritten data set, consisting of 7,291 training
+            examples and 2,007 testing examples.The training set contains 6,639 negative exam-
+              ples and 652 positive ones, while the testing set contains 1,807 negative examples
+           and 200 positive ones.
+          • The MIT recognition set, referred to as faces.The training set contains 2,429 faces
+           and 4,548 nonfaces, and the testing set contains 572 faces and 23,573 nonfaces.
+
+       For the USPS data set, it is reported that the nonlinear RLS classifier performed as well
+        as or better than the SVM across the entire range of the receiver operating characteris-
+           tic (ROC) curve. The ROC curve plots the true-positive rate against the false-positive
+         rate for a varying decision threshold when a single network output is used; the term
+        “rate” is another way of referring to the probability of classification.The tests performed
+      on the faces set produced mixed results: For one set of design parameters, the SVM
+===== PDF PAGE 292 (book page 261) =====
+                                                            Notes and References   261
+
+
+       performed substantially better than the nonlinear RLS classifier. For another set of
+        design parameters, the performances were close.We should also point out that the strat-
+       egy used by Rifkin (2002) for designing the hidden layer of the nonlinear RLS classifier
+       was quite different from the K-means clustering algorithm considered in this chapter.
+         An important message, pertaining to our own double-moon “toy” experiments
+       and the more extensive experiments reported in Rifkin (2002), is twofold:
+
+            1. The RLS algorithm has been thoroughly studied in the signal-processing and con-
+               trol literature (Haykin, 2002; Goodwin and Sin, 1984). Unfortunately, it has been
+            almost completely ignored in the machine-learning literature, except for Rifkin’s
+             (2002) thesis and a few other publications.
+            2. There is a need for more extensive experiments, using real-world data sets, to come
+           up with more definitive conclusions on how an RBF network based on the RLS
+             algorithm (for the design of its output layer) and the SVM compare with each
+              other, not only in terms of performance, but also with respect to rate of conver-
+             gence, as well as computational complexity.
+
+Kernel Regression
+
+      The one other important topic studied in this chapter is kernel regression, which builds
+       on the notion of density estimation. In particular, we focused on a nonparametric esti-
+       mator known as the Parzen–Rosenblatt density estimator, the formulation of which
+         rests on the availability of a kernel.This study led us to two ways of viewing the approx-
+        imating function defined in terms of a nonlinear regression model:the Nadaraya–Watson
+        regression estimator and the normalized RBF network. For both of them, the multi-
+        variate Gaussian distribution provides a good choice for the kernel.
+
+NOTES AND REFERENCES
+
+              1.  Radial-basis functions were first introduced in the solution of the real multivariate inter-
+               polation problem.The early work on this subject is surveyed in Powell (1985). It is now one
+               of the main fields of research in numerical analysis.
+                Broomhead and Lowe (1988) were the first to exploit the use of radial-basis functions
+                in the design of neural networks.Another major contribution to the theory and design of ra-
+                 dial-basis function networks is due to Poggio and Girosi (1990a).This latter paper emphasizes
+               the use of regularization theory applied to this class of networks as a method for improved
+               generalization to new data; regularization theory is discussed in detail in Chapter 10.
+              2. The proof of Cover’s theorem follows from two basic considerations (Cover, 1965):
+             •  Schalfi’s theorem, or the function-counting theorem, which states that the number of
+               homogeneously linearly separable dichotomies of N vectors, located in general position
+                   in Euclidean-m1 space, is equal to
+
+                                                             m1-1 N - 1
+                                  C(N, m1) = 2                         a a m   b                                                    m=0
+
+          A set of vectors h = {xi}Ni=1 is said to be in “general position” in Euclidean-m1 space if
+                 every subset on m1 or fewer vectors is linearly independent.
+             •  Reflection invariance of the joint probability distribution of h, which implies that the
+                  probability (conditional on h) that a random dichotomy is separable is equal to the
+===== PDF PAGE 293 (book page 262) =====
+262   Chapter 5  Kernel Methods and Radial-Basis Function Networks
+
+         unconditional probability that a particular dichotomy of h (all N vectors in one category)
+            is separable.
+     The function-counting theorem has been independently proved in different forms and ap-
+      plied to specific configurations of perceptrons (i.e., linear threshold units) by Cameron
+      (1960), Joseph (1960), and Winder (1961). In Cover (1968), this theorem was applied to
+      evaluate the capacity of a network of perceptrons in terms of the total number of adjustable
+      parameters, which is shown to be lower bounded by N/(1   log2/N), where N is the num-
+      ber of input patterns.
+   3.  Clustering,in general,is discussed in several books,including Theodoridis and Koutroumbas
+      (2003); Duda et al. (2001); and Fukunaga (1990).
+          The K-means algorithm assumed this name after MacQueen (1967), who studied it
+      as a statistical clustering procedure, including the convergence properties of the algorithm.
+     The idea had been previously described in Foregey (1962) in the context of clustering.
+          Ding and He (2004) present a very interesting relationship between the K-means
+      algorithm for clustering and principal-components analysis for data reduction. In particu-
+        lar, it is shown that principal components represent a continuous (relaxed) solution of the
+      cluster membership indicators in K-means clustering. In a way, these two views are consis-
+       tent, in the sense that clustering of data is also a form of data reduction, both of which are,
+      of course,performed in an unsupervised manner.The subject of principal-components analy-
+        sis is presented in Chapter 8.
+           In the communications literature dealing with vector quantization, the K-means
+      algorithm is referred to as the generalized Lloyd algorithm, which is a generalization of
+      Lloyd’s original treatment that appeared in an unpublished 1957 report at Bell Laborato-
+        ries. Much later, in 1982, Lloyd’s report appeared in published form.
+   4.  Fisher’s Linear Discriminant The cost function defined in Eq. (5.26) is nothing but the trace
+      of the so-called within-class covariance (scatter) matrix (Theodoridis and Koutroumbas,2003).
+         To understand the meaning of this statement, consider a variable y defined by an
+      inner product as follows:
+
+                                       y = wTx                           (A)
+
+     The vector x is drawn from one of two populations c1 and c2 , which differ from each other
+     by virtue of the mean vectors   1 and   2, respectively, and w is a vector of adjustable para-
+     meters.The Fisher criterion for discriminating between these two classes is defined by
+
+                                        wTCbw
+                                     J(w) =                                 (B)
+                                          wTCtw
+
+     Where Cb is the between-class covariance matrix, defined by
+
+                                Cb = (  2 -   1)(  2 -   1)T                     (C)
+
+     and Ct is the total within-class covariance matrix, defined by
+
+                      Ct = a (xn -   1)(xn -   1)T + a (xn -   2)(xn -   2)T      (D)
+                                     nHc1                              nHc2
+
+     The within-class covariance matrix Ct is proportional to the sample covariance matrix of the
+      training sample. It is symmetric and nonnegative definite and is usually nonsingular if the
+       size of the training sample is large.The between-class covariance matrix Cb is also symmetric
+===== PDF PAGE 294 (book page 263) =====
+                                                                       Problems   263
+
+
+            and nonnegative definite, but singular. A property of particular interest is that the matrix
+              product Cbw is always in the direction of the difference mean vector   1    2.This property
+               follows directly from the definition of Cb.
+                 The expression defining J(w) is known as the generalized Rayleigh quotient.The vec-
+                tor w that maximized J(w) must satisfy the condition
+
+                                         Cbw =  Ctw                           (E)
+
+            where   is a scaling factor. Equation (E) is a generalized eigenvalue problem. Recognizing
+                 that, in our case, the matrix product Cbw is always in the direction of the difference vector
+                       1     2, we find that the solution for Eq. (E) is simply
+                                w = Ct-1(  1 -   2)                           (F)
+
+             which is referred to as Fisher’s linear discriminant (Duda et al., 2001).
+                   Taking the trace of the within-class covariance matrix Ct of Eq. (D), we do find that
+              the cost function of Eq. (5.26) is indeed the trace of this covariance matrix, as already
+                stated.
+              5. In philosophical terms, the two-step optimization procedure described in the text for the K-
+            means algorithm is similar to the two-step optimization involved in the EM algorithm,
+             where the first step is one of expectation,denoted by “E”,and the second step is one of max-
+               imization, denoted by “M”. The EM algorithm was originally developed in the context of
+             maximum-likelihood computation; it is described in Chapter 11.
+              6. In the literature, the acronym “RLS” is used as the abbreviation for the regularized least-
+               squares algorithm discussed in Chapter 2 as well as the recursive least-squares algorithm dis-
+              cussed in this chapter. From the context of the pertinent discussion, we are usually able to
+               discern which of these two algorithms the acroynm refers to.
+              7. The essence of the RLS algorithm summarized in Section 5.6, a classic, is described in the
+             books by Diniz (2002); Haykin (2002).
+              8. Hybrid learning procedures for RBF networks have been variously described in the liter-
+               ature,using different algorithms for the two stages of the procedure;see Moody and Darken
+              (1989) and Lippman (1989b).
+              9. The conditional mean estimator of Eq. (5.52) is also a minimum mean-square estimator; a
+              proof of this statement is presented in Note 7 of Chapter 14 under the umbrella of Bayes’s
+               estimation theory.
+           10. For a proof of the asymptotically unbiased property of the Parzen–Rosenblatt density esti-
+              mator, see Parzen (1962) and Cacoullos (1966).
+           11. The Nadaraya–Watson regression estimator has been the subject of extensive study in the
+                   statistics literature.In a broader context,nonparametric functional estimation occupies a cen-
+                  tral place in statistics; see Härdle (1990) and the collection of papers in Roussas (1991).
+
+
+PROBLEMS
+
+        Cover’s Theorem
+          5.1 As suggested in Section 5.2, the best way to study Eq. (5.5) is to normalize it by setting N
+               m1. Using this normalization, plot P( m1, m1) versus   for N    1, 5, 15, and 25. Hence,
+               validate the two characteristics of Eq. (5.5) described in the section.
+           5.2  Identify the strong and weak points of Cover’s theorem as stated at the beginning of Sec-
+               tion 5.2.
+===== PDF PAGE 295 (book page 264) =====
+264   Chapter 5  Kernel Methods and Radial-Basis Function Networks
+
+
+ 5.3  The example given in Fig. 5.1b depicts a spherically separable dictomy. Assume that the
+      four data points outside the separating surface lie on a circle and that the only data point
+      inside lies at the center of the separating surface. Investigate how this sample of data points
+        is nonlinearly transformed, using
+      (a) the multiquadric
+
+                                      (x) = (x2 + 1)1 2
+
+      (b) the inverse multiquadric
+
+                                               1
+                                      (x) =
+                                                (x2 + 1)1 2
+
+
+
+K-means Clustering
+ 5.4  Consider the following modification of the cost function defined in Eq. (5.26):
+
+                                   K  N
+                                                                                     2                              J(  j) =                                                                      xi -                  a                    a wij7                                                                                                         j7                                                 j=1                                                       i=1
+
+      In this function, the weighting factor wij is defined as follows:
+
+                                                        if the data point xi lies in cluster j
+                             wij =                            e10   otherwise
+
+
+    Show that the minimizing solution of this cost function is
+
+
+                              N
+                a wijxi
+                                               ˆ j =  i=1N        ,      j = 1, 2, ..., K
+                a wij
+                                             i=1
+
+    How do you interpret the expressions in the numerator and denominator of this formula?
+      Contrast the conclusion from your two answers against that we have learned in the text in
+      the context of clustering.
+
+
+
+Recursive Least-Squares Algorithm
+ 5.5  In this problem, we address a statistical interpretation of the matrix P defined as the inverse
+      of the correlation matrix R.
+      (a) Using the linear regression model
+
+                                     di = wT    i +    i,       i = 1, 2, ..., N
+
+        show that the least-square optimized estimate of w is expressed as
+
+                                               wˆ = w + (  T  )-1  T
+===== PDF PAGE 296 (book page 265) =====
+                                                               Problems   265
+
+
+        where
+
+                                                    T
+                                                                        1
+                                                    T
+                             =       2                                        ≥       o ¥
+
+                                                    T
+                                        N
+
+        and
+
+                           = [  1,   2, ...,  N]T
+
+       Assume that the error    i is a sample of a white-noise process of variance   2.
+      (b) Hence, show that the covariance matrix
+
+                             [(w -  wˆ )(w - wˆ )T] =   2R-1
+                                    =  2P
+
+        where
+
+                                      N
+                        R = a      i  Ti
+                                                        i=1
+
+ 5.6  Starting with the regularized cost function
+
+                              N                                 1                                                        1                                                                                               2                                          (d(i) - wT  (i))2 +                         eav(w) =                a                                 2                                                        2     7 w7                                             i=1
+
+     do the following:
+      (a) Show that the addition of the regularization term 12       2 has no effect whatsoever on                                                                                                                                                      7 w7
+         the composition of the RLS algorithm, as summarized in Section 5.6.
+      (b) The only effect of introducing the regularization term is to modify the expression for
+         the correlation matrix of the input data into the form
+
+                                                       n
+                            R(n) = a   (i)  T(i) +   I
+                                                    i=1
+
+        where I is the identity matrix. Verify this new formulation of the correlation matrix
+         R(n), and justify the practical benefit gained by introducing regularization.
+ 5.7  The least-mean-squares (LMS) algorithm for adaptive filtering was discussed in Chapter 3.
+     Compare the advantages and disadvantages of the recursive least-squares (RLS) algorithm
+      with those of the LMS algorithm.
+
+Supervised Training of RBF Networks
+ 5.8  The input–output relationship of a Gaussian-based RBF network is defined by
+
+                   K
+                                                                                   2                        -                                                  x(i) -                                                                                                        i = 1, 2, ..., n                y(i) =                       wj(n)exp          a                                         a                                     1        7                                                                j(n)7                                                                      b,                                   2 2(n)                          j=1
+
+     where   j(n) is the center point of the jth Gaussian unit, the width  (n) is common to all
+      the K units, and wj(n) is the linear weight assigned to the output of the jth unit; all these
+===== PDF PAGE 297 (book page 266) =====
+266   Chapter 5  Kernel Methods and Radial-Basis Function Networks
+
+
+      parameters are measured at time n.The cost function used to train the network is defined by
+
+                                         1  n
+                             e = a e2(i)                                         2 i=1
+
+   where
+
+                                           e(i) = d(i) - y(i)
+
+   The cost function e is a convex function of the linear weights in the output layer, but non-
+   convex with respect to the centers and the width of the Gaussian units.
+      (a) Evaluate the partial derivatives of the cost function with respect to each of the network
+         parameters wj(n),    j(n), and  (n), for all i.
+      (b) Use the gradients obtained in part (a) to express the update formulas for all the network
+         parameters, assuming the learning-rate parameters   w,   µ, and    for the adjustable
+         parameters of the network, respectively.
+       (c) The gradient vector 0e   j(n) has an effect on the input data that is similar to clustering.
+           Justify this statement.
+
+
+Kernel Estimation
+ 5.9 Suppose that you are given a “noiseless”training sample {f(xi)}i=1N ,and that the requirement
+       is to design a network that generalizes to data samples that are corrupted by additive noise
+    and therefore not included in the training set. Let F(x) denote the approximating function
+     realized by such a network, which is chosen so that the expected squared error
+
+                                1 N
+                      J(F) =                a                                2 i=1                   3 m0[f(xi) - F(xi,  )]2f ( )d
+
+       is minimum, where f ( ) is the probability density function of a noise distribution in the
+     input space   m0 . Show that the solution of this least-squares problem is given as follows
+    (Webb, 1994):
+
+                                  N
+                  a f(xi)f (x - xi)
+                             F(x) =  i=1 N
+                   a f (x - xi)
+                                                      i=1
+
+    Compare this estimator with the Nadaraya–Watson regression estimator.
+
+Computer Experiments
+5.10 The purpose of this computer experiment is to investigate the clustering process performed
+    by the K-means algorithm. To provide insight into the experiment, we fix the number of
+      clusters at K   6, but vary the vertical separation between the two moons in Fig. 1.8. Specif-
+       ically, the requirement is to do the following, using an unlabeled training sample of 1,000
+     data points picked randomly from the two regions of the double-moon pictured in Fig. 1.8:
+      (a) Experimentally,determine the mean ˆ j and variance ˆ 2j, j = 1, 2, ..., 6, for the sequence
+          of eight uniformly spaced vertical separations starting at d   1 and reducing them by
+        one till the final separation d  - 6 is reached.
+     (b) In light of the results obtained in part (a), comment on how the mean  ˆ j of cluster j is
+          affected by reducing the separation d for j = 1, 2, and 3.
+===== PDF PAGE 298 (book page 267) =====
+                                                               Problems   267
+
+      (c)  Plot the variance ˆ 2j versus the separation d for j = 1, 2, ..., 6.
+     (d) Compare the common   2 computed in accordance with the empirical formula of Eq.
+          (5.49) with the trends exhibited in the plots obtained in part (c).
+5.11 The purpose of this second experiment is to compare the classification performance of two
+     hybrid learning algorithms:the “K-means,RLS”algorithm investigated in Section 5.8 and the
+    “K-means, LMS” algorithm investigated in this problem.
+        As in Section 5.8, assume the following specifications:
+    Number of hidden Gaussian units:20
+    Number of training samples:1,000 data points
+    Number of testing samples:2,000 data points
+     Let the learning-rate parameter of the LMS algorithm be annealed linearly from 0.6 down
+     to 0.01.
+      (a) Construct the decision boundary computed for the “K-means, LMS” algorithm for the
+           vertical separation between the two moons in Fig. 1.8 set at d = - 5.
+     (b) Repeat the experiment for d = - 6.
+      (c) Compare the classification results obtained using the “K-means, LMS” algorithm with
+         those of the “K-means, RLS” algorithm studied in Section 5.8.
+     (d) Discuss how, in general, the complexity of the “K-means, LMS” algorithm compares
+         with that of the “K-means, RLS” algorithm.
