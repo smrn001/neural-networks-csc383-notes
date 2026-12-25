@@ -70,9 +70,11 @@ jobs:
           set -euo pipefail
           title="CSC383 Notes — Latest PDFs"
           notes="Automatically built from the latest \`main\` branch."
+          # Recreate the release so GitHub's published timestamp is always fresh.
           if gh release view pdfs-latest >/dev/null 2>&1; then
-            gh release upload pdfs-latest pdf/*.pdf --clobber
-            gh release edit pdfs-latest --title "$title" --notes "$notes" --latest
-          else
-            gh release create pdfs-latest pdf/*.pdf --title "$title" --notes "$notes" --latest
+            gh release delete pdfs-latest --yes --cleanup-tag
           fi
+          gh release create pdfs-latest pdf/*.pdf \
+            --title "$title" \
+            --notes "$notes" \
+            --latest
