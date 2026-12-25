@@ -31,6 +31,8 @@ from PIL import Image, ImageDraw
 OVERRIDES: dict[tuple[int, str], tuple[float, float, float, float]] = {
     # Unit 1 figure fixes: include all labels and exclude captions/body text.
     (43, "6"): (275, 50, 452, 242),
+    # Four stacked panels (a)-(d); the band detector kept only panel (a).
+    (47, "9"): (210, 52, 331, 318),
     (49, "12"): (200, 540, 345, 605),
     (50, "13"): (85, 50, 430, 217),
     # Three stacked panels (a)-(c); the band detector split them.
