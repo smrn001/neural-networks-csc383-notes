@@ -474,7 +474,7 @@ The kernel SOM updates (Eqs. 9.55, 9.56, 9.58, 9.59) approximate the KL divergen
 | Contextual Maps | 9.6 | Semantic map; Figs. 9.10–9.11; Table 9.2 |
 | Hierarchical Vector Quantization | 9.7 | Two-stage VQ; Figs. 9.12–9.13 |
 | Kernel Self-Organizing Map | 9.8 | Kernel distance (9.44), updates (9.55–9.59); Figs. 9.14–9.15 |
-| Kernel SOM ↔ KL Divergence | 9.10 | $D_{KL}$ (9.65), density (9.66), updates (9.69–9.70) |
+| Kernel SOM ↔ KL Divergence | 9.9 | $D_{KL}$ (9.65), density (9.66), updates (9.69–9.70) |
 
 ---
 

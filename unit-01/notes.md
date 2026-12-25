@@ -808,3 +808,19 @@ Reinforcement learning also lies between supervised and unsupervised learning. I
 - Learning is **supervised**, **reinforcement**, or **unsupervised**. Supervised learning follows an error surface by gradient/steepest-descent information; reinforcement learning faces delayed reinforcement and temporal credit assignment; unsupervised learning uses a task-independent quality measure and competitive learning.
 - The main learning tasks are **pattern association**, **pattern recognition**, **function approximation** (system identification and inverse modeling), **control**, and **beamforming**.
 
+---
+
+## Syllabus checklist
+
+| Syllabus topic | Where covered |
+|---|---|
+| Basics of neural networks and the human brain | 1.1, 1.2 |
+| Models of a neuron | 1.3 |
+| Neural networks viewed as directed graphs | 1.4 |
+| Feedback | 1.5 |
+| Network architectures | 1.6 |
+| Knowledge representation | 1.7 |
+| Learning processes | 1.8 |
+| Learning tasks | 1.9 |
+| *Supporting material:* summary and discussion | 1.10 |
+

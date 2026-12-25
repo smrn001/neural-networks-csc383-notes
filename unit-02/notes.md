@@ -516,3 +516,17 @@ The perceptron remains an elegant network for the classification of linearly sep
 - Perceptron and Gaussian Bayes classifier are both linear, but the perceptron is **nonparametric and adaptive** while the Bayes classifier is **parametric** and minimizes error under a Gaussian assumption.
 - The **batch perceptron algorithm** follows from the cost function $J(\mathbf{w})=\sum(-\mathbf{w}^T\mathbf{x}(n)d(n))$ over misclassified samples: $\mathbf{w}(n+1)=\mathbf{w}(n)+\eta(n)\sum\mathbf{x}(n)d(n)$.
 - A single-layer perceptron — with any nonlinearity — can classify **only linearly separable** patterns. This limitation motivated multilayer networks.
+
+---
+
+## Syllabus checklist
+
+| Syllabus topic | Where covered |
+|---|---|
+| Introduction | 1.1 |
+| Perceptron | 1.2 |
+| The Perceptron Convergence Theorem | 1.3 |
+| Relation between the Perceptron and Bayes Classifier for a Gaussian Environment | 1.4 |
+| The Batch Perceptron Algorithm | 1.6 |
+| *Supporting material:* computer experiment | 1.5 |
+| *Supporting material:* summary and discussion | 1.7 |
